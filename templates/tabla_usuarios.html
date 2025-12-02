@@ -1,0 +1,491 @@
+<!-- =============================================================== -->
+<!-- Proyecto - Proyecto Integral de Comunicación de Datos. -->
+<!-- Sistema de estacionamiento (FI - UAEMex). -->
+<!-- Alumnos: Kevin González Gutiérrez y Julio César Sánchez Méndez. -->
+<!-- Fecha: 09/12/25. -->
+<!-- =============================================================== -->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <title>Panel Administrativo - Usuarios registrados - FI UAEMex</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #ffffff;
+            margin: 0;
+            padding: 0;
+            color: #2c3e50;
+        }
+
+        .topnav {
+            background-color: #00703C;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 30px;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-left .logo {
+            height: 60px;
+            width: auto;
+        }
+
+        .header-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8em;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+            text-align: center;
+        }
+
+        .menu {
+            position: relative;
+        }
+
+        .dropbtn {
+            background: linear-gradient(45deg, #f5deb3, #f0c98d);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1em;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .dropbtn:hover {
+            background: linear-gradient(45deg, #f0c98d, #f5deb3);
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 120%;
+            right: 0;
+            background-color: #f7f1e1;
+            min-width: 180px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1;
+            flex-direction: column;
+        }
+
+        .dropdown:hover > .dropdown-content {
+            display: flex;
+        }
+
+        .dropdown-content a {
+            padding: 10px 14px;
+            margin: 5px 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            color: #333;
+            background: linear-gradient(45deg, #f5deb3, #f0c98d);
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-content a:hover {
+            background: linear-gradient(45deg, #f0c98d, #f5deb3);
+        }
+
+        .dropdown-sub {
+            position: relative;
+        }
+
+        .dropdown-content-sub {
+            display: none;
+            position: absolute;
+            top: 0;
+            right: 100%;
+            background-color: #f7f1e1;
+            min-width: 150px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            flex-direction: column;
+        }
+
+        .dropdown-sub:hover > .dropdown-content-sub {
+            display: flex;
+        }
+
+        .dropdown-content-tipos {
+            display: none;
+            position: absolute;
+            top: 0;
+            right: 100%;
+            background-color: #f7f1e1;
+            min-width: 130px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            flex-direction: column;
+        }
+
+        .dropdown-content-sub:hover > .dropdown-content-tipos {
+            display: flex;
+        }
+
+        .dropdown-content-tipos a {
+            padding: 8px 12px;
+            margin: 5px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            color: #333;
+            background: linear-gradient(45deg, #f5deb3, #f0c98d);
+        }
+
+        .dropdown-content-tipos a:hover {
+            background: linear-gradient(45deg, #f0c98d, #f5deb3);
+        }
+
+        .container {
+            max-width: 95%;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+
+        .titulo-barra {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .titulo-barra h2 {
+            color: #004d40;
+            font-size: 1.7em;
+            margin: 0;
+        }
+
+        .controles {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .buscador input {
+            padding: 10px 14px;
+            border: 2px solid #004d40;
+            border-radius: 8px;
+            font-size: 0.95em;
+            width: 220px;
+            transition: 0.3s ease;
+        }
+
+        .buscador input:focus {
+            border-color: #00bfa5;
+            outline: none;
+            box-shadow: 0 0 6px rgba(0,191,165,0.4);
+        }
+
+        .filtros select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #004d40;
+            background-color: #004d40;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .filtros select:hover {
+            background-color: #00796b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+        }
+
+        th {
+            background-color: #004d40;
+            color: white;
+            text-transform: uppercase;
+            padding: 14px;
+            font-size: 0.9em;
+        }
+
+        td {
+            padding: 12px;
+            text-align: center;
+            font-size: 0.95em;
+        }
+
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        tr:hover { background-color: #fff3cd; transition: 0.3s ease; }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .icon-btn:hover { transform: scale(1.15); }
+
+        .icon-btn img {
+            width: 28px;
+            height: 28px;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            flex: 1;
+        }
+
+        .footer {
+            text-align: center;
+            background-color: #00703C;
+            color: white;
+            font-size: 0.9em;
+            padding: 20px;
+            margin-top: 30px;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .titulo-barra { flex-direction: column; gap: 15px; }
+            .controles { flex-direction: column; width: 100%; }
+            .buscador input { width: 100%; }
+            table, th, td { font-size: 0.85em; }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topnav">
+        <div class="header-left">
+            <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" alt="UAEMex" class="logo">
+            <img src="{{ url_for('static', filename='imagenes/fi.png') }}" alt="FI" class="logo">
+        </div>
+
+        <h1 class="header-title">Usuarios registrados.</h1>
+
+        <div class="menu">
+            <div class="dropdown">
+                <button class="dropbtn">Opciones ▼</button>
+                <div class="dropdown-content">
+                    <a href="{{ url_for('dashboard_admin') }}">Estacionamiento</a>
+                    <a href="{{ url_for('tabla_reservas') }}">Reservas</a>
+
+                    <div class="dropdown-sub">
+                        <a href="{{ url_for('tabla_usuarios') }}">Usuarios ▼</a>
+                        {% if request.path == '/tabla_usuarios' %}
+                        <div class="dropdown-content-sub">
+                            <a href="#">Exportar ▼</a>
+                            <div class="dropdown-content-tipos">
+                                <a href="{{ url_for('exportar_docx') }}" id="exportDocx">Docx</a>
+                                <a href="{{ url_for('exportar_pdf') }}" id="exportPdf">Pdf</a>
+                                <a href="{{ url_for('exportar_xlsx') }}" id="exportXlsx">Xlsx</a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <a href="{{ url_for('estadisticas') }}">Estadísticas</a>
+                    <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            <div class="alert {{ category }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="container">
+        <div class="titulo-barra">
+            <div class="filtros">
+                <select id="ordenarPor">
+                    <option value="">Ordenar por...</option>
+                    <optgroup label="Número de cuenta.">
+                        <option value="cuenta_asc">Ascendente.</option>
+                        <option value="cuenta_desc">Descendente.</option>
+                    </optgroup>
+                    <optgroup label="Nombre.">
+                        <option value="nombre_asc">Ascendente.</option>
+                        <option value="nombre_desc">Descendente.</option>
+                    </optgroup>
+                    <optgroup label="Correo institucional.">
+                        <option value="correo_asc">Ascendente.</option>
+                        <option value="correo_desc">Descendente.</option>
+                    </optgroup>
+                    <optgroup label="Fecha de registro.">
+                        <option value="fecha_asc">Ascendente.</option>
+                        <option value="fecha_desc">Descendente.</option>
+                    </optgroup>
+                    <optgroup label="Tipo de usuario.">
+                        <option value="tipo_estudiante">Solo estudiantes.</option>
+                        <option value="tipo_admin">Solo administrativos.</option>
+                        <option value="tipo_profesor">Solo profesores.</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <h2>Lista de usuarios.</h2>
+
+            <div class="buscador">
+                <input type="text" id="buscador" placeholder="Buscar por cualquier campo...">
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="tablaUsuarios">
+                <thead>
+                    <tr>
+                        <th>ID.</th>
+                        <th>Número de cuenta.</th>
+                        <th>Nombre.</th>
+                        <th>Correo institucional.</th>
+                        <th>Tipo de usuario.</th>
+                        <th>Fecha de registro.</th>
+                        <th>Editar.</th>
+                        <th>Eliminar.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                        <td>{{ usuario[0] }}</td>
+                        <td>{{ usuario[1] }}</td>
+                        <td>{{ usuario[2] }}</td>
+                        <td>{{ usuario[3] }}</td>
+                        <td>{{ usuario[4] }}</td>
+                        <td>{{ usuario[5].strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            <a href="{{ url_for('editar_usuario', id=usuario[0]) }}" class="icon-btn">
+                                <img src="{{ url_for('static', filename='imagenes/editar.png') }}" alt="Editar">
+                            </a>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('eliminar_usuario', id=usuario[0]) }}" class="icon-btn" onclick="return confirm('¿Deseas eliminar este usuario?');">
+                                <img src="{{ url_for('static', filename='imagenes/eliminar.png') }}" alt="Eliminar">
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer">
+        © Estacionamiento Facultad de Ingeniería - UAEMex - Todos los derechos reservados.<br>
+        Kevin González Gutiérrez y Julio César Sánchez Méndez.
+    </div>
+
+    <script>
+        function normalizar(texto) {
+            return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        }
+
+        const buscador = document.getElementById('buscador');
+        const filas = document.querySelectorAll('#tablaUsuarios tbody tr');
+
+        buscador.addEventListener('keyup', function() {
+            const valor = normalizar(this.value);
+            filas.forEach(fila => {
+                const textoFila = normalizar(fila.textContent);
+                fila.style.display = textoFila.includes(valor) ? '' : 'none';
+            });
+        });
+
+        const selectFiltro = document.getElementById('ordenarPor');
+        selectFiltro.addEventListener('change', function() {
+            const valor = this.value;
+            const tbody = document.querySelector('#tablaUsuarios tbody');
+            const filasArray = Array.from(tbody.querySelectorAll('tr'));
+
+            filasArray.forEach(f => f.style.display = '');
+
+            if (valor.includes('cuenta')) {
+                const asc = valor.endsWith('asc');
+                filasArray.sort((a,b) => {
+                    const numA = parseInt(a.children[1].innerText) || 0;
+                    const numB = parseInt(b.children[1].innerText) || 0;
+                    return asc ? numA - numB : numB - numA;
+                });
+            } else if (valor.includes('nombre')) {
+                const asc = valor.endsWith('asc');
+                filasArray.sort((a,b) =>
+                    asc
+                    ? a.children[2].innerText.localeCompare(b.children[2].innerText)
+                    : b.children[2].innerText.localeCompare(a.children[2].innerText)
+                );
+            } else if (valor.includes('correo')) {
+                const asc = valor.endsWith('asc');
+                filasArray.sort((a,b) =>
+                    asc
+                    ? a.children[3].innerText.localeCompare(b.children[3].innerText)
+                    : b.children[3].innerText.localeCompare(a.children[3].innerText)
+                );
+            } else if (valor.includes('fecha')) {
+                const asc = valor.endsWith('asc');
+                filasArray.sort((a,b) => {
+                    const [dA,mA,yA] = a.children[5].innerText.split('/').map(Number);
+                    const [dB,mB,yB] = b.children[5].innerText.split('/').map(Number);
+                    return asc ? new Date(yA, mA-1, dA) - new Date(yB, mB-1, dB)
+                            : new Date(yB, mB-1, dB) - new Date(yA, mA-1, dA);
+                });
+            } else if (valor.startsWith('tipo_')) {
+                filasArray.forEach(fila => {
+                    const tipo = fila.children[4].innerText.toLowerCase();
+                    fila.style.display =
+                        (valor === 'tipo_estudiante' && tipo.includes('estudiante')) ||
+                        (valor === 'tipo_admin' && tipo.includes('administrativo')) ||
+                        (valor === 'tipo_profesor' && tipo.includes('profesor'))
+                        ? '' : 'none';
+                });
+                return;
+            }
+
+            tbody.innerHTML = '';
+            filasArray.forEach(f => tbody.appendChild(f));
+        });
+    </script>
+
+</body>
+</html>

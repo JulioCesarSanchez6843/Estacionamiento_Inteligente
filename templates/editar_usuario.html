@@ -1,0 +1,222 @@
+<!-- =============================================================== -->
+<!-- Proyecto - Proyecto Integral de Comunicación de Datos. -->
+<!-- Sistema de estacionamiento (FI - UAEMex). -->
+<!-- Alumnos: Kevin González Gutiérrez y Julio César Sánchez Méndez. -->
+<!-- Fecha: 09/12/25. -->
+<!-- =============================================================== -->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Administrativo - Editar usuario - FI UAEMex</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+    <style>
+        body.registro-body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5deb3, #f3c074);
+            color: #2c3e50;
+            margin: 0;
+            padding: 0;
+        }
+
+        .registro-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            gap: 20px;
+        }
+
+        .registro-logos img {
+            height: 80px;
+            margin: 0 10px;
+        }
+
+        .registro-container {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+
+        .registro-header-text h1 {
+            color: #004d40;
+            font-size: 1.4em;
+            margin-bottom: 5px;
+        }
+
+        .registro-header-text p {
+            color: #00796b;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .registro-form {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .registro-form label {
+            margin-top: 10px;
+            font-weight: 600;
+            color: #004d40;
+        }
+
+        .registro-form input, .registro-form select {
+            padding: 10px;
+            margin-top: 5px;
+            border: 2px solid #004d40;
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: 0.3s;
+        }
+
+        .registro-form input:focus, .registro-form select:focus {
+            border-color: #00bfa5;
+            outline: none;
+            box-shadow: 0 0 6px rgba(0,191,165,0.4);
+        }
+
+        .botones-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .botones-container button,
+        .botones-container a {
+            width: 220px;
+            padding: 12px 0;
+            border-radius: 50px; 
+            font-size: 1em;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .botones-container button {
+            background: linear-gradient(135deg, #00bfa5, #00796b);
+            color: white;
+        }
+
+        .botones-container button:hover {
+            background: linear-gradient(135deg, #00796b, #004d40);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+        }
+
+        .botones-container a {
+            background: #f3f3f3;
+            color: #004d40;
+            border: 2px solid #004d40;
+            text-decoration: none;
+        }
+
+        .botones-container a:hover {
+            background: #004d40;
+            color: #fff;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+        }
+
+        footer.login-footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+
+        .footer-content {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body class="registro-body">
+
+<div class="registro-wrapper">
+    <div class="registro-logos">
+        <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" alt="UAEMex">
+        <img src="{{ url_for('static', filename='imagenes/fi.png') }}" alt="FI">
+    </div>
+
+    <div class="registro-container">
+        <div class="registro-header-text">
+            <h1>Editar usuario.</h1>
+            <p>Actualiza los datos del usuario seleccionado.</p>
+            <div id="error-form" style="color: red; font-weight: 600; margin-top: 10px;"></div>
+        </div>
+
+        <form action="{{ url_for('actualizar_usuario', id=usuario['id_usuario']) }}" method="post" class="registro-form">
+            <label for="numero_cuenta">Número de cuenta:</label>
+            <input type="text" id="numero_cuenta" name="numero_cuenta" value="{{ usuario['numero_cuenta'] }}" required>
+
+            <label for="nombre">Nombre completo:</label>
+            <input type="text" id="nombre" name="nombre" value="{{ usuario['nombre'] }}" required>
+
+            <label for="correo_institucional">Correo institucional:</label>
+            <input type="email" id="correo_institucional" name="correo_institucional" value="{{ usuario['correo_institucional'] }}" required>
+
+            <label for="fecha_registro">Fecha de registro:</label>
+            <input type="date" id="fecha_registro" name="fecha_registro" value="{{ usuario['fecha_registro'] }}" required>
+
+            <div class="botones-container">
+                <button type="submit" onclick="return confirm('¿Estás seguro de que quieres guardar los cambios?')">
+                    Guardar cambios
+                </button>
+                <a href="{{ url_for('tabla_usuarios') }}">Volver al panel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<footer class="login-footer">
+    <div class="footer-content">
+        <p class="footer-text">Patria, Ciencia y Trabajo.</p>
+    </div>
+</footer>
+
+<script>
+    const form = document.querySelector('.registro-form');
+    const errorForm = document.getElementById('error-form');
+
+    form.addEventListener('submit', function(event) {
+        const correo = document.getElementById('correo_institucional').value.trim();
+        const numeroCuenta = document.getElementById('numero_cuenta').value.trim();
+
+        const dominiosValidos = [
+            '@invitado.uaemex.mx', 
+            '@alumno.uaemex.mx', 
+            '@profesor.uaemex.mx', 
+            '@administrativo.uaemex.mx'
+        ];
+
+        const dominioValido = dominiosValidos.some(d => correo.endsWith(d));
+        const numeroValido = numeroCuenta.length === 7;
+
+        if (!dominioValido && !numeroValido) {
+            errorForm.textContent = "El correo institucional no tiene el formato válido y el número de cuenta no tiene el formato válido.";
+            event.preventDefault();
+        } else if (!dominioValido) {
+            errorForm.textContent = "El correo institucional no tiene el formato válido.";
+            event.preventDefault();
+        } else if (!numeroValido) {
+            errorForm.textContent = "El número de cuenta no tiene el formato válido.";
+            event.preventDefault();
+        } else {
+            errorForm.textContent = "";
+        }
+    });
+</script>
+
+</body>
+</html>

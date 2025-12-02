@@ -1,0 +1,97 @@
+<!-- =============================================================== -->
+<!-- Proyecto - Proyecto Integral de Comunicación de Datos. -->
+<!-- Sistema de estacionamiento (FI - UAEMex). -->
+<!-- Alumnos: Kevin González Gutiérrez y Julio César Sánchez Méndez. -->
+<!-- Fecha: 09/12/25. -->
+<!-- =============================================================== -->
+
+<!DOCTYPE html>
+<html lang="es">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<head>
+    <meta charset="UTF-8">
+    <title>Estacionamiento - FI UAEMex - Inicio de sesión</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body class="login-body">
+
+<div class="login-wrapper">
+    <div class="login-logos">
+        <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" alt="UAEMex" class="logo-uaemex">
+        <img src="{{ url_for('static', filename='imagenes/fi.png') }}" alt="FI" class="logo-fi">
+    </div>
+
+    <div class="login-container">
+        <div class="login-header-text">
+            <h1>Universidad Autónoma del Estado de México.</h1>
+            <p class="sistema-subtitulo">Sistema de estacionamiento UAEMex.</p>
+        </div>
+
+        {% if error %}
+        <div class="login-error">{{ error }}</div>
+        {% endif %}
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mensaje-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <form action="{{ url_for('login') }}" method="post" class="login-form">
+            <label for="usuario">Número de cuenta o correo institucional:</label>
+            <input type="text" id="usuario" name="usuario" required>
+
+            <label for="contraseña">UNIP:</label>
+
+            <div class="input-container">
+                <input type="password" id="unip" name="contraseña">
+                <i class="toggle-password fa-regular fa-eye" onclick="togglePassword('unip')" aria-label="Mostrar u ocultar contraseña"></i>
+            </div>
+
+            <button type="submit" class="login-btn">Iniciar sesión</button>
+
+            <a href="{{ url_for('invitado') }}" class="guest-btn">Ingresar como invitado</a>
+        </form>
+
+        <div class="login-links">
+            <p class="registro-text">
+                ¿No tienes una cuenta?
+                <a href="{{ url_for('registro') }}" class="registro-link">Regístrate aquí</a>
+            </p>
+            <a href="{{ url_for('restablecer_contrasena') }}" class="reset-btn">¿Olvidaste tu contraseña?</a>
+        </div>
+    </div>
+</div>
+
+<footer class="login-footer">
+    <div class="footer-content">
+        <p class="footer-text">Patria, Ciencia y Trabajo.</p>
+        <a href="https://www.uaemex.mx/avisos/Aviso_Privacidad.pdf" target="_blank" class="aviso-privacidad">
+            Aviso de privacidad.
+        </a>
+    </div>
+</footer>
+
+<script>
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const icon = input.nextElementSibling;
+
+    if (input.type === "password") {
+        input.type = "text";
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = "password";
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+</script>
+
+</body>
+</html>

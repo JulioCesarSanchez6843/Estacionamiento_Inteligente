@@ -1,0 +1,93 @@
+<!-- =============================================================== -->
+<!-- Proyecto - Proyecto Integral de Comunicación de Datos. -->
+<!-- Sistema de estacionamiento (FI - UAEMex). -->
+<!-- Alumnos: Kevin González Gutiérrez y Julio César Sánchez Méndez. -->
+<!-- Fecha: 09/12/25. -->
+<!-- =============================================================== -->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Estacionamiento - FI UAEMex - Registro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body class="registro-body">
+
+<div class="registro-wrapper">
+    <div class="registro-logos">
+        <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" alt="UAEMex">
+        <img src="{{ url_for('static', filename='imagenes/fi.png') }}" alt="FI">
+    </div>
+
+    <div class="registro-container">
+        <div class="registro-header-text">
+            <h1>Registro de usuario.</h1>
+            <p>Sistema de estacionamiento UAEMex</p>
+        </div>
+
+        {% if error %}
+        <div class="login-error">{{ error }}</div>
+        {% endif %}
+
+        <form action="{{ url_for('registro') }}" method="post" class="registro-form">
+            <label for="nombre">Nombre completo:</label>
+            <input type="text" id="nombre" name="nombre" required>
+
+            <label for="cuenta">Número de cuenta:</label>
+            <input type="text" id="cuenta" name="cuenta" required>
+
+            <label for="correo">Correo institucional:</label>
+            <input type="email" id="correo" name="correo" required>
+
+            <label for="contraseña">UNIP:</label>
+            <div class="input-container">
+                <input type="password" id="contraseña" name="contraseña" required>
+                <i class="toggle-password fa-regular fa-eye" onclick="togglePassword('contraseña')" aria-label="Mostrar u ocultar contraseña"></i>
+            </div>
+
+            <label for="confirmar">Confirmar UNIP:</label>
+            <div class="input-container">
+                <input type="password" id="confirmar" name="confirmar" required>
+                <i class="toggle-password fa-regular fa-eye" onclick="togglePassword('confirmar')" aria-label="Mostrar u ocultar contraseña"></i>
+            </div>
+
+            <button type="submit">Registrarse</button>
+        </form>
+
+        <p class="registro-text">
+            ¿Ya tienes cuenta? 
+            <a href="{{ url_for('inicio') }}" class="registro-link">Inicia sesión aquí</a>
+        </p>
+    </div>
+</div>
+
+<footer class="login-footer">
+    <div class="footer-content">
+        <p class="footer-text">Patria, Ciencia y Trabajo.</p>
+        <a href="https://www.uaemex.mx/avisos/Aviso_Privacidad.pdf" target="_blank" class="aviso-privacidad">
+            Aviso de privacidad.
+        </a>
+    </div>
+</footer>
+
+<script>
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const icon = input.nextElementSibling;
+
+    if (input.type === "password") {
+        input.type = "text";
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = "password";
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+</script>
+
+</body>
+</html>

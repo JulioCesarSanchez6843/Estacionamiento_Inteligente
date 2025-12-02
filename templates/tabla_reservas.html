@@ -1,0 +1,326 @@
+<!-- =============================================================== -->
+<!-- Proyecto - Proyecto Integral de Comunicación de Datos. -->
+<!-- Sistema de estacionamiento (FI - UAEMex). -->
+<!-- Alumnos: Kevin González Gutiérrez y Julio César Sánchez Méndez. -->
+<!-- Fecha: 09/12/25. -->
+<!-- =============================================================== -->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Administrativo - Reservas registradas - FI UAEMex</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #ffffff;
+            color: #2c3e50;
+        }
+
+        .topnav {
+            background-color: #00703C;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 30px;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-left .logo {
+            height: 60px;
+            width: auto;
+        }
+
+        .header-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8em;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+            text-align: center;
+        }
+
+        .menu { position: relative; }
+
+        .dropbtn {
+            background: linear-gradient(45deg, #f5deb3, #f0c98d);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1em;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .dropdown:hover > .dropbtn { background: linear-gradient(45deg, #f0c98d, #f5deb3); }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 120%;
+            right: 0;
+            background-color: #f7f1e1;
+            min-width: 180px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1;
+            flex-direction: column;
+        }
+
+        .dropdown:hover > .dropdown-content { display: flex; }
+
+        .dropdown-content a {
+            padding: 10px 14px;
+            margin: 5px 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            color: #333;
+            background: linear-gradient(45deg, #f5deb3, #f0c98d);
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-content a:hover { background: linear-gradient(45deg, #f0c98d, #f5deb3); }
+
+        .container {
+            max-width: 98%;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            flex: 1;  
+            display: flex; 
+            flex-direction: column; 
+        }
+
+        .titulo-barra {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .titulo-wrapper {
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .titulo-barra h2 {
+            color: #004d40;
+            font-size: 1.7em;
+            margin: 0;
+        }
+
+        .buscador {
+            margin-top: 0;
+        }
+
+        .buscador input {
+            padding: 10px 14px;
+            border: 2px solid #004d40;
+            border-radius: 8px;
+            font-size: 0.95em;
+            width: 220px;
+            transition: 0.3s ease;
+        }
+
+        .buscador input:focus {
+            border-color: #00bfa5;
+            outline: none;
+            box-shadow: 0 0 6px rgba(0,191,165,0.4);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+        }
+
+        th {
+            background-color: #004d40;
+            color: white;
+            text-transform: uppercase;
+            padding: 14px;
+            font-size: 0.9em;
+        }
+
+        td {
+            padding: 12px;
+            text-align: center;
+            font-size: 0.95em;
+        }
+
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        tr:hover { background-color: #fff3cd; transition: 0.3s ease; }
+
+        .estado-activa { color: #00703C; font-weight: 700; }
+        .estado-finalizada { color: #b71c1c; font-weight: 700; }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.15);
+        }
+
+        .icon-btn img {
+            width: 28px;
+            height: 28px;
+        }
+
+        .footer {
+            text-align: center;
+            background-color: #00703C;
+            color: white;
+            font-size: 0.9em;
+            padding: 20px;
+            margin-top: 0; 
+            opacity: 0.9;
+        }
+
+        .spacer {
+            width: 220px;
+            height: 10px;
+        }
+    </style>
+</head>
+<body>
+<header class="topnav">
+    <div class="header-left">
+        <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" class="logo">
+        <img src="{{ url_for('static', filename='imagenes/fi.png') }}" class="logo">
+    </div>
+    <h1 class="header-title">Reservas registradas.</h1>
+    <div class="menu">
+        <div class="dropdown">
+            <button class="dropbtn">Opciones ▼</button>
+            <div class="dropdown-content">
+                <a href="{{ url_for('dashboard_admin') }}">Estacionamiento</a>
+                <a href="{{ url_for('tabla_reservas') }}">Reservas</a>
+                <a href="{{ url_for('tabla_usuarios') }}">Usuarios</a>
+                <a href="{{ url_for('estadisticas') }}">Estadísticas</a>
+                <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div>
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<div class="container">
+    <div class="titulo-barra">
+        <div class="spacer"></div>
+        <div class="titulo-wrapper">
+            <h2>Listado de reservas.</h2>
+        </div>
+        <div class="buscador">
+            <input type="text" id="buscador" placeholder="Buscar en cualquier campo...">
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table id="tablaReservas">
+            <thead>
+                <tr>
+                    <th>ID.</th>
+                    <th>ID Usuario / Token invitado.</th>
+                    <th>Lugar.</th>
+                    <th>Entrada.</th>
+                    <th>Expiración.</th>
+                    <th>Salida.</th>
+                    <th>Estado.</th>
+                    <th>Eliminar.</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reservas|reverse %}
+                <tr>
+                    <td>{{ r.id_reserva }}</td>
+                    <td>{{ r.identificador }}</td>
+                    <td>{{ r.numero_lugar }}</td>
+                    <td>{{ r.fecha_entrada }}</td>
+                    <td>{{ r.fecha_expiracion }}</td>
+                    <td>{{ r.fecha_salida if r.fecha_salida else '---' }}</td>
+                    <td>
+                        {% if r.estado == 'activa' %}
+                            <span class="estado-activa">Activa</span>
+                        {% else %}
+                            <span class="estado-finalizada">Finalizada</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('eliminar_reserva', id_reserva=r.id_reserva) }}" class="icon-btn" onclick="return confirm('¿Deseas eliminar esta reserva?');">
+                            <img src="{{ url_for('static', filename='imagenes/eliminar.png') }}" alt="Eliminar">
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="footer">
+    © Estacionamiento Facultad de Ingeniería - UAEMex - Todos los derechos reservados.<br>
+    Kevin González Gutiérrez y Julio César Sánchez Méndez.
+</div>
+
+<script>
+function normalizar(texto) {
+    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g,'').toLowerCase();
+}
+const buscador=document.getElementById('buscador');
+const filas=document.querySelectorAll('#tablaReservas tbody tr');
+buscador.addEventListener('keyup',function(){
+    const valor=normalizar(this.value);
+    filas.forEach(fila=>{
+        const textoFila=normalizar(fila.textContent);
+        fila.style.display=textoFila.includes(valor)?'':'none';
+    });
+});
+</script>
+</body>
+</html>

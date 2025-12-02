@@ -1,0 +1,382 @@
+<!-- =============================================================== -->
+<!-- Proyecto - Proyecto Integral de Comunicación de Datos. -->
+<!-- Sistema de estacionamiento (FI - UAEMex). -->
+<!-- Alumnos: Kevin González Gutiérrez y Julio César Sánchez Méndez. -->
+<!-- Fecha: 09/12/25. -->
+<!-- =============================================================== -->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <title>Panel Administrativo - Estadísticas - FI UAEMex</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 0;
+            color: #2c3e50;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topnav {
+            background-color: #00703C;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 30px;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-left .logo {
+            height: 60px;
+            width: auto;
+        }
+
+        .header-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.8em;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+            text-align: center;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .menu-toggle {
+            display: none;
+        }
+
+        .dropbtn {
+            background: linear-gradient(45deg, #f5deb3, #f0c98d);
+            color: white;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .dropbtn:hover {
+            background: linear-gradient(45deg, #f0c98d, #f5deb3);
+            transform: scale(1.05);
+            color: #ffffff;
+        }
+
+        .dropdown:hover > .dropdown-content {
+            display: flex;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 35px;
+            right: 0;
+            background-color: #f7f1e1;
+            min-width: 180px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1;
+            flex-direction: column;
+        }
+
+        .dropdown-content a {
+            display: block;
+            margin: 6px 10px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-align: center;
+            color: #333;
+            text-decoration: none;
+            background: linear-gradient(45deg, #f5deb3, #f0c98d);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-content a:hover {
+            background: linear-gradient(45deg, #f0c98d, #f5deb3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.25);
+            color: #000;
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h2, p {
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 2em;
+            color: #004d40;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .panel-estadisticas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .estadistica-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .estadistica-card:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .estadistica-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #00796b;
+        }
+
+        .estadistica-card p {
+            font-size: 1.2em;
+            color: #004d40;
+            margin: 0 0 15px 0;
+        }
+
+        .boton-volver {
+            display: inline-block;
+            margin: 50px auto 0 auto;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #00bfa5, #00796b);
+            color: white;
+            font-weight: 600;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .boton-volver:hover {
+            background: linear-gradient(135deg, #00796b, #004d40);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+        }
+
+        .footer {
+            text-align: center;
+            background-color: #00703C;
+            color: white;
+            font-size: 0.9em;
+            padding: 20px;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            h2 { font-size: 1.5em; }
+            .estadistica-card h3 { font-size: 1.2em; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topnav">
+        <div class="header-left">
+            <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" alt="UAEMex" class="logo">
+            <img src="{{ url_for('static', filename='imagenes/fi.png') }}" alt="FI" class="logo">
+        </div>
+        <h1 class="header-title">Panel de Estadísticas.</h1>
+        <div class="menu">
+            <div class="dropdown">
+                <input type="checkbox" id="menu-toggle" class="menu-toggle">
+                <label for="menu-toggle" class="dropbtn">Opciones ▼</label>
+                <div class="dropdown-content">
+                    <a href="{{ url_for('dashboard_admin') }}">Estacionamiento</a>
+                    <a href="{{ url_for('tabla_reservas') }}">Reservas</a>
+                    <a href="{{ url_for('tabla_usuarios') }}">Usuarios</a>
+                    <a href="{{ url_for('estadisticas') }}">Estadísticas</a>
+                    <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2>Estadísticas.</h2>
+        <p>Aquí podrás ver estadísticas del uso del estacionamiento, ocupación, usuarios activos y más.</p>
+
+        <div class="panel-estadisticas">
+            <!-- Total de usuarios -->
+            <div class="estadistica-card">
+                <h3>Total de usuarios.</h3>
+                <canvas id="totalUsuariosChart" width="250" height="250"></canvas>
+            </div>
+
+            <div class="estadistica-card">
+                <h3>Usuarios por tipo.</h3>
+                <canvas id="usuariosChart" width="250" height="250"></canvas>
+            </div>
+
+            <div class="estadistica-card">
+                <h3>Espacios ocupados.</h3>
+                <canvas id="ocupacionChart" width="250" height="250"></canvas>
+            </div>
+
+            <div class="estadistica-card">
+                <h3>Tiempo promedio (h).</h3>
+                <canvas id="tiempoChart" width="250" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        © Estacionamiento Facultad de Ingeniería - UAEMex - Todos los derechos reservados.<br>
+        Kevin González Gutiérrez y Julio César Sánchez Méndez.
+    </div>
+
+    <script>
+        const dataUsuarios = JSON.parse('{{ [estudiantes, administrativos, invitados]|tojson|safe }}');
+        const labelsUsuarios = ['Estudiantes', 'Administrativos', 'Invitados'];
+
+        const ctxUsuarios = document.getElementById('usuariosChart').getContext('2d');
+        new Chart(ctxUsuarios, {
+            type: 'bar',
+            data: {
+                labels: labelsUsuarios,
+                datasets: [{
+                    label: 'Cantidad de usuarios',
+                    data: dataUsuarios,
+                    backgroundColor: ['#4caf50', '#2196f3', '#ff9800']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    title: {
+                        display: true,
+                        text: 'Usuarios por tipo'
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        const dataOcupacion = JSON.parse('{{ [ocupados, total_lugares - ocupados]|tojson|safe }}');
+        const labelsOcupacion = ['Ocupados', 'Disponibles'];
+
+        const ctxOcupacion = document.getElementById('ocupacionChart').getContext('2d');
+        new Chart(ctxOcupacion, {
+            type: 'doughnut',
+            data: {
+                labels: labelsOcupacion,
+                datasets: [{
+                    label: 'Espacios',
+                    data: dataOcupacion,
+                    backgroundColor: ['#f44336', '#8bc34a']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    title: {
+                        display: true,
+                        text: 'Ocupación del estacionamiento'
+                    }
+                }
+            }
+        });
+
+        const dataTiempo = JSON.parse('{{ [tiempo_promedio]|tojson|safe }}');
+        const labelsTiempo = ['Tiempo promedio (h)'];
+
+        const ctxTiempo = document.getElementById('tiempoChart').getContext('2d');
+        new Chart(ctxTiempo, {
+            type: 'bar',
+            data: {
+                labels: labelsTiempo,
+                datasets: [{
+                    label: 'Horas',
+                    data: dataTiempo,
+                    backgroundColor: ['#ff9800']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    title: {
+                        display: true,
+                        text: 'Tiempo promedio de uso'
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        const totalUsuarios = JSON.parse('{{ [total_usuarios]|tojson|safe }}');
+        const labelsTotal = ['Total de usuarios'];
+
+        const ctxTotal = document.getElementById('totalUsuariosChart').getContext('2d');
+        new Chart(ctxTotal, {
+            type: 'doughnut',
+            data: {
+                labels: labelsTotal,
+                datasets: [{
+                    label: 'Usuarios',
+                    data: totalUsuarios,
+                    backgroundColor: ['#2196f3']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: true, position: 'bottom' },
+                    title: {
+                        display: true,
+                        text: 'Total de usuarios registrados'
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
