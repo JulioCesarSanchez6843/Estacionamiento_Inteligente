@@ -9,15 +9,118 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Administrativo - Editar usuario - FI UAEMex</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
     <style>
-        body.registro-body {
+        body {
             font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #f5deb3, #f3c074);
-            color: #2c3e50;
+            background: #f4f6f8;
             margin: 0;
             padding: 0;
+            color: #2c3e50;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topnav {
+            background-color: #00703C;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 30px;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-left .logo {
+            height: 60px;
+            width: auto;
+        }
+
+        .header-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.8em;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+            text-align: center;
+        }
+
+        .menu {
+            position: relative;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropbtn {
+            background: linear-gradient(45deg, #f5deb3, #f0c98d);
+            color: white;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .dropbtn:hover {
+            background: linear-gradient(45deg, #f0c98d, #f5deb3);
+            transform: scale(1.05);
+            color: #ffffff;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #f7f1e1;
+            min-width: 180px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1000;
+            flex-direction: column;
+            margin-top: 5px;
+        }
+
+        .dropdown-content a {
+            display: block;
+            margin: 6px 10px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-align: center;
+            color: #333;
+            text-decoration: none;
+            background: linear-gradient(45deg, #f5deb3, #f0c98d);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-content a:hover {
+            background: linear-gradient(45deg, #f0c98d, #f5deb3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.25);
+            color: #000;
         }
 
         .registro-wrapper {
@@ -25,9 +128,10 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
+            min-height: calc(100vh - 140px);
             text-align: center;
             gap: 20px;
+            padding: 40px 20px;
         }
 
         .registro-logos img {
@@ -128,95 +232,180 @@
             box-shadow: 0 6px 15px rgba(0,0,0,0.25);
         }
 
-        footer.login-footer {
+        .footer {
             text-align: center;
-            margin-top: 30px;
+            background-color: #00703C;
             color: white;
-            opacity: 0.8;
             font-size: 0.9em;
+            padding: 20px;
+            opacity: 0.9;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
         }
 
-        .footer-content {
-            margin-top: 10px;
+        /* Para el menú desplegable con clic */
+        .dropdown-content.show {
+            display: flex;
+        }
+
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 1.4em;
+                position: static;
+                transform: none;
+                margin: 10px 0;
+                order: 3;
+                width: 100%;
+            }
+            .topnav {
+                flex-wrap: wrap;
+            }
+            .header-left {
+                order: 1;
+            }
+            .menu {
+                order: 2;
+            }
         }
     </style>
 </head>
-<body class="registro-body">
+<body>
+    <header class="topnav">
+        <div class="header-left">
+            <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" alt="UAEMex" class="logo">
+            <img src="{{ url_for('static', filename='imagenes/fi.png') }}" alt="FI" class="logo">
+        </div>
+        <h1 class="header-title">Editar Usuario</h1>
+        <div class="menu">
+            <div class="dropdown">
+                <button class="dropbtn" id="menuBtn">Opciones ▼</button>
+                <div class="dropdown-content" id="dropdownMenu">
+                    <a href="{{ url_for('dashboards.dashboard_admin') }}">Estacionamiento</a>
+                    <a href="{{ url_for('admin.tabla_reservas') }}">Reservas</a>
+                    <a href="{{ url_for('admin.tabla_usuarios') }}">Usuarios</a>
+                    <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
+                    <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+                </div>
+            </div>
+        </div>
+    </header>
 
-<div class="registro-wrapper">
-    <div class="registro-logos">
-        <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" alt="UAEMex">
-        <img src="{{ url_for('static', filename='imagenes/fi.png') }}" alt="FI">
-    </div>
-
-    <div class="registro-container">
-        <div class="registro-header-text">
-            <h1>Editar usuario.</h1>
-            <p>Actualiza los datos del usuario seleccionado.</p>
-            <div id="error-form" style="color: red; font-weight: 600; margin-top: 10px;"></div>
+    <div class="registro-wrapper">
+        <div class="registro-logos">
+            <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" alt="UAEMex">
+            <img src="{{ url_for('static', filename='imagenes/fi.png') }}" alt="FI">
         </div>
 
-        <form action="{{ url_for('admin.actualizar_usuario', id=usuario['id_usuario']) }}" method="post" class="registro-form">
-            <label for="numero_cuenta">Número de cuenta:</label>
-            <input type="text" id="numero_cuenta" name="numero_cuenta" value="{{ usuario['numero_cuenta'] }}" required>
-
-            <label for="nombre">Nombre completo:</label>
-            <input type="text" id="nombre" name="nombre" value="{{ usuario['nombre'] }}" required>
-
-            <label for="correo_institucional">Correo institucional:</label>
-            <input type="email" id="correo_institucional" name="correo_institucional" value="{{ usuario['correo_institucional'] }}" required>
-
-            <label for="fecha_registro">Fecha de registro:</label>
-            <input type="date" id="fecha_registro" name="fecha_registro" value="{{ usuario['fecha_registro'] }}" required>
-
-            <div class="botones-container">
-                <button type="submit" onclick="return confirm('¿Estás seguro de que quieres guardar los cambios?')">
-                    Guardar cambios
-                </button>
-                <a href="{{ url_for('admin.tabla_usuarios') }}">Volver al panel</a>
+        <div class="registro-container">
+            <div class="registro-header-text">
+                <h1>Editar usuario.</h1>
+                <p>Actualiza los datos del usuario seleccionado.</p>
+                
+                <!-- Mostrar mensajes flash -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
             </div>
-        </form>
+
+            <form action="{{ url_for('admin.actualizar_usuario', id=usuario.id_usuario) }}" method="post" class="registro-form">
+                <label for="nombre">Nombre completo:</label>
+                <input type="text" id="nombre" name="nombre" value="{{ usuario.nombre }}" required>
+
+                <label for="correo">Correo institucional:</label>
+                <input type="email" id="correo" name="correo" value="{{ usuario.correo_institucional }}" required>
+
+                <label for="tipo">Tipo de usuario:</label>
+                <select id="tipo" name="tipo" required>
+                    <option value="estudiante" {% if usuario.tipo_usuario == 'estudiante' %}selected{% endif %}>Estudiante</option>
+                    <option value="profesor" {% if usuario.tipo_usuario == 'profesor' %}selected{% endif %}>Profesor</option>
+                    <option value="administrativo" {% if usuario.tipo_usuario == 'administrativo' %}selected{% endif %}>Administrativo</option>
+                </select>
+
+                <div class="botones-container">
+                    <button type="submit" onclick="return confirm('¿Estás seguro de que quieres guardar los cambios?')">
+                        Guardar cambios
+                    </button>
+                    <a href="{{ url_for('admin.tabla_usuarios') }}">Volver al panel</a>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
 
-<footer class="login-footer">
-    <div class="footer-content">
-        <p class="footer-text">Patria, Ciencia y Trabajo.</p>
+    <div class="footer">
+        <p>© Estacionamiento Facultad de Ingeniería - UAEMex - Todos los derechos reservados.<br>
+        Kevin González Gutiérrez y Julio César Sánchez Méndez.</p>
     </div>
-</footer>
 
-<script>
-    const form = document.querySelector('.registro-form');
-    const errorForm = document.getElementById('error-form');
+    <script>
+        // Control del menú desplegable
+        const menuBtn = document.getElementById('menuBtn');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+        let menuOpen = false;
 
-    form.addEventListener('submit', function(event) {
-        const correo = document.getElementById('correo_institucional').value.trim();
-        const numeroCuenta = document.getElementById('numero_cuenta').value.trim();
-
-        const dominiosValidos = [
-            '@invitado.uaemex.mx', 
-            '@alumno.uaemex.mx', 
-            '@profesor.uaemex.mx', 
-            '@administrativo.uaemex.mx'
-        ];
-
-        const dominioValido = dominiosValidos.some(d => correo.endsWith(d));
-        const numeroValido = numeroCuenta.length === 7;
-
-        if (!dominioValido && !numeroValido) {
-            errorForm.textContent = "El correo institucional no tiene el formato válido y el número de cuenta no tiene el formato válido.";
-            event.preventDefault();
-        } else if (!dominioValido) {
-            errorForm.textContent = "El correo institucional no tiene el formato válido.";
-            event.preventDefault();
-        } else if (!numeroValido) {
-            errorForm.textContent = "El número de cuenta no tiene el formato válido.";
-            event.preventDefault();
-        } else {
-            errorForm.textContent = "";
+        // Función para abrir/cerrar el menú
+        function toggleMenu() {
+            if (menuOpen) {
+                dropdownMenu.classList.remove('show');
+            } else {
+                dropdownMenu.classList.add('show');
+            }
+            menuOpen = !menuOpen;
         }
-    });
-</script>
+
+        // Evento para el botón del menú
+        menuBtn.addEventListener('click', function(event) {
+            event.stopPropagation();
+            toggleMenu();
+        });
+
+        // Cerrar menú al hacer clic fuera
+        document.addEventListener('click', function(event) {
+            if (menuOpen && !dropdownMenu.contains(event.target) && !menuBtn.contains(event.target)) {
+                dropdownMenu.classList.remove('show');
+                menuOpen = false;
+            }
+        });
+
+        // Cerrar menú al hacer clic en un enlace
+        dropdownMenu.addEventListener('click', function(event) {
+            if (event.target.tagName === 'A') {
+                dropdownMenu.classList.remove('show');
+                menuOpen = false;
+            }
+        });
+
+        // Validación simple: el correo debe ser de UAEMex
+        const form = document.querySelector('.registro-form');
+        form.addEventListener('submit', function(event) {
+            const correo = document.getElementById('correo').value.trim();
+            if (!correo.endsWith('@uaemex.mx')) {
+                alert('El correo debe ser institucional (@uaemex.mx)');
+                event.preventDefault();
+            }
+        });
+    </script>
 
 </body>
 </html>

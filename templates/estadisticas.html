@@ -12,6 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Administrativo - Estadísticas - FI UAEMex</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -61,12 +62,13 @@
             text-align: center;
         }
 
-        .dropdown {
+        .menu {
             position: relative;
         }
 
-        .menu-toggle {
-            display: none;
+        .dropdown {
+            position: relative;
+            display: inline-block;
         }
 
         .dropbtn {
@@ -87,21 +89,18 @@
             color: #ffffff;
         }
 
-        .dropdown:hover > .dropdown-content {
-            display: flex;
-        }
-
         .dropdown-content {
             display: none;
             position: absolute;
-            top: 35px;
+            top: 100%;
             right: 0;
             background-color: #f7f1e1;
             min-width: 180px;
             border-radius: 8px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-            z-index: 1;
+            z-index: 1000;
             flex-direction: column;
+            margin-top: 5px;
         }
 
         .dropdown-content a {
@@ -205,9 +204,31 @@
             opacity: 0.9;
         }
 
+        /* Para el menú desplegable con clic */
+        .dropdown-content.show {
+            display: flex;
+        }
+
         @media (max-width: 768px) {
             h2 { font-size: 1.5em; }
             .estadistica-card h3 { font-size: 1.2em; }
+            .header-title {
+                font-size: 1.4em;
+                position: static;
+                transform: none;
+                margin: 10px 0;
+                order: 3;
+                width: 100%;
+            }
+            .topnav {
+                flex-wrap: wrap;
+            }
+            .header-left {
+                order: 1;
+            }
+            .menu {
+                order: 2;
+            }
         }
     </style>
 </head>
@@ -217,12 +238,11 @@
             <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" alt="UAEMex" class="logo">
             <img src="{{ url_for('static', filename='imagenes/fi.png') }}" alt="FI" class="logo">
         </div>
-        <h1 class="header-title">Panel de Estadísticas.</h1>
+        <h1 class="header-title">Panel de Estadísticas</h1>
         <div class="menu">
             <div class="dropdown">
-                <input type="checkbox" id="menu-toggle" class="menu-toggle">
-                <label for="menu-toggle" class="dropbtn">Opciones ▼</label>
-                <div class="dropdown-content">
+                <button class="dropbtn" id="menuBtn">Opciones ▼</button>
+                <div class="dropdown-content" id="dropdownMenu">
                     <a href="{{ url_for('dashboards.dashboard_admin') }}">Estacionamiento</a>
                     <a href="{{ url_for('admin.tabla_reservas') }}">Reservas</a>
                     <a href="{{ url_for('admin.tabla_usuarios') }}">Usuarios</a>
@@ -234,30 +254,34 @@
     </header>
 
     <div class="container">
-        <h2>Estadísticas.</h2>
+        <h2>Estadísticas</h2>
         <p>Aquí podrás ver estadísticas del uso del estacionamiento, ocupación, usuarios activos y más.</p>
 
         <div class="panel-estadisticas">
             <!-- Total de usuarios -->
             <div class="estadistica-card">
-                <h3>Total de usuarios.</h3>
+                <h3>Total de usuarios</h3>
                 <canvas id="totalUsuariosChart" width="250" height="250"></canvas>
             </div>
 
             <div class="estadistica-card">
-                <h3>Usuarios por tipo.</h3>
+                <h3>Usuarios por tipo</h3>
                 <canvas id="usuariosChart" width="250" height="250"></canvas>
             </div>
 
             <div class="estadistica-card">
-                <h3>Espacios ocupados.</h3>
+                <h3>Espacios ocupados</h3>
                 <canvas id="ocupacionChart" width="250" height="250"></canvas>
             </div>
 
             <div class="estadistica-card">
-                <h3>Tiempo promedio (h).</h3>
+                <h3>Tiempo promedio (h)</h3>
                 <canvas id="tiempoChart" width="250" height="250"></canvas>
             </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="{{ url_for('dashboards.dashboard_admin') }}" class="boton-volver">← Volver al Dashboard</a>
         </div>
     </div>
 
@@ -267,6 +291,44 @@
     </div>
 
     <script>
+        // Control del menú desplegable
+        const menuBtn = document.getElementById('menuBtn');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+        let menuOpen = false;
+
+        // Función para abrir/cerrar el menú
+        function toggleMenu() {
+            if (menuOpen) {
+                dropdownMenu.classList.remove('show');
+            } else {
+                dropdownMenu.classList.add('show');
+            }
+            menuOpen = !menuOpen;
+        }
+
+        // Evento para el botón del menú
+        menuBtn.addEventListener('click', function(event) {
+            event.stopPropagation();
+            toggleMenu();
+        });
+
+        // Cerrar menú al hacer clic fuera
+        document.addEventListener('click', function(event) {
+            if (menuOpen && !dropdownMenu.contains(event.target) && !menuBtn.contains(event.target)) {
+                dropdownMenu.classList.remove('show');
+                menuOpen = false;
+            }
+        });
+
+        // Cerrar menú al hacer clic en un enlace
+        dropdownMenu.addEventListener('click', function(event) {
+            if (event.target.tagName === 'A') {
+                dropdownMenu.classList.remove('show');
+                menuOpen = false;
+            }
+        });
+
+        // Gráficos
         const dataUsuarios = JSON.parse('{{ [estudiantes, administrativos, invitados]|tojson|safe }}');
         const labelsUsuarios = ['Estudiantes', 'Administrativos', 'Invitados'];
 

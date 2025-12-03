@@ -1,10 +1,3 @@
-<!-- =============================================================== -->
-<!-- Proyecto - Proyecto Integral de Comunicación de Datos. -->
-<!-- Sistema de estacionamiento (FI - UAEMex). -->
-<!-- Alumnos: Kevin González Gutiérrez y Julio César Sánchez Méndez. -->
-<!-- Fecha: 09/12/25. -->
-<!-- =============================================================== -->
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -77,9 +70,15 @@
             border: none;
             transition: all 0.3s ease;
             box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
         }
 
-        .dropdown:hover > .dropbtn { background: linear-gradient(45deg, #f0c98d, #f5deb3); }
+        .dropbtn.active { 
+            background: linear-gradient(45deg, #f0c98d, #f5deb3);
+        }
 
         .dropdown-content {
             display: none;
@@ -90,11 +89,14 @@
             min-width: 180px;
             border-radius: 8px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-            z-index: 1;
+            z-index: 1000;
             flex-direction: column;
+            animation: fadeIn 0.2s ease;
         }
 
-        .dropdown:hover > .dropdown-content { display: flex; }
+        .dropdown-content.show {
+            display: flex;
+        }
 
         .dropdown-content a {
             padding: 10px 14px;
@@ -107,7 +109,14 @@
             transition: all 0.3s ease;
         }
 
-        .dropdown-content a:hover { background: linear-gradient(45deg, #f0c98d, #f5deb3); }
+        .dropdown-content a:hover { 
+            background: linear-gradient(45deg, #f0c98d, #f5deb3); 
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
         .container {
             max-width: 98%;
@@ -215,6 +224,34 @@
             width: 220px;
             height: 10px;
         }
+        
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Icono de flecha para el botón */
+        .arrow {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .arrow.up {
+            transform: rotate(180deg);
+        }
     </style>
 </head>
 <body>
@@ -226,8 +263,11 @@
     <h1 class="header-title">Reservas registradas.</h1>
     <div class="menu">
         <div class="dropdown">
-            <button class="dropbtn">Opciones ▼</button>
-            <div class="dropdown-content">
+            <button class="dropbtn" id="dropdownBtn">
+                Opciones 
+                <span class="arrow">▼</span>
+            </button>
+            <div class="dropdown-content" id="dropdownContent">
                 <a href="{{ url_for('dashboards.dashboard_admin') }}">Estacionamiento</a>
                 <a href="{{ url_for('admin.tabla_reservas') }}">Reservas</a>
                 <a href="{{ url_for('admin.tabla_usuarios') }}">Usuarios</a>
@@ -242,7 +282,7 @@
     {% if messages %}
         <div>
             {% for category, message in messages %}
-                <div class="alert {{ category }}">
+                <div class="alert alert-{{ category }}">
                     {{ message }}
                 </div>
             {% endfor %}
@@ -266,7 +306,9 @@
             <thead>
                 <tr>
                     <th>ID.</th>
-                    <th>ID Usuario / Token invitado.</th>
+                    <th>Usuario</th>
+                    <th>Tipo</th>
+                    <th>N° Cuenta / Identificador</th>
                     <th>Lugar.</th>
                     <th>Entrada.</th>
                     <th>Expiración.</th>
@@ -276,26 +318,36 @@
                 </tr>
             </thead>
             <tbody>
-                {% for r in reservas|reverse %}
+                {% for reserva in reservas %}
                 <tr>
-                    <td>{{ r.id_reserva }}</td>
-                    <td>{{ r.identificador }}</td>
-                    <td>{{ r.numero_lugar }}</td>
-                    <td>{{ r.fecha_entrada }}</td>
-                    <td>{{ r.fecha_expiracion }}</td>
-                    <td>{{ r.fecha_salida if r.fecha_salida else '---' }}</td>
+                    <td>{{ reserva.id_reserva }}</td>
+                    <td>{{ reserva.nombre_usuario }}</td>
+                    <td>{{ reserva.tipo_usuario }}</td>
+                    <td>{{ reserva.numero_cuenta }}</td>
+                    <td>{{ reserva.numero_lugar }}</td>
+                    <td>{{ reserva.fecha_hora_entrada }}</td>
+                    <td>{{ reserva.fecha_hora_expiracion }}</td>
+                    <td>{{ reserva.fecha_hora_salida if reserva.fecha_hora_salida else '---' }}</td>
                     <td>
-                        {% if r.estado == 'activa' %}
+                        {% if reserva.estado == 'activa' %}
                             <span class="estado-activa">Activa</span>
                         {% else %}
                             <span class="estado-finalizada">Finalizada</span>
                         {% endif %}
                     </td>
                     <td>
-                        <a href="{{ url_for('admin.eliminar_reserva', id_reserva=r.id_reserva) }}" class="icon-btn" onclick="return confirm('¿Deseas eliminar esta reserva?');">
+                        {% if reserva.estado == 'activa' %}
+                        <a href="{{ url_for('admin.eliminar_reserva', id_reserva=reserva.id_reserva) }}" class="icon-btn" onclick="return confirm('¿Deseas eliminar esta reserva?');">
                             <img src="{{ url_for('static', filename='imagenes/eliminar.png') }}" alt="Eliminar">
                         </a>
+                        {% else %}
+                            ---
+                        {% endif %}
                     </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="10" style="text-align: center;">No hay reservas registradas</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -309,16 +361,60 @@
 </div>
 
 <script>
+// Función para el buscador
 function normalizar(texto) {
     return texto.normalize("NFD").replace(/[\u0300-\u036f]/g,'').toLowerCase();
 }
-const buscador=document.getElementById('buscador');
-const filas=document.querySelectorAll('#tablaReservas tbody tr');
-buscador.addEventListener('keyup',function(){
-    const valor=normalizar(this.value);
-    filas.forEach(fila=>{
-        const textoFila=normalizar(fila.textContent);
-        fila.style.display=textoFila.includes(valor)?'':'none';
+
+const buscador = document.getElementById('buscador');
+const filas = document.querySelectorAll('#tablaReservas tbody tr');
+buscador.addEventListener('keyup', function() {
+    const valor = normalizar(this.value);
+    filas.forEach(fila => {
+        const textoFila = normalizar(fila.textContent);
+        fila.style.display = textoFila.includes(valor) ? '' : 'none';
+    });
+});
+
+// Funcionalidad para el menú desplegable
+document.addEventListener('DOMContentLoaded', function() {
+    const dropdownBtn = document.getElementById('dropdownBtn');
+    const dropdownContent = document.getElementById('dropdownContent');
+    const arrow = dropdownBtn.querySelector('.arrow');
+
+    // Alternar menú al hacer clic en el botón
+    dropdownBtn.addEventListener('click', function(e) {
+        e.stopPropagation(); // Evita que el clic se propague al documento
+        dropdownContent.classList.toggle('show');
+        dropdownBtn.classList.toggle('active');
+        arrow.classList.toggle('up');
+    });
+
+    // Cerrar menú al hacer clic fuera
+    document.addEventListener('click', function(e) {
+        if (!dropdownBtn.contains(e.target) && !dropdownContent.contains(e.target)) {
+            dropdownContent.classList.remove('show');
+            dropdownBtn.classList.remove('active');
+            arrow.classList.remove('up');
+        }
+    });
+
+    // Cerrar menú al hacer clic en un enlace del menú
+    dropdownContent.addEventListener('click', function(e) {
+        if (e.target.tagName === 'A') {
+            dropdownContent.classList.remove('show');
+            dropdownBtn.classList.remove('active');
+            arrow.classList.remove('up');
+        }
+    });
+
+    // Cerrar menú con la tecla Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && dropdownContent.classList.contains('show')) {
+            dropdownContent.classList.remove('show');
+            dropdownBtn.classList.remove('active');
+            arrow.classList.remove('up');
+        }
     });
 });
 </script>

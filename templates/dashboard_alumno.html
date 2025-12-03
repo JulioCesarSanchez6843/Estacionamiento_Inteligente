@@ -99,7 +99,7 @@
         <p id="modal-message"></p>
 
         <p>Tiempo restante para ocupar la plaza:</p>
-        <h2 id="tiempo-restante">01:00</h2>
+        <h2 id="tiempo-restante">00:59</h2>
         <p class="nota-modal">Si el espacio es ocupado, la reserva se confirmará automáticamente.</p>
     </div>
 </div>
@@ -135,6 +135,7 @@
     let countdownInterval;
     let pollingInterval;
     let lugarReservado = null;
+    let usuarioTieneReserva = false;
     
     function showAlert(message) {
         console.log("ALERTA:", message);
@@ -171,10 +172,38 @@
                 clearInterval(countdownInterval);
                 display.textContent = "00:00";
                 lugarReservado = null;
+                usuarioTieneReserva = false;
                 closeModal();
                 actualizarMapa();
             }
         }, 1000);
+    }
+    
+    // Verificar si el usuario ya tiene una reserva al cargar la página
+    function verificarReservaUsuario() {
+        $.get("{{ url_for('reservas.obtener_reserva_activa') }}", function(data) {
+            if (data.success && data.tiene_reserva) {
+                lugarReservado = data.lugar_reservado;
+                usuarioTieneReserva = true;
+                
+                // Mostrar modal con el contador actualizado
+                $('#modal-message').text(data.mensaje || data.message || `Tienes una reserva activa en el lugar ${data.lugar_reservado}`);
+                
+                // Asegurar que el contador empiece en 00:59
+                let tiempoInicial = data.expira_en;
+                if (tiempoInicial === 60) tiempoInicial = 59;
+                startCountdown(tiempoInicial);
+                
+                openModal();
+                startPolling(data.lugar_reservado);
+                
+                // Actualizar visualmente el lugar reservado
+                const lugarDiv = $(`.lugar[data-lugar='${data.lugar_reservado}']`);
+                lugarDiv.removeClass('libre').addClass('reservado');
+            }
+        }).fail(function() {
+            console.error("Error al verificar reserva del usuario.");
+        });
     }
     
     const verificarBase = "{{ url_for('reservas.verificar_reserva', num_lugar=0) }}";
@@ -194,6 +223,7 @@
                         clearInterval(pollingInterval);
                         clearInterval(countdownInterval);
                         lugarReservado = null;
+                        usuarioTieneReserva = false;
                         closeModal();
                         showAlert(`¡Lugar ${numLugar} ocupado con éxito!`);
                         actualizarMapa(); 
@@ -203,6 +233,7 @@
                         clearInterval(pollingInterval);
                         clearInterval(countdownInterval);
                         lugarReservado = null;
+                        usuarioTieneReserva = false;
                         closeModal();
                         showAlert(`Tu reserva en el lugar ${numLugar} ha expirado y fue liberada.`);
                         actualizarMapa(); 
@@ -212,7 +243,11 @@
                         if (lugarReservado == numLugar) {
                             const currentVisualTime = parseInt(document.getElementById('tiempo-restante').textContent.split(':')[0]) * 60 + parseInt(document.getElementById('tiempo-restante').textContent.split(':')[1]);
                             if (currentVisualTime === 0 || currentVisualTime > data.expira_en + 1) {
-                                startCountdown(data.expira_en);
+                                let tiempoActualizado = data.expira_en;
+                                if (currentVisualTime === 60 && tiempoActualizado === 60) {
+                                    tiempoActualizado = 59;
+                                }
+                                startCountdown(tiempoActualizado);
                             }
                         }
                     }
@@ -232,7 +267,7 @@
     }
 
     function actualizarMapa() {
-        $.get("{{ url_for('api.api_estacionamiento') }}", function(data) {  <!-- CAMBIO AQUÍ -->
+        $.get("{{ url_for('api.api_estacionamiento') }}", function(data) {
             if (data && Array.isArray(data)) {
                 data.forEach(function(lugar) {
                     const numero_lugar = lugar.numero_lugar;
@@ -255,12 +290,30 @@
     }
 
     $(document).ready(function() {
+        // Verificar si el usuario ya tiene reserva al cargar la página
+        verificarReservaUsuario();
+        
         actualizarMapa();
         setInterval(actualizarMapa, 5000); 
         
         $('.lugar').on('click', function() {
             const lugar_div = $(this);
             const numero_lugar = lugar_div.attr('data-lugar');
+            
+            // Si es un lugar ya reservado por el usuario, mostrar modal con contador actualizado
+            if (lugar_div.hasClass('reservado') && lugarReservado == numero_lugar) {
+                $('#modal-message').text(`Ya tienes reservado el lugar ${numero_lugar}`);
+                $.get(verificarBase.replace('0', numero_lugar), function(data) {
+                    if (data.success && data.expira_en > 0) {
+                        let tiempoActualizado = data.expira_en;
+                        if (tiempoActualizado === 60) tiempoActualizado = 59;
+                        startCountdown(tiempoActualizado);
+                        openModal();
+                    }
+                });
+                return;
+            }
+            
             const estado_actual = lugar_div.hasClass('libre') ? 'libre' : lugar_div.hasClass('reservado') ? 'reservado' : 'ocupado';
             
             if (estado_actual !== 'libre') {
@@ -268,8 +321,8 @@
                 return;
             }
             
-            if (lugarReservado) {
-                showAlert(`Ya tienes una reserva activa en el lugar ${lugarReservado}. Finaliza o espera a que expire antes de reservar otro.`);
+            if (usuarioTieneReserva) {
+                showAlert(`Ya tienes una reserva activa en el lugar ${lugarReservado}.`);
                 return;
             }
 
@@ -280,18 +333,33 @@
                 data: JSON.stringify({ 'numero_lugar': numero_lugar }),
                 success: function(response) {
                     if (response.success) {
-                        lugar_div.removeClass('libre').addClass('reservado');
-                        
-                        lugarReservado = response.lugar_reservado;
-                        $('#modal-message').text(response.message);
-                        startCountdown(response.expira_en); 
-                        openModal();
-                        
-                        startPolling(response.lugar_reservado);
+                        if (response.tiene_reserva_existente) {
+                            // Ya tenía reserva en este mismo lugar
+                            lugarReservado = response.lugar_reservado;
+                            usuarioTieneReserva = true;
+                            $('#modal-message').text(response.message);
+                            let tiempoActualizado = response.expira_en;
+                            if (tiempoActualizado === 60) tiempoActualizado = 59;
+                            startCountdown(tiempoActualizado);
+                            openModal();
+                            startPolling(response.lugar_reservado);
+                        } else {
+                            // Nueva reserva
+                            lugarReservado = response.lugar_reservado;
+                            usuarioTieneReserva = true;
+                            $('#modal-message').text(response.message);
+                            // El servidor devuelve 60 segundos, pero queremos mostrar 00:59
+                            startCountdown(59);
+                            openModal();
+                            startPolling(response.lugar_reservado);
+                        }
                         actualizarMapa();
-                        
                     } else {
-                        showAlert('Error al reservar: ' + response.message);
+                        if (response.lugar_reservado_otro) {
+                            showAlert(`Ya tienes una reserva activa en el lugar ${response.lugar_reservado_otro}. Solo puedes tener una reserva a la vez.`);
+                        } else {
+                            showAlert('Error al reservar: ' + response.message);
+                        }
                         actualizarMapa();
                     }
                 },
