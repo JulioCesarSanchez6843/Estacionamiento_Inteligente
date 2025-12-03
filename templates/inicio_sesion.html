@@ -41,7 +41,7 @@
             {% endif %}
         {% endwith %}
         
-        <form action="{{ url_for('login') }}" method="post" class="login-form">
+        <form action="{{ url_for('auth.login') }}" method="post" class="login-form">
             <label for="usuario">Número de cuenta o correo institucional:</label>
             <input type="text" id="usuario" name="usuario" required>
 
@@ -54,15 +54,15 @@
 
             <button type="submit" class="login-btn">Iniciar sesión</button>
 
-            <a href="{{ url_for('invitado') }}" class="guest-btn">Ingresar como invitado</a>
+            <a href="{{ url_for('auth.invitado') }}" class="guest-btn">Ingresar como invitado</a>
         </form>
 
         <div class="login-links">
             <p class="registro-text">
                 ¿No tienes una cuenta?
-                <a href="{{ url_for('registro') }}" class="registro-link">Regístrate aquí</a>
+                <a href="{{ url_for('auth.registro') }}" class="registro-link">Regístrate aquí</a>
             </p>
-            <a href="{{ url_for('restablecer_contrasena') }}" class="reset-btn">¿Olvidaste tu contraseña?</a>
+            <a href="{{ url_for('auth.restablecer_contrasena') }}" class="reset-btn">¿Olvidaste tu contraseña?</a>
         </div>
     </div>
 </div>

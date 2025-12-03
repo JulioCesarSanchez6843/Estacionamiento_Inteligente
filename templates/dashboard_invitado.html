@@ -1,9 +1,3 @@
-<!-- Proyecto - Proyecto Integral de Comunicación de Datos. -->
-<!-- Sistema de estacionamiento (FI - UAEMex). -->
-<!-- Alumnos: Kevin González Gutiérrez y Julio César Sánchez Méndez. -->
-<!-- Fecha: 09/12/25. -->
-<!-- =============================================================== -->
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -28,7 +22,7 @@
 
     <div class="usuario-sesion">
         <p class="bienvenida">Bienvenido, <strong>{{ nombre }}</strong>.</p>
-        <a href="{{ url_for('logout') }}" class="logout-btn">Cerrar sesión</a>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn">Cerrar sesión</a>
     </div>
 </header>
 
@@ -101,7 +95,9 @@
     <div class="modal-content">
         <span class="close-btn">&times;</span>
         <h3>Espacio reservado temporalmente.</h3>
+ 
         <p id="modal-message"></p> 
+
         <p>Tiempo restante para ocupar la plaza:</p> 
         <h2 id="tiempo-restante">01:00</h2>
         <p class="nota-modal">Si el espacio es ocupado, la reserva se confirmará automáticamente.</p>
@@ -181,11 +177,13 @@
         }, 1000);
     }
     
+    const verificarBase = "{{ url_for('reservas.verificar_reserva', num_lugar=0) }}";
+
     function startPolling(numLugar) {
         if (pollingInterval) clearInterval(pollingInterval);
 
         const checkStatus = function() {
-            $.get(`/verificar_reserva/${numLugar}`, function(data) {
+            $.get(verificarBase.replace('0', numLugar), function(data) {
                 const lugarDiv = $(`.lugar[data-lugar='${numLugar}']`);
                 
                 if (data.success) {
@@ -234,7 +232,7 @@
     }
 
     function actualizarMapa() {
-        $.get("{{ url_for('api_estacionamiento') }}", function(data) {
+        $.get("{{ url_for('api.api_estacionamiento') }}", function(data) {  <!-- CAMBIO AQUÍ -->
             if (data && Array.isArray(data)) {
                 data.forEach(function(lugar) {
                     const numero_lugar = lugar.numero_lugar;
@@ -276,7 +274,7 @@
             }
 
             $.ajax({
-                url: '{{ url_for("reservar_lugar") }}',
+                url: '{{ url_for("reservas.reservar_lugar") }}',
                 type: 'POST',
                 contentType: 'application/json',
                 data: JSON.stringify({ 'numero_lugar': numero_lugar }),

@@ -300,25 +300,25 @@
             <div class="dropdown">
                 <button class="dropbtn">Opciones ▼</button>
                 <div class="dropdown-content">
-                    <a href="{{ url_for('dashboard_admin') }}">Estacionamiento</a>
-                    <a href="{{ url_for('tabla_reservas') }}">Reservas</a>
+                    <a href="{{ url_for('dashboards.dashboard_admin') }}">Estacionamiento</a>
+                    <a href="{{ url_for('admin.tabla_reservas') }}">Reservas</a>
 
                     <div class="dropdown-sub">
-                        <a href="{{ url_for('tabla_usuarios') }}">Usuarios ▼</a>
-                        {% if request.path == '/tabla_usuarios' %}
+                        <a href="{{ url_for('admin.tabla_usuarios') }}">Usuarios ▼</a>
+                        {% if request.path == url_for('admin.tabla_usuarios') %}  <!-- CAMBIO AQUÍ (línea 120) -->
                         <div class="dropdown-content-sub">
                             <a href="#">Exportar ▼</a>
                             <div class="dropdown-content-tipos">
-                                <a href="{{ url_for('exportar_docx') }}" id="exportDocx">Docx</a>
-                                <a href="{{ url_for('exportar_pdf') }}" id="exportPdf">Pdf</a>
-                                <a href="{{ url_for('exportar_xlsx') }}" id="exportXlsx">Xlsx</a>
+                                <a href="{{ url_for('admin.exportar_docx') }}" id="exportDocx">Docx</a>
+                                <a href="{{ url_for('admin.exportar_pdf') }}" id="exportPdf">Pdf</a>
+                                <a href="{{ url_for('admin.exportar_xlsx') }}" id="exportXlsx">Xlsx</a>
                             </div>
                         </div>
                         {% endif %}
                     </div>
 
-                    <a href="{{ url_for('estadisticas') }}">Estadísticas</a>
-                    <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+                    <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
+                    <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
                 </div>
             </div>
         </div>
@@ -396,12 +396,12 @@
                         <td>{{ usuario[4] }}</td>
                         <td>{{ usuario[5].strftime('%d/%m/%Y') }}</td>
                         <td>
-                            <a href="{{ url_for('editar_usuario', id=usuario[0]) }}" class="icon-btn">
+                            <a href="{{ url_for('admin.editar_usuario', id=usuario[0]) }}" class="icon-btn">
                                 <img src="{{ url_for('static', filename='imagenes/editar.png') }}" alt="Editar">
                             </a>
                         </td>
                         <td>
-                            <a href="{{ url_for('eliminar_usuario', id=usuario[0]) }}" class="icon-btn" onclick="return confirm('¿Deseas eliminar este usuario?');">
+                            <a href="{{ url_for('admin.eliminar_usuario', id=usuario[0]) }}" class="icon-btn" onclick="return confirm('¿Deseas eliminar este usuario?');">
                                 <img src="{{ url_for('static', filename='imagenes/eliminar.png') }}" alt="Eliminar">
                             </a>
                         </td>

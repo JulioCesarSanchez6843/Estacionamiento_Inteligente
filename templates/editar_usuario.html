@@ -156,7 +156,7 @@
             <div id="error-form" style="color: red; font-weight: 600; margin-top: 10px;"></div>
         </div>
 
-        <form action="{{ url_for('actualizar_usuario', id=usuario['id_usuario']) }}" method="post" class="registro-form">
+        <form action="{{ url_for('admin.actualizar_usuario', id=usuario['id_usuario']) }}" method="post" class="registro-form">
             <label for="numero_cuenta">Número de cuenta:</label>
             <input type="text" id="numero_cuenta" name="numero_cuenta" value="{{ usuario['numero_cuenta'] }}" required>
 
@@ -173,7 +173,7 @@
                 <button type="submit" onclick="return confirm('¿Estás seguro de que quieres guardar los cambios?')">
                     Guardar cambios
                 </button>
-                <a href="{{ url_for('tabla_usuarios') }}">Volver al panel</a>
+                <a href="{{ url_for('admin.tabla_usuarios') }}">Volver al panel</a>
             </div>
         </form>
     </div>

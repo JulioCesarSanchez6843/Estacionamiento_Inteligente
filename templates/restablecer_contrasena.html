@@ -1,10 +1,3 @@
-<!-- =============================================================== -->
-<!-- Proyecto - Proyecto Integral de Comunicación de Datos. -->
-<!-- Sistema de estacionamiento (FI - UAEMex). -->
-<!-- Alumnos: Kevin González Gutiérrez y Julio César Sánchez Méndez. -->
-<!-- Fecha: 09/12/25. -->
-<!-- =============================================================== -->
-
 <!DOCTYPE html>
 <html lang="es">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
@@ -32,7 +25,7 @@
         <div class="login-error">{{ error }}</div>
         {% endif %}
 
-        <form action="{{ url_for('restablecer_contrasena') }}" method="post" class="login-form">
+        <form action="{{ url_for('auth.restablecer_contrasena') }}" method="post" class="login-form">
             <label for="usuario">Número de cuenta o correo institucional:</label>
             <input type="text" id="usuario" name="usuario" required>
 
@@ -52,7 +45,7 @@
         </form>
 
         <p class="registro-text">
-            <a href="{{ url_for('inicio') }}" class="registro-link">Volver al inicio</a>
+            <a href="{{ url_for('auth.login') }}" class="registro-link">Volver al inicio</a>
         </p>
     </div>
 </div>
