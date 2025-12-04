@@ -8,634 +8,480 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Panel Administrativo - Centro Comercial Plaza Mayor</title>
+
+    <!-- Fuentes -->
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Administrativo - Estadísticas - FI UAEMex</title>
+
+    <!-- Estilo global -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+
+    <!-- Librerías -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <style>
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: #f4f6f8;
-            margin: 0;
-            padding: 0;
-            color: #2c3e50;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .topnav {
-            background-color: #00703C;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 30px;
-            border-bottom-left-radius: 15px;
-            border-bottom-right-radius: 15px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-            position: relative;
-        }
-
-        .header-left {
+        /* ---------- HEADER / FOOTER (Plaza Mayor) ---------- */
+        header {
+            background-color: #1a4b8c !important;
+            border-bottom: 3px solid #2c6ab1 !important;
             display: flex;
             align-items: center;
-            gap: 15px;
+            padding: 15px 30px;
+            gap: 10px;
         }
-
-        .header-left .logo {
-            height: 60px;
-            width: auto;
-        }
-
-        .header-title {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 1.8em;
-            font-weight: 700;
-            color: white;
-            margin: 0;
+        .header-left { width: 200px; }
+        .logo { display: none; } /* activa si quieres mostrar logos */
+        header h1 {
+            flex: 1;
             text-align: center;
+            color: white !important;
+            margin: 0;
+            font-size: 24px;
+            font-family: 'Montserrat', sans-serif;
         }
-
-        .menu {
-            position: relative;
+        .usuario-sesion {
+            width: 240px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
         }
-
-        .dropdown {
-            position: relative;
-            display: inline-block;
-        }
-
-        .dropbtn {
-            background: linear-gradient(45deg, #f5deb3, #f0c98d);
+        .usuario-info { margin-right: 8px; text-align: right; color: white; }
+        .bienvenida { color: white; margin:0; font-size:14px; }
+        .logout-btn, .dropbtn {
+            background-color: #2c6ab1 !important;
+            border: 1px solid #4a8ed9 !important;
             color: white;
-            font-weight: 600;
-            padding: 10px 18px;
-            border-radius: 8px;
+            padding: 8px 12px;
+            border-radius: 5px;
             cursor: pointer;
-            border: none;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            font-size: 14px;
         }
+        .logout-btn:hover, .dropbtn:hover { background-color: #4a8ed9 !important; }
 
-        .dropbtn:hover {
-            background: linear-gradient(45deg, #f0c98d, #f5deb3);
-            transform: scale(1.05);
-            color: #ffffff;
-        }
-
+        .dropdown { position: relative; display: inline-block; }
         .dropdown-content {
             display: none;
             position: absolute;
-            top: 100%;
             right: 0;
-            background-color: #f7f1e1;
-            min-width: 180px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            background-color: white;
+            min-width: 220px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
             z-index: 1000;
-            flex-direction: column;
-            margin-top: 5px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            overflow: hidden;
         }
-
+        .dropdown-content.show { display: block; }
         .dropdown-content a {
-            display: block;
-            margin: 6px 10px;
-            padding: 10px 14px;
-            border-radius: 12px;
-            font-weight: 600;
-            text-align: center;
-            color: #333;
-            text-decoration: none;
-            background: linear-gradient(45deg, #f5deb3, #f0c98d);
-            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
-            transition: all 0.3s ease;
+            color: #333; padding: 12px 16px; text-decoration: none; display: block; font-size:14px;
+            border-bottom: 1px solid #eee;
         }
+        .dropdown-content a:hover { background:#e6f0fa; color:#1a4b8c; }
+        .dropdown-content a:last-child { border-bottom: none; }
 
-        .dropdown-content a:hover {
-            background: linear-gradient(45deg, #f0c98d, #f5deb3);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 10px rgba(0,0,0,0.25);
-            color: #000;
-        }
-
-        .container {
-            flex: 1;
+        /* ---------- CONTENIDO ---------- */
+        .main-container {
             max-width: 1400px;
-            margin: 40px auto;
-            padding: 0 20px;
+            margin: 22px auto;
+            padding: 0 20px 60px;
+            font-family: 'Roboto', sans-serif;
+            color: #2c3e50;
         }
 
-        h2, p {
-            text-align: center;
+        /* Tarjetas de resumen rápido */
+        .estadisticas-rapidas {
+            display:flex;
+            justify-content:space-between;
+            gap:15px;
+            flex-wrap:wrap;
+            margin-bottom: 18px;
         }
-
-        h2 {
-            font-size: 2em;
-            color: #004d40;
-            margin-bottom: 10px;
+        .tarjeta-estadistica {
+            background:#fff; border-radius:10px; padding:16px; flex:1; min-width:180px;
+            box-shadow:0 4px 6px rgba(0,0,0,0.08); text-align:center; border-left:5px solid #3498db;
         }
+        .tarjeta-estadistica h4 { margin:0 0 8px; color:#2c3e50; font-size:13px; text-transform:uppercase; }
+        .tarjeta-estadistica .valor { font-size:26px; font-weight:700; color:#2980b9; margin:6px 0; }
+        .tarjeta-estadistica .etiqueta { font-size:12px; color:#7f8c8d; }
 
-        p {
-            color: #555;
-            margin-bottom: 30px;
-        }
+        .tarjeta-estadistica.ingresos { border-left-color:#27ae60; }
+        .tarjeta-estadistica.ingresos .valor { color:#27ae60; }
+        .tarjeta-estadistica.clientes { border-left-color:#9b59b6; }
+        .tarjeta-estadistica.clientes .valor { color:#9b59b6; }
+        .tarjeta-estadistica.lugares { border-left-color:#e74c3c; }
+        .tarjeta-estadistica.lugares .valor { color:#e74c3c; }
+        .tarjeta-estadistica.registros { border-left-color:#f39c12; }
+        .tarjeta-estadistica.registros .valor { color:#f39c12; }
 
+        /* Panel principal de estadísticas (grid optimizado para gráficos) */
         .panel-estadisticas {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 25px;
-            margin-bottom: 40px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            align-items: start;
         }
-
+        /* tarjetas de gráficos */
         .estadistica-card {
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
-            text-align: center;
-            transition: 0.3s;
+            background:#fff; border-radius:12px; padding:14px; box-shadow:0 6px 14px rgba(0,0,0,0.06);
+            text-align:center; display:flex; flex-direction:column;
         }
+        .estadistica-card h3 { margin:0 0 8px; font-size:16px; color:#1a4b8c; }
+        .estadistica-numero { font-size:22px; font-weight:700; color:#1a4b8c; margin:8px 0; }
 
-        .estadistica-card:hover {
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-        }
+        /* Mejor uso del espacio de gráficos: contenedores más altos y adaptativos */
+        .grafico-container { width:100%; height:280px; margin-top:10px; display:block; }
 
-        .estadistica-card h3 {
-            font-size: 1.5em;
-            margin-bottom: 10px;
-            color: #00796b;
-        }
+        /* full width card (lugares más usados) */
+        .full-width { grid-column: 1 / -1; }
 
-        .estadistica-card p {
-            font-size: 1.2em;
-            color: #004d40;
-            margin: 0 0 15px 0;
-        }
+        .estadistica-subtitulo { color:#666; font-size:0.9em; margin-top:10px; }
 
-        .estadistica-numero {
-            font-size: 2.5em;
-            font-weight: bold;
-            color: #004d40;
-            margin: 15px 0;
-        }
-
-        .estadistica-subtitulo {
-            color: #666;
-            font-size: 0.9em;
-            margin-top: 10px;
-        }
-
-        .boton-volver {
-            display: inline-block;
-            margin: 50px auto 0 auto;
-            padding: 12px 25px;
-            background: linear-gradient(135deg, #00bfa5, #00796b);
-            color: white;
-            font-weight: 600;
-            border-radius: 50px;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-        }
-
-        .boton-volver:hover {
-            background: linear-gradient(135deg, #00796b, #004d40);
-            box-shadow: 0 6px 15px rgba(0,0,0,0.25);
-        }
-
+        /* footer estilo Plaza Mayor */
         .footer {
+            background-color: #1a4b8c !important;
+            color: white !important;
+            border-top: 3px solid #2c6ab1 !important;
+            padding: 18px 0;
             text-align: center;
-            background-color: #00703C;
-            color: white;
-            font-size: 0.9em;
-            padding: 20px;
-            opacity: 0.9;
+            margin-top: 26px;
         }
+        .footer p { margin:6px 0; font-size:13px; }
 
-        /* Para el menú desplegable con clic */
-        .dropdown-content.show {
-            display: flex;
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .panel-estadisticas { grid-template-columns: repeat(2, 1fr); }
+            .grafico-container { height:240px; }
         }
-
-        .grafico-container {
-            height: 250px;
-            width: 100%;
-            margin: 20px 0;
-        }
-
-        @media (max-width: 768px) {
-            h2 { font-size: 1.5em; }
-            .estadistica-card h3 { font-size: 1.2em; }
-            .header-title {
-                font-size: 1.4em;
-                position: static;
-                transform: none;
-                margin: 10px 0;
-                order: 3;
-                width: 100%;
-            }
-            .topnav {
-                flex-wrap: wrap;
-            }
-            .header-left {
-                order: 1;
-            }
-            .menu {
-                order: 2;
-            }
+        @media (max-width: 700px) {
+            .panel-estadisticas { grid-template-columns: 1fr; }
+            .grafico-container { height:220px; }
+            header { padding:12px 16px; }
+            header h1 { font-size:18px; }
+            .usuario-sesion { width:auto; }
         }
     </style>
 </head>
-<body>
-    <header class="topnav">
-        <div class="header-left">
-            <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" alt="UAEMex" class="logo">
-            <img src="{{ url_for('static', filename='imagenes/fi.png') }}" alt="FI" class="logo">
+<body class="usuario-body">
+
+<header>
+    <div class="header-left">
+        <!-- Logo (oculto por defecto) -->
+    </div>
+
+    <h1>Centro Comercial Plaza Mayor - Panel de Estadísticas</h1>
+
+    <div class="usuario-sesion">
+        <div class="usuario-info">
+            <!-- intenta usar nombre_admin si lo envías desde Flask; si no, usa session -->
+            <p class="bienvenida">Bienvenido, <strong>{{ nombre_admin|default(session.get('usuario', 'Administrador')) }}</strong>.</p>
         </div>
-        <h1 class="header-title">Panel de Estadísticas</h1>
-        <div class="menu">
-            <div class="dropdown">
-                <button class="dropbtn" id="menuBtn">Opciones ▼</button>
-                <div class="dropdown-content" id="dropdownMenu">
-                    <a href="{{ url_for('dashboards.dashboard_admin') }}">Estacionamiento</a>
-                    <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
-                    <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
-                    <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
-                    <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
-                    <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
-                </div>
+
+        <div class="dropdown">
+            <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
+            <div class="dropdown-content" id="dropdown-content">
+                <a href="{{ url_for('dashboards.dashboard_admin') }}">Dashboard</a>
+                <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
+                <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
+                <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
+                <a href="{{ url_for('admin.tabla_administradores') }}">Administradores</a>
+                <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
+                <a href="{{ url_for('tarifas.admin_tarifas') }}">Tarifas</a>
+                <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
             </div>
         </div>
-    </header>
+    </div>
+</header>
 
-    <div class="container">
-        <h2>Estadísticas del Estacionamiento</h2>
-        <p>Información completa sobre el uso, ocupación, clientes y finanzas del estacionamiento.</p>
+<main class="main-container">
+    <!-- Resumen rápido -->
+    <div class="estadisticas-rapidas">
+        <div class="tarjeta-estadistica ingresos">
+            <h4>Ingresos Hoy</h4>
+            <div class="valor">${{ ingresos_hoy|default(0)|round(2) }}</div>
+            <div class="etiqueta">Total del día</div>
+        </div>
 
-        <!-- Estadísticas principales -->
-        <div class="panel-estadisticas">
-            <!-- Total de clientes -->
-            <div class="estadistica-card">
-                <h3>Total de Clientes</h3>
-                <div class="estadistica-numero">{{ total_clientes }}</div>
-                <div class="grafico-container">
-                    <canvas id="totalClientesChart"></canvas>
-                </div>
-            </div>
+        <div class="tarjeta-estadistica clientes">
+            <h4>Clientes</h4>
+            <div class="valor">{{ total_clientes|default(0) }}</div>
+            <div class="etiqueta">Registrados</div>
+        </div>
 
-            <!-- Clientes por tipo -->
-            <div class="estadistica-card">
-                <h3>Clientes por Tipo</h3>
-                <div class="grafico-container">
-                    <canvas id="clientesTipoChart"></canvas>
-                </div>
-                <div class="estadistica-subtitulo">
-                    Regular: {{ clientes_regulares }} | Preferente: {{ clientes_preferentes }} | Discapacitados: {{ clientes_discapacitados }}
-                </div>
-            </div>
-
-            <!-- Ocupación de lugares -->
-            <div class="estadistica-card">
-                <h3>Estado de Lugares</h3>
-                <div class="grafico-container">
-                    <canvas id="ocupacionChart"></canvas>
-                </div>
-                <div class="estadistica-subtitulo">
-                    Total: {{ total_lugares }} | Ocupados: {{ ocupados }} | Libres: {{ libres }} | Reservados: {{ reservados }}
-                </div>
-            </div>
-
-            <!-- Tiempo promedio -->
-            <div class="estadistica-card">
-                <h3>Tiempo Promedio de Uso</h3>
-                <div class="estadistica-numero">{{ tiempo_promedio }} min</div>
-                <div class="grafico-container">
-                    <canvas id="tiempoChart"></canvas>
-                </div>
-                <div class="estadistica-subtitulo">
-                    Tiempo promedio por vehículo
-                </div>
-            </div>
-
-            <!-- Ingresos hoy -->
-            <div class="estadistica-card">
-                <h3>Ingresos Hoy</h3>
-                <div class="estadistica-numero">${{ "%.2f"|format(ingresos_hoy) }}</div>
-                <div class="grafico-container">
-                    <canvas id="ingresosHoyChart"></canvas>
-                </div>
-                <div class="estadistica-subtitulo">
-                    Total recaudado hoy
-                </div>
-            </div>
-
-            <!-- Ingresos este mes -->
-            <div class="estadistica-card">
-                <h3>Ingresos Este Mes</h3>
-                <div class="estadistica-numero">${{ "%.2f"|format(ingresos_mes) }}</div>
-                <div class="grafico-container">
-                    <canvas id="ingresosMesChart"></canvas>
-                </div>
-                <div class="estadistica-subtitulo">
-                    Total recaudado este mes
-                </div>
-            </div>
-
-            <!-- Métodos de pago -->
-            <div class="estadistica-card">
-                <h3>Métodos de Pago</h3>
-                <div class="grafico-container">
-                    <canvas id="metodosPagoChart"></canvas>
-                </div>
-                <div class="estadistica-subtitulo">
-                    Distribución de métodos de pago
-                </div>
-            </div>
-
-            <!-- Tipos de vehículo -->
-            <div class="estadistica-card">
-                <h3>Tipos de Vehículo</h3>
-                <div class="grafico-container">
-                    <canvas id="tiposVehiculoChart"></canvas>
-                </div>
-                <div class="estadistica-subtitulo">
-                    Vehículos por tipo
-                </div>
+        <div class="tarjeta-estadistica lugares">
+            <h4>Lugares Libres</h4>
+            <div class="valor">{{ libres|default(0) }}/{{ total_lugares|default(0) }}</div>
+            <div class="etiqueta">
+                {% if total_lugares %}
+                    {{ ((libres / total_lugares) * 100)|round(1) }}% disponible
+                {% else %}
+                    N/D
+                {% endif %}
             </div>
         </div>
 
-        <!-- Lugares más usados -->
-        <div class="estadistica-card" style="grid-column: 1 / -1; margin-top: 20px;">
+        <div class="tarjeta-estadistica registros">
+            <h4>Registros Activos</h4>
+            <div class="valor">{{ registros_activos|default(0) }}</div>
+            <div class="etiqueta">En curso</div>
+        </div>
+    </div>
+
+    <!-- Panel de gráficos -->
+    <div class="panel-estadisticas">
+        <!-- Total de clientes -->
+        <div class="estadistica-card">
+            <h3>Total de Clientes</h3>
+            <div class="estadistica-numero">{{ total_clientes|default(0) }}</div>
+            <div class="grafico-container">
+                <canvas id="totalClientesChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Clientes por tipo -->
+        <div class="estadistica-card">
+            <h3>Clientes por Tipo</h3>
+            <div class="grafico-container">
+                <canvas id="clientesTipoChart"></canvas>
+            </div>
+            <div class="estadistica-subtitulo">
+                Regular: {{ clientes_regulares|default(0) }} | Preferente: {{ clientes_preferentes|default(0) }} | Discapacitados: {{ clientes_discapacitados|default(0) }}
+            </div>
+        </div>
+
+        <!-- Ocupación -->
+        <div class="estadistica-card">
+            <h3>Estado de Lugares</h3>
+            <div class="grafico-container">
+                <canvas id="ocupacionChart"></canvas>
+            </div>
+            <div class="estadistica-subtitulo">
+                Total: {{ total_lugares|default(0) }} | Ocupados: {{ ocupados|default(0) }} | Libres: {{ libres|default(0) }} | Reservados: {{ reservados|default(0) }}
+            </div>
+        </div>
+
+        <!-- Tiempo promedio -->
+        <div class="estadistica-card">
+            <h3>Tiempo Promedio de Uso</h3>
+            <div class="estadistica-numero">{{ tiempo_promedio|default(0) }} min</div>
+            <div class="grafico-container">
+                <canvas id="tiempoChart"></canvas>
+            </div>
+            <div class="estadistica-subtitulo">Tiempo promedio por vehículo</div>
+        </div>
+
+        <!-- Ingresos hoy -->
+        <div class="estadistica-card">
+            <h3>Ingresos Hoy</h3>
+            <div class="estadistica-numero">${{ ingresos_hoy|default(0)|round(2) }}</div>
+            <div class="grafico-container">
+                <canvas id="ingresosHoyChart"></canvas>
+            </div>
+            <div class="estadistica-subtitulo">Total recaudado hoy</div>
+        </div>
+
+        <!-- Ingresos mes -->
+        <div class="estadistica-card">
+            <h3>Ingresos Este Mes</h3>
+            <div class="estadistica-numero">${{ ingresos_mes|default(0)|round(2) }}</div>
+            <div class="grafico-container">
+                <canvas id="ingresosMesChart"></canvas>
+            </div>
+            <div class="estadistica-subtitulo">Total recaudado este mes</div>
+        </div>
+
+        <!-- Métodos de pago -->
+        <div class="estadistica-card">
+            <h3>Métodos de Pago</h3>
+            <div class="grafico-container">
+                <canvas id="metodosPagoChart"></canvas>
+            </div>
+            <div class="estadistica-subtitulo">Distribución de métodos de pago</div>
+        </div>
+
+        <!-- Tipos de vehículo -->
+        <div class="estadistica-card">
+            <h3>Tipos de Vehículo</h3>
+            <div class="grafico-container">
+                <canvas id="tiposVehiculoChart"></canvas>
+            </div>
+            <div class="estadistica-subtitulo">Vehículos por tipo</div>
+        </div>
+
+        <!-- Lugares más usados: ocupa todo el ancho -->
+        <div class="estadistica-card full-width">
             <h3>Lugares Más Utilizados</h3>
             <div class="grafico-container">
                 <canvas id="lugaresUsadosChart"></canvas>
             </div>
-            <div class="estadistica-subtitulo">
-                Top 10 lugares con más usos
-            </div>
-        </div>
-        
-        <div style="text-align: center; margin-top: 40px;">
-            <a href="{{ url_for('dashboards.dashboard_admin') }}" class="boton-volver">← Volver al Dashboard</a>
+            <div class="estadistica-subtitulo">Top 10 lugares con más usos</div>
         </div>
     </div>
 
-    <div class="footer">
-        © Estacionamiento Facultad de Ingeniería - UAEMex - Todos los derechos reservados.<br>
-        Kevin González Gutiérrez y Julio César Sánchez Méndez.
+    <div style="text-align:center; margin-top:18px;">
+        <a href="{{ url_for('dashboards.dashboard_admin') }}" class="logout-btn" style="text-decoration:none;">← Volver al Dashboard</a>
     </div>
+</main>
 
-    <script>
-        // Control del menú desplegable
-        const menuBtn = document.getElementById('menuBtn');
-        const dropdownMenu = document.getElementById('dropdownMenu');
-        let menuOpen = false;
+<footer class="footer">
+    <div class="footer-bottom">
+        <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
+        <p>Desarrollado para el curso de Tecnologías de la Información II</p>
+        <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
+    </div>
+</footer>
 
-        function toggleMenu() {
-            if (menuOpen) {
-                dropdownMenu.classList.remove('show');
-            } else {
-                dropdownMenu.classList.add('show');
-            }
-            menuOpen = !menuOpen;
+<script>
+    // Dropdown usuario
+    let dropdownOpen = false;
+    document.getElementById('dropdown-btn')?.addEventListener('click', function(e){
+        e.stopPropagation();
+        const dd = document.getElementById('dropdown-content');
+        dropdownOpen = !dropdownOpen;
+        dd.classList.toggle('show', dropdownOpen);
+    });
+    document.addEventListener('click', function(e){
+        const dd = document.getElementById('dropdown-content');
+        const btn = document.getElementById('dropdown-btn');
+        if (dd && btn && !dd.contains(e.target) && !btn.contains(e.target)) {
+            dd.classList.remove('show');
+            dropdownOpen = false;
         }
+    });
 
-        menuBtn.addEventListener('click', function(event) {
-            event.stopPropagation();
-            toggleMenu();
-        });
+    // Helper para parsear JSON seguro
+    function safeParse(j) {
+        try { return JSON.parse(j); } catch(e) { return j; }
+    }
 
-        document.addEventListener('click', function(event) {
-            if (menuOpen && !dropdownMenu.contains(event.target) && !menuBtn.contains(event.target)) {
-                dropdownMenu.classList.remove('show');
-                menuOpen = false;
-            }
-        });
-
-        dropdownMenu.addEventListener('click', function(event) {
-            if (event.target.tagName === 'A') {
-                dropdownMenu.classList.remove('show');
-                menuOpen = false;
-            }
-        });
-
-        // Gráficos
-        // 1. Total de clientes
-        const totalClientes = JSON.parse('{{ [total_clientes]|tojson|safe }}');
-        const ctxTotal = document.getElementById('totalClientesChart').getContext('2d');
-        new Chart(ctxTotal, {
+    // 1. Total clientes (doughnut)
+    (function(){
+        const totalClientes = safeParse('{{ [total_clientes]|tojson|safe }}');
+        const ctx = document.getElementById('totalClientesChart')?.getContext('2d');
+        if (!ctx) return;
+        new Chart(ctx, {
             type: 'doughnut',
-            data: {
-                labels: ['Total Clientes'],
-                datasets: [{
-                    data: totalClientes,
-                    backgroundColor: ['#2196f3']
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    title: { display: false }
-                }
-            }
+            data: { labels:['Total Clientes'], datasets:[{ data: totalClientes, backgroundColor:['#2980b9'] }]},
+            options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } }
         });
+    })();
 
-        // 2. Clientes por tipo
-        const dataClientesTipo = JSON.parse('{{ [clientes_regulares, clientes_preferentes, clientes_discapacitados]|tojson|safe }}');
-        const ctxClientesTipo = document.getElementById('clientesTipoChart').getContext('2d');
-        new Chart(ctxClientesTipo, {
-            type: 'pie',
-            data: {
-                labels: ['Regular', 'Preferente', 'Discapacitados'],
-                datasets: [{
-                    data: dataClientesTipo,
-                    backgroundColor: ['#4caf50', '#2196f3', '#ff9800']
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'bottom' }
-                }
-            }
+    // 2. Clientes por tipo (pie)
+    (function(){
+        const data = safeParse('{{ [clientes_regulares, clientes_preferentes, clientes_discapacitados]|tojson|safe }}');
+        const ctx = document.getElementById('clientesTipoChart')?.getContext('2d');
+        if (!ctx) return;
+        new Chart(ctx, {
+            type:'pie',
+            data:{ labels:['Regular','Preferente','Discapacitados'], datasets:[{ data:data, backgroundColor:['#9b59b6','#2980b9','#f39c12'] }]},
+            options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } } }
         });
+    })();
 
-        // 3. Ocupación de lugares
-        const dataOcupacion = JSON.parse('{{ [ocupados, libres, reservados]|tojson|safe }}');
-        const ctxOcupacion = document.getElementById('ocupacionChart').getContext('2d');
-        new Chart(ctxOcupacion, {
-            type: 'doughnut',
-            data: {
-                labels: ['Ocupados', 'Libres', 'Reservados'],
-                datasets: [{
-                    data: dataOcupacion,
-                    backgroundColor: ['#f44336', '#4caf50', '#ff9800']
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'bottom' }
-                }
-            }
+    // 3. Ocupación (doughnut)
+    (function(){
+        const data = safeParse('{{ [ocupados, libres, reservados]|tojson|safe }}');
+        const ctx = document.getElementById('ocupacionChart')?.getContext('2d');
+        if (!ctx) return;
+        new Chart(ctx, {
+            type:'doughnut',
+            data:{ labels:['Ocupados','Libres','Reservados'], datasets:[{ data:data, backgroundColor:['#e74c3c','#27ae60','#f39c12'] }]},
+            options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } } }
         });
+    })();
 
-        // 4. Tiempo promedio
-        const dataTiempo = JSON.parse('{{ [tiempo_promedio]|tojson|safe }}');
-        const ctxTiempo = document.getElementById('tiempoChart').getContext('2d');
-        new Chart(ctxTiempo, {
-            type: 'bar',
-            data: {
-                labels: ['Tiempo promedio (min)'],
-                datasets: [{
-                    data: dataTiempo,
-                    backgroundColor: ['#9c27b0']
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false }
-                },
-                scales: {
-                    y: { beginAtZero: true }
-                }
-            }
+    // 4. Tiempo promedio (bar)
+    (function(){
+        const data = safeParse('{{ [tiempo_promedio]|tojson|safe }}');
+        const ctx = document.getElementById('tiempoChart')?.getContext('2d');
+        if (!ctx) return;
+        new Chart(ctx, {
+            type:'bar',
+            data:{ labels:['Tiempo promedio (min)'], datasets:[{ data:data, backgroundColor:['#8e44ad'] }]},
+            options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } }
         });
+    })();
 
-        // 5. Ingresos hoy
-        const dataIngresosHoy = JSON.parse('{{ [ingresos_hoy]|tojson|safe }}');
-        const ctxIngresosHoy = document.getElementById('ingresosHoyChart').getContext('2d');
-        new Chart(ctxIngresosHoy, {
-            type: 'doughnut',
-            data: {
-                labels: ['Ingresos Hoy'],
-                datasets: [{
-                    data: dataIngresosHoy,
-                    backgroundColor: ['#4caf50']
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false }
-                }
-            }
+    // 5. Ingresos hoy (doughnut)
+    (function(){
+        const data = safeParse('{{ [ingresos_hoy]|tojson|safe }}');
+        const ctx = document.getElementById('ingresosHoyChart')?.getContext('2d');
+        if (!ctx) return;
+        new Chart(ctx, {
+            type:'doughnut',
+            data:{ labels:['Ingresos Hoy'], datasets:[{ data:data, backgroundColor:['#27ae60'] }]},
+            options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } }
         });
+    })();
 
-        // 6. Ingresos mes
-        const dataIngresosMes = JSON.parse('{{ [ingresos_mes]|tojson|safe }}');
-        const ctxIngresosMes = document.getElementById('ingresosMesChart').getContext('2d');
-        new Chart(ctxIngresosMes, {
-            type: 'doughnut',
-            data: {
-                labels: ['Ingresos Mes'],
-                datasets: [{
-                    data: dataIngresosMes,
-                    backgroundColor: ['#2196f3']
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false }
-                }
-            }
+    // 6. Ingresos mes (doughnut)
+    (function(){
+        const data = safeParse('{{ [ingresos_mes]|tojson|safe }}');
+        const ctx = document.getElementById('ingresosMesChart')?.getContext('2d');
+        if (!ctx) return;
+        new Chart(ctx, {
+            type:'doughnut',
+            data:{ labels:['Ingresos Mes'], datasets:[{ data:data, backgroundColor:['#2980b9'] }]},
+            options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } }
         });
+    })();
 
-        // 7. Métodos de pago
-        const metodosPagoData = JSON.parse('{{ metodos_pago|tojson|safe }}');
-        const metodosLabels = metodosPagoData.map(item => item[0] || 'No especificado');
-        const metodosValores = metodosPagoData.map(item => item[1]);
-        
-        const ctxMetodos = document.getElementById('metodosPagoChart').getContext('2d');
-        new Chart(ctxMetodos, {
-            type: 'pie',
-            data: {
-                labels: metodosLabels,
-                datasets: [{
-                    data: metodosValores,
-                    backgroundColor: ['#4caf50', '#2196f3', '#ff9800', '#f44336', '#9c27b0']
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'bottom' }
-                }
-            }
+    // 7. Métodos de pago (pie)
+    (function(){
+        const raw = safeParse('{{ metodos_pago|tojson|safe }}') || [];
+        const labels = raw.map(i => i[0] || 'No especificado');
+        const vals = raw.map(i => i[1] || 0);
+        const ctx = document.getElementById('metodosPagoChart')?.getContext('2d');
+        if (!ctx) return;
+        new Chart(ctx, {
+            type:'pie',
+            data:{ labels:labels, datasets:[{ data:vals, backgroundColor:['#27ae60','#2980b9','#f39c12','#e74c3c','#8e44ad'] }]},
+            options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } } }
         });
+    })();
 
-        // 8. Tipos de vehículo
-        const tiposVehiculoData = JSON.parse('{{ tipos_vehiculo|tojson|safe }}');
-        const tiposLabels = tiposVehiculoData.map(item => item[0] || 'No especificado');
-        const tiposValores = tiposVehiculoData.map(item => item[1]);
-        
-        const ctxTipos = document.getElementById('tiposVehiculoChart').getContext('2d');
-        new Chart(ctxTipos, {
-            type: 'bar',
-            data: {
-                labels: tiposLabels,
-                datasets: [{
-                    label: 'Cantidad',
-                    data: tiposValores,
-                    backgroundColor: '#2196f3'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false }
-                },
-                scales: {
-                    y: { beginAtZero: true }
-                }
-            }
+    // 8. Tipos de vehículo (bar)
+    (function(){
+        const raw = safeParse('{{ tipos_vehiculo|tojson|safe }}') || [];
+        const labels = raw.map(i => i[0] || 'No especificado');
+        const vals = raw.map(i => i[1] || 0);
+        const ctx = document.getElementById('tiposVehiculoChart')?.getContext('2d');
+        if (!ctx) return;
+        new Chart(ctx, {
+            type:'bar',
+            data:{ labels:labels, datasets:[{ label:'Cantidad', data:vals, backgroundColor:'#2980b9' }]},
+            options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } }
         });
+    })();
 
-        // 9. Lugares más usados
-        const lugaresData = JSON.parse('{{ lugares_mas_usados|tojson|safe }}');
-        const lugaresLabels = lugaresData.map(item => `Lugar ${item[0]}`);
-        const lugaresValores = lugaresData.map(item => item[1]);
-        
-        const ctxLugares = document.getElementById('lugaresUsadosChart').getContext('2d');
-        new Chart(ctxLugares, {
-            type: 'horizontalBar',
-            data: {
-                labels: lugaresLabels,
-                datasets: [{
-                    label: 'Usos',
-                    data: lugaresValores,
-                    backgroundColor: '#4caf50'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false }
-                },
-                scales: {
-                    x: { beginAtZero: true }
-                }
+    // 9. Lugares más usados (horizontal -> indexAxis:'y')
+    (function(){
+        const raw = safeParse('{{ lugares_mas_usados|tojson|safe }}') || [];
+        const labels = raw.map(i => `Lugar ${i[0]}`);
+        const vals = raw.map(i => i[1] || 0);
+        const ctx = document.getElementById('lugaresUsadosChart')?.getContext('2d');
+        if (!ctx) return;
+        new Chart(ctx, {
+            type:'bar',
+            data:{ labels: labels, datasets:[{ label:'Usos', data: vals, backgroundColor:'#27ae60' }]},
+            options:{
+                indexAxis:'y',
+                responsive:true,
+                maintainAspectRatio:false,
+                plugins:{ legend:{ display:false } },
+                scales:{ x:{ beginAtZero:true } }
             }
         });
-    </script>
+    })();
+
+    // opcional: auto-refresh (comenta si no quieres)
+    // setInterval(()=> location.reload(), 15000);
+</script>
 
 </body>
 </html>

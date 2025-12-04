@@ -1,752 +1,752 @@
-<!-- =============================================================== -->
-<!-- Sistema de Estacionamiento - Centro Comercial "Plaza Mayor" -->
-<!-- Dashboard Administrador - Vista del Estacionamiento por Zonas -->
-<!-- Fecha: 09/12/25 -->
-<!-- =============================================================== -->
+    <!-- =============================================================== -->
+    <!-- Sistema de Estacionamiento - Centro Comercial "Plaza Mayor" -->
+    <!-- Dashboard Administrador - Vista del Estacionamiento por Zonas -->
+    <!-- Fecha: 09/12/25 -->
+    <!-- =============================================================== -->
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Administrativo - Centro Comercial Plaza Mayor</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <style>
-        /* ENCABEZADO AZUL */
-        header {
-            background-color: #1a4b8c !important;
-            border-bottom: 3px solid #2c6ab1 !important;
-            display: flex;
-            align-items: center;
-            padding: 15px 30px;
-        }
-        
-        .header-left {
-            width: 200px;
-        }
-        
-        .logo {
-            display: none;
-        }
-        
-        header h1 {
-            flex: 1;
-            text-align: center;
-            color: white !important;
-            margin: 0;
-            font-size: 24px;
-            font-family: 'Montserrat', sans-serif;
-        }
-        
-        .usuario-sesion {
-            width: 200px;
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-        }
-        
-        .usuario-info {
-            margin-right: 15px;
-            text-align: right;
-        }
-        
-        .bienvenida {
-            color: white;
-            margin: 0;
-            font-size: 14px;
-        }
-        
-        .logout-btn, .dropbtn {
-            background-color: #2c6ab1 !important;
-            border: 1px solid #4a8ed9 !important;
-            color: white;
-            padding: 8px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-        
-        .logout-btn:hover, .dropbtn:hover {
-            background-color: #4a8ed9 !important;
-        }
-        
-        /* DROPDOWN */
-        .dropdown {
-            position: relative;
-            display: inline-block;
-        }
-        
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            right: 0;
-            background-color: white;
-            min-width: 200px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
-            z-index: 1000;
-            border-radius: 5px;
-            border: 1px solid #ddd;
-        }
-        
-        .dropdown-content.show {
-            display: block;
-        }
-        
-        .dropdown-content a {
-            color: #333;
-            padding: 12px 16px;
-            text-decoration: none;
-            display: block;
-            border-bottom: 1px solid #eee;
-            font-size: 14px;
-        }
-        
-        .dropdown-content a:hover {
-            background-color: #e6f0fa;
-            color: #1a4b8c;
-        }
-        
-        .dropdown-content a:last-child {
-            border-bottom: none;
-        }
-        
-        /* ESTILOS DE ESTADÍSTICAS */
-        .estadisticas-rapidas {
-            display: flex;
-            justify-content: space-between;
-            margin: 20px 0;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-        
-        .tarjeta-estadistica {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            flex: 1;
-            min-width: 180px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            text-align: center;
-            border-left: 5px solid #3498db;
-        }
-        
-        .tarjeta-estadistica h4 {
-            margin: 0 0 10px 0;
-            color: #2c3e50;
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        
-        .tarjeta-estadistica .valor {
-            font-size: 28px;
-            font-weight: bold;
-            color: #2980b9;
-            margin: 10px 0;
-        }
-        
-        .tarjeta-estadistica .etiqueta {
-            font-size: 12px;
-            color: #7f8c8d;
-            margin-top: 5px;
-        }
-        
-        .tarjeta-estadistica.ingresos { border-left-color: #27ae60; }
-        .tarjeta-estadistica.ingresos .valor { color: #27ae60; }
-        
-        .tarjeta-estadistica.clientes { border-left-color: #9b59b6; }
-        .tarjeta-estadistica.clientes .valor { color: #9b59b6; }
-        
-        .tarjeta-estadistica.lugares { border-left-color: #e74c3c; }
-        .tarjeta-estadistica.lugares .valor { color: #e74c3c; }
-        
-        .tarjeta-estadistica.registros { border-left-color: #f39c12; }
-        .tarjeta-estadistica.registros .valor { color: #f39c12; }
-        
-        /* CONTENEDOR DE ZONAS */
-        .contenedor-zonas {
-            display: flex;
-            flex-direction: column;
-            gap: 25px;
-            margin-top: 20px;
-        }
-        
-        /* ZONA INDIVIDUAL */
-        .zona-estacionamiento {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            border: 1px solid #e0e0e0;
-        }
-        
-        .titulo-zona {
-            font-size: 20px;
-            color: #1a4b8c;
-            margin: 0 0 20px 0;
-            padding-bottom: 10px;
-            border-bottom: 3px solid;
-            font-weight: bold;
-            text-align: center;
-        }
-        
-        .titulo-zona.general { border-color: #7f8c8d; }
-        .titulo-zona.discapacitados { border-color: #3498db; }
-        .titulo-zona.motos { border-color: #16a085; }
-        .titulo-zona.preferente { border-color: #9b59b6; }
-        .titulo-zona.camiones { border-color: #8e44ad; }
-        
-        .contenido-zona {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-        
-        /* FILAS DE LUGARES */
-        .fila-lugares {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        
-        /* LUGARES - ESTILO MEJORADO */
-        .lugar {
-            width: 60px;
-            height: 40px;
-            margin: 2px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            color: white;
-            text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        /* FONDO BLANCO CON BORDES DE COLOR */
-        .lugar.general { 
-            background-color: white; 
-            border: 2px solid #7f8c8d;
-            color: #2c3e50;
-        }
-        
-        .lugar.discapacitado { 
-            background-color: white; 
-            border: 2px solid #3498db;
-            color: #2c3e50;
-        }
-        
-        .lugar.preferente { 
-            background-color: white; 
-            border: 2px solid #9b59b6;
-            color: #2c3e50;
-        }
-        
-        .lugar.motos { 
-            background-color: white; 
-            border: 2px solid #16a085;
-            color: #2c3e50;
-        }
-        
-        .lugar.camion_carga { 
-            background-color: white; 
-            border: 2px solid #8e44ad;
-            color: #2c3e50;
-        }
-        
-        /* COLORES DE ESTADO (SOLO INTERIOR) */
-        .lugar.libre::before {
-            content: '';
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            right: 2px;
-            bottom: 2px;
-            background-color: #27ae60;
-            border-radius: 4px;
-            z-index: -1;
-        }
-        
-        .lugar.ocupado::before {
-            content: '';
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            right: 2px;
-            bottom: 2px;
-            background-color: #e74c3c;
-            border-radius: 4px;
-            z-index: -1;
-        }
-        
-        .lugar.reservado::before {
-            content: '';
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            right: 2px;
-            bottom: 2px;
-            background-color: #f39c12;
-            border-radius: 4px;
-            z-index: -1;
-        }
-        
-        .lugar:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-            z-index: 10;
-        }
-        
-        /* PASILLOS */
-        .pasillo {
-            height: 8px;
-            background: repeating-linear-gradient(
-                90deg,
-                #95a5a6,
-                #95a5a6 10px,
-                #bdc3c7 10px,
-                #bdc3c7 20px
-            );
-            margin: 5px 0;
-            border-radius: 2px;
-        }
-        
-        /* LEYENDA MEJORADA */
-        .leyenda-lugares {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin: 25px 0;
-            padding: 20px;
-            background: white;
-            border-radius: 10px;
-            flex-wrap: wrap;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
-            border: 1px solid #e0e0e0;
-        }
-        
-        .grupo-leyenda {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding: 10px;
-            background: #f8fafc;
-            border-radius: 6px;
-            min-width: 180px;
-        }
-        
-        .grupo-leyenda h4 {
-            margin: 0 0 10px 0;
-            color: #2c3e50;
-            font-size: 14px;
-            text-align: center;
-            border-bottom: 1px solid #ddd;
-            padding-bottom: 5px;
-        }
-        
-        .item-leyenda {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px;
-            background: white;
-            border-radius: 4px;
-            border: 1px solid #eee;
-        }
-        
-        .cuadro-leyenda {
-            width: 22px;
-            height: 22px;
-            border-radius: 4px;
-            border: 2px solid;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .cuadro-leyenda.libre { border-color: #7f8c8d; }
-        .cuadro-leyenda.libre::before {
-            content: '';
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            right: 2px;
-            bottom: 2px;
-            background-color: #27ae60;
-            border-radius: 2px;
-        }
-        
-        .cuadro-leyenda.ocupado { border-color: #7f8c8d; }
-        .cuadro-leyenda.ocupado::before {
-            content: '';
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            right: 2px;
-            bottom: 2px;
-            background-color: #e74c3c;
-            border-radius: 2px;
-        }
-        
-        .cuadro-leyenda.reservado { border-color: #7f8c8d; }
-        .cuadro-leyenda.reservado::before {
-            content: '';
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            right: 2px;
-            bottom: 2px;
-            background-color: #f39c12;
-            border-radius: 2px;
-        }
-        
-        .cuadro-leyenda.zona-general { 
-            border: 2px solid #7f8c8d; 
-            background: white; 
-        }
-        
-        .cuadro-leyenda.zona-discapacitado { 
-            border: 2px solid #3498db; 
-            background: white; 
-        }
-        
-        .cuadro-leyenda.zona-preferente { 
-            border: 2px solid #9b59b6; 
-            background: white; 
-        }
-        
-        .cuadro-leyenda.zona-motos { 
-            border: 2px solid #16a085; 
-            background: white; 
-        }
-        
-        .cuadro-leyenda.zona-camiones { 
-            border: 2px solid #8e44ad; 
-            background: white; 
-        }
-        
-        /* INFO ZONA */
-        .info-zona {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 10px;
-            padding: 10px;
-            background: #f8fafc;
-            border-radius: 6px;
-            border: 1px solid #e0e0e0;
-        }
-        
-        .contador-zona {
-            font-size: 14px;
-            color: #555;
-        }
-        
-        .contador-zona span {
-            font-weight: bold;
-            color: #1a4b8c;
-        }
-        
-        /* FOOTER AZUL */
-        .footer {
-            background-color: #1a4b8c !important;
-            color: white !important;
-            border-top: 3px solid #2c6ab1 !important;
-            padding: 20px 0;
-            text-align: center;
-        }
-        
-        .footer-bottom {
-            padding: 15px;
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-        }
-        
-        /* RESPONSIVE */
-        @media (max-width: 768px) {
-            .leyenda-lugares {
-                flex-direction: column;
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Panel Administrativo - Centro Comercial Plaza Mayor</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+        <style>
+            /* ENCABEZADO AZUL */
+            header {
+                background-color: #1a4b8c !important;
+                border-bottom: 3px solid #2c6ab1 !important;
+                display: flex;
+                align-items: center;
+                padding: 15px 30px;
             }
             
-            .lugar {
-                width: 50px;
-                height: 35px;
-                font-size: 10px;
+            .header-left {
+                width: 200px;
+            }
+            
+            .logo {
+                display: none;
+            }
+            
+            header h1 {
+                flex: 1;
+                text-align: center;
+                color: white !important;
+                margin: 0;
+                font-size: 24px;
+                font-family: 'Montserrat', sans-serif;
+            }
+            
+            .usuario-sesion {
+                width: 200px;
+                display: flex;
+                justify-content: flex-end;
+                align-items: center;
+            }
+            
+            .usuario-info {
+                margin-right: 15px;
+                text-align: right;
+            }
+            
+            .bienvenida {
+                color: white;
+                margin: 0;
+                font-size: 14px;
+            }
+            
+            .logout-btn, .dropbtn {
+                background-color: #2c6ab1 !important;
+                border: 1px solid #4a8ed9 !important;
+                color: white;
+                padding: 8px 15px;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 14px;
+            }
+            
+            .logout-btn:hover, .dropbtn:hover {
+                background-color: #4a8ed9 !important;
+            }
+            
+            /* DROPDOWN */
+            .dropdown {
+                position: relative;
+                display: inline-block;
+            }
+            
+            .dropdown-content {
+                display: none;
+                position: absolute;
+                right: 0;
+                background-color: white;
+                min-width: 200px;
+                box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+                z-index: 1000;
+                border-radius: 5px;
+                border: 1px solid #ddd;
+            }
+            
+            .dropdown-content.show {
+                display: block;
+            }
+            
+            .dropdown-content a {
+                color: #333;
+                padding: 12px 16px;
+                text-decoration: none;
+                display: block;
+                border-bottom: 1px solid #eee;
+                font-size: 14px;
+            }
+            
+            .dropdown-content a:hover {
+                background-color: #e6f0fa;
+                color: #1a4b8c;
+            }
+            
+            .dropdown-content a:last-child {
+                border-bottom: none;
+            }
+            
+            /* ESTILOS DE ESTADÍSTICAS */
+            .estadisticas-rapidas {
+                display: flex;
+                justify-content: space-between;
+                margin: 20px 0;
+                flex-wrap: wrap;
+                gap: 15px;
             }
             
             .tarjeta-estadistica {
-                min-width: calc(50% - 10px);
-            }
-            
-            header {
-                flex-direction: column;
+                background: white;
+                border-radius: 10px;
+                padding: 20px;
+                flex: 1;
+                min-width: 180px;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
                 text-align: center;
-                padding: 15px;
+                border-left: 5px solid #3498db;
             }
             
-            .header-left, .usuario-sesion {
-                width: 100%;
-                justify-content: center;
+            .tarjeta-estadistica h4 {
+                margin: 0 0 10px 0;
+                color: #2c3e50;
+                font-size: 14px;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+            
+            .tarjeta-estadistica .valor {
+                font-size: 28px;
+                font-weight: bold;
+                color: #2980b9;
                 margin: 10px 0;
             }
             
-            .fila-lugares {
-                gap: 5px;
+            .tarjeta-estadistica .etiqueta {
+                font-size: 12px;
+                color: #7f8c8d;
+                margin-top: 5px;
             }
-        }
-    </style>
-</head>
-<body class="usuario-body">
-
-<header>
-    <div class="header-left">
-        <!-- Logo removido según solicitud -->
-    </div>
-
-    <h1>Centro Comercial Plaza Mayor - Panel Administrativo</h1>
-
-    <div class="usuario-sesion">
-        <div class="usuario-info">
-            <p class="bienvenida">Bienvenido, <strong>{{ nombre_admin }}</strong>.</p>
-        </div>
-
-        <div class="dropdown">
-            <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
-            <div class="dropdown-content" id="dropdown-content">
-                <a href="{{ url_for('dashboards.dashboard_admin') }}">Dashboard</a>
-                <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
-                <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
-                <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
-                <a href="{{ url_for('admin.tabla_administradores') }}">Administradores</a>
-                <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
-                <a href="{{ url_for('tarifas.admin_tarifas') }}">Tarifas</a>
-                <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
-            </div>
-        </div>
-    </div>
-</header>
-
-<main class="main-container">
-
-    <!-- Estadísticas rápidas -->
-    <div class="estadisticas-rapidas">
-        <div class="tarjeta-estadistica ingresos">
-            <h4>Ingresos Hoy</h4>
-            <div class="valor">${{ estadisticas.ingresos_hoy|round(2) }}</div>
-            <div class="etiqueta">Total del día</div>
-        </div>
-        
-        <div class="tarjeta-estadistica clientes">
-            <h4>Clientes</h4>
-            <div class="valor">{{ estadisticas.total_clientes }}</div>
-            <div class="etiqueta">Registrados</div>
-        </div>
-        
-        <div class="tarjeta-estadistica lugares">
-            <h4>Lugares Libres</h4>
-            <div class="valor">{{ estadisticas.libres }}/{{ estadisticas.total_lugares }}</div>
-            <div class="etiqueta">{{ (estadisticas.libres/estadisticas.total_lugares*100)|round(1) }}% disponible</div>
-        </div>
-        
-        <div class="tarjeta-estadistica registros">
-            <h4>Registros Activos</h4>
-            <div class="valor">{{ estadisticas.registros_activos }}</div>
-            <div class="etiqueta">En curso</div>
-        </div>
-    </div>
-
-    <!-- Leyenda de colores mejorada -->
-    <div class="leyenda-lugares">
-        <div class="grupo-leyenda">
-            <h4>Estados</h4>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda libre"></div>
-                <span>Libre</span>
-            </div>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda ocupado"></div>
-                <span>Ocupado</span>
-            </div>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda reservado"></div>
-                <span>Reservado</span>
-            </div>
-        </div>
-        
-        <div class="grupo-leyenda">
-            <h4>Zonas</h4>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda zona-general"></div>
-                <span>General (G-XXX)</span>
-            </div>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda zona-discapacitado"></div>
-                <span>Discapacitados (D-XXX)</span>
-            </div>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda zona-preferente"></div>
-                <span>Preferente (P-XXX)</span>
-            </div>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda zona-motos"></div>
-                <span>Motos (M-XXX)</span>
-            </div>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda zona-camiones"></div>
-                <span>Camiones (C-XXX)</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Mapa del estacionamiento ORGANIZADO POR ZONAS -->
-    <div class="contenedor-zonas">
-        {% for zona, filas_lugares in zonas_organizadas.items() %}
-        <div class="zona-estacionamiento">
-            <h3 class="titulo-zona {{ zona|lower|replace(' ', '-') }}">
-                {{ zona }}
-                {% if zona == 'General' %}
-                    (G-001 a G-070) - 70 lugares
-                {% elif zona == 'Discapacitados' %}
-                    (D-001 a D-010) - 10 lugares
-                {% elif zona == 'Motos' %}
-                    (M-001 a M-012) - 12 lugares
-                {% elif zona == 'Preferente' %}
-                    (P-001 a P-020) - 20 lugares
-                {% elif zona == 'Camiones Carga' %}
-                    (C-001 a C-005) - 5 lugares
-                {% endif %}
-            </h3>
             
-            <div class="contenido-zona">
-                {% for fila in filas_lugares %}
-                <div class="fila-lugares">
-                    {% for lugar in fila %}
-                    <div class="lugar {{ lugar.estado }} {{ lugar.tipo }}" 
-                         data-lugar="{{ lugar.numero }}" 
-                         data-tipo="{{ lugar.tipo }}"
-                         data-tarifa="{{ lugar.tarifa }}"
-                         data-zona="{{ lugar.zona }}"
-                         data-reservado="{{ lugar.reservado_para }}"
-                         title="Lugar: {{ lugar.numero }}
-Zona: {{ lugar.zona }}
-Estado: {{ lugar.estado|upper }}
-Tarifa: {% if lugar.tarifa > 0 %}${{ lugar.tarifa }}/hora{% else %}Gratis{% endif %}
-{% if lugar.reservado_para %}Reservado para: {{ lugar.reservado_para }}{% endif %}">
-                        {{ lugar.numero }}
+            .tarjeta-estadistica.ingresos { border-left-color: #27ae60; }
+            .tarjeta-estadistica.ingresos .valor { color: #27ae60; }
+            
+            .tarjeta-estadistica.clientes { border-left-color: #9b59b6; }
+            .tarjeta-estadistica.clientes .valor { color: #9b59b6; }
+            
+            .tarjeta-estadistica.lugares { border-left-color: #e74c3c; }
+            .tarjeta-estadistica.lugares .valor { color: #e74c3c; }
+            
+            .tarjeta-estadistica.registros { border-left-color: #f39c12; }
+            .tarjeta-estadistica.registros .valor { color: #f39c12; }
+            
+            /* CONTENEDOR DE ZONAS */
+            .contenedor-zonas {
+                display: flex;
+                flex-direction: column;
+                gap: 25px;
+                margin-top: 20px;
+            }
+            
+            /* ZONA INDIVIDUAL */
+            .zona-estacionamiento {
+                background: white;
+                border-radius: 10px;
+                padding: 20px;
+                box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+                border: 1px solid #e0e0e0;
+            }
+            
+            .titulo-zona {
+                font-size: 20px;
+                color: #1a4b8c;
+                margin: 0 0 20px 0;
+                padding-bottom: 10px;
+                border-bottom: 3px solid;
+                font-weight: bold;
+                text-align: center;
+            }
+            
+            .titulo-zona.general { border-color: #7f8c8d; }
+            .titulo-zona.discapacitados { border-color: #3498db; }
+            .titulo-zona.motos { border-color: #16a085; }
+            .titulo-zona.preferente { border-color: #9b59b6; }
+            .titulo-zona.camiones { border-color: #8e44ad; }
+            
+            .contenido-zona {
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            /* FILAS DE LUGARES */
+            .fila-lugares {
+                display: flex;
+                justify-content: center;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            
+            /* LUGARES - ESTILO MEJORADO */
+            .lugar {
+                width: 60px;
+                height: 40px;
+                margin: 2px;
+                border-radius: 6px;
+                font-weight: bold;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 11px;
+                color: white;
+                text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+                transition: all 0.2s ease;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+                position: relative;
+                overflow: hidden;
+            }
+            
+            /* FONDO BLANCO CON BORDES DE COLOR */
+            .lugar.general { 
+                background-color: white; 
+                border: 2px solid #7f8c8d;
+                color: #2c3e50;
+            }
+            
+            .lugar.discapacitado { 
+                background-color: white; 
+                border: 2px solid #3498db;
+                color: #2c3e50;
+            }
+            
+            .lugar.preferente { 
+                background-color: white; 
+                border: 2px solid #9b59b6;
+                color: #2c3e50;
+            }
+            
+            .lugar.motos { 
+                background-color: white; 
+                border: 2px solid #16a085;
+                color: #2c3e50;
+            }
+            
+            .lugar.camion_carga { 
+                background-color: white; 
+                border: 2px solid #8e44ad;
+                color: #2c3e50;
+            }
+            
+            /* COLORES DE ESTADO (SOLO INTERIOR) */
+            .lugar.libre::before {
+                content: '';
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                right: 2px;
+                bottom: 2px;
+                background-color: #27ae60;
+                border-radius: 4px;
+                z-index: -1;
+            }
+            
+            .lugar.ocupado::before {
+                content: '';
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                right: 2px;
+                bottom: 2px;
+                background-color: #e74c3c;
+                border-radius: 4px;
+                z-index: -1;
+            }
+            
+            .lugar.reservado::before {
+                content: '';
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                right: 2px;
+                bottom: 2px;
+                background-color: #f39c12;
+                border-radius: 4px;
+                z-index: -1;
+            }
+            
+            .lugar:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+                z-index: 10;
+            }
+            
+            /* PASILLOS */
+            .pasillo {
+                height: 8px;
+                background: repeating-linear-gradient(
+                    90deg,
+                    #95a5a6,
+                    #95a5a6 10px,
+                    #bdc3c7 10px,
+                    #bdc3c7 20px
+                );
+                margin: 5px 0;
+                border-radius: 2px;
+            }
+            
+            /* LEYENDA MEJORADA */
+            .leyenda-lugares {
+                display: flex;
+                justify-content: center;
+                gap: 15px;
+                margin: 25px 0;
+                padding: 20px;
+                background: white;
+                border-radius: 10px;
+                flex-wrap: wrap;
+                box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+                border: 1px solid #e0e0e0;
+            }
+            
+            .grupo-leyenda {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                padding: 10px;
+                background: #f8fafc;
+                border-radius: 6px;
+                min-width: 180px;
+            }
+            
+            .grupo-leyenda h4 {
+                margin: 0 0 10px 0;
+                color: #2c3e50;
+                font-size: 14px;
+                text-align: center;
+                border-bottom: 1px solid #ddd;
+                padding-bottom: 5px;
+            }
+            
+            .item-leyenda {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 8px;
+                background: white;
+                border-radius: 4px;
+                border: 1px solid #eee;
+            }
+            
+            .cuadro-leyenda {
+                width: 22px;
+                height: 22px;
+                border-radius: 4px;
+                border: 2px solid;
+                position: relative;
+                overflow: hidden;
+            }
+            
+            .cuadro-leyenda.libre { border-color: #7f8c8d; }
+            .cuadro-leyenda.libre::before {
+                content: '';
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                right: 2px;
+                bottom: 2px;
+                background-color: #27ae60;
+                border-radius: 2px;
+            }
+            
+            .cuadro-leyenda.ocupado { border-color: #7f8c8d; }
+            .cuadro-leyenda.ocupado::before {
+                content: '';
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                right: 2px;
+                bottom: 2px;
+                background-color: #e74c3c;
+                border-radius: 2px;
+            }
+            
+            .cuadro-leyenda.reservado { border-color: #7f8c8d; }
+            .cuadro-leyenda.reservado::before {
+                content: '';
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                right: 2px;
+                bottom: 2px;
+                background-color: #f39c12;
+                border-radius: 2px;
+            }
+            
+            .cuadro-leyenda.zona-general { 
+                border: 2px solid #7f8c8d; 
+                background: white; 
+            }
+            
+            .cuadro-leyenda.zona-discapacitado { 
+                border: 2px solid #3498db; 
+                background: white; 
+            }
+            
+            .cuadro-leyenda.zona-preferente { 
+                border: 2px solid #9b59b6; 
+                background: white; 
+            }
+            
+            .cuadro-leyenda.zona-motos { 
+                border: 2px solid #16a085; 
+                background: white; 
+            }
+            
+            .cuadro-leyenda.zona-camiones { 
+                border: 2px solid #8e44ad; 
+                background: white; 
+            }
+            
+            /* INFO ZONA */
+            .info-zona {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 10px;
+                padding: 10px;
+                background: #f8fafc;
+                border-radius: 6px;
+                border: 1px solid #e0e0e0;
+            }
+            
+            .contador-zona {
+                font-size: 14px;
+                color: #555;
+            }
+            
+            .contador-zona span {
+                font-weight: bold;
+                color: #1a4b8c;
+            }
+            
+            /* FOOTER AZUL */
+            .footer {
+                background-color: #1a4b8c !important;
+                color: white !important;
+                border-top: 3px solid #2c6ab1 !important;
+                padding: 20px 0;
+                text-align: center;
+            }
+            
+            .footer-bottom {
+                padding: 15px;
+                border-top: 1px solid rgba(255, 255, 255, 0.2);
+            }
+            
+            /* RESPONSIVE */
+            @media (max-width: 768px) {
+                .leyenda-lugares {
+                    flex-direction: column;
+                }
+                
+                .lugar {
+                    width: 50px;
+                    height: 35px;
+                    font-size: 10px;
+                }
+                
+                .tarjeta-estadistica {
+                    min-width: calc(50% - 10px);
+                }
+                
+                header {
+                    flex-direction: column;
+                    text-align: center;
+                    padding: 15px;
+                }
+                
+                .header-left, .usuario-sesion {
+                    width: 100%;
+                    justify-content: center;
+                    margin: 10px 0;
+                }
+                
+                .fila-lugares {
+                    gap: 5px;
+                }
+            }
+        </style>
+    </head>
+    <body class="usuario-body">
+
+    <header>
+        <div class="header-left">
+            <!-- Logo removido según solicitud -->
+        </div>
+
+        <h1>Centro Comercial Plaza Mayor - Panel Administrativo</h1>
+
+        <div class="usuario-sesion">
+            <div class="usuario-info">
+                <p class="bienvenida">Bienvenido, <strong>{{ nombre_admin }}</strong>.</p>
+            </div>
+
+            <div class="dropdown">
+                <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
+                <div class="dropdown-content" id="dropdown-content">
+                    <a href="{{ url_for('dashboards.dashboard_admin') }}">Dashboard</a>
+                    <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
+                    <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
+                    <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
+                    <a href="{{ url_for('admin.tabla_administradores') }}">Administradores</a>
+                    <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
+                    <a href="{{ url_for('tarifas.admin_tarifas') }}">Tarifas</a>
+                    <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+
+        <!-- Estadísticas rápidas -->
+        <div class="estadisticas-rapidas">
+            <div class="tarjeta-estadistica ingresos">
+                <h4>Ingresos Hoy</h4>
+                <div class="valor">${{ estadisticas.ingresos_hoy|round(2) }}</div>
+                <div class="etiqueta">Total del día</div>
+            </div>
+            
+            <div class="tarjeta-estadistica clientes">
+                <h4>Clientes</h4>
+                <div class="valor">{{ estadisticas.total_clientes }}</div>
+                <div class="etiqueta">Registrados</div>
+            </div>
+            
+            <div class="tarjeta-estadistica lugares">
+                <h4>Lugares Libres</h4>
+                <div class="valor">{{ estadisticas.libres }}/{{ estadisticas.total_lugares }}</div>
+                <div class="etiqueta">{{ (estadisticas.libres/estadisticas.total_lugares*100)|round(1) }}% disponible</div>
+            </div>
+            
+            <div class="tarjeta-estadistica registros">
+                <h4>Registros Activos</h4>
+                <div class="valor">{{ estadisticas.registros_activos }}</div>
+                <div class="etiqueta">En curso</div>
+            </div>
+        </div>
+
+        <!-- Leyenda de colores mejorada -->
+        <div class="leyenda-lugares">
+            <div class="grupo-leyenda">
+                <h4>Estados</h4>
+                <div class="item-leyenda">
+                    <div class="cuadro-leyenda libre"></div>
+                    <span>Libre</span>
+                </div>
+                <div class="item-leyenda">
+                    <div class="cuadro-leyenda ocupado"></div>
+                    <span>Ocupado</span>
+                </div>
+                <div class="item-leyenda">
+                    <div class="cuadro-leyenda reservado"></div>
+                    <span>Reservado</span>
+                </div>
+            </div>
+            
+            <div class="grupo-leyenda">
+                <h4>Zonas</h4>
+                <div class="item-leyenda">
+                    <div class="cuadro-leyenda zona-general"></div>
+                    <span>General (G-XXX)</span>
+                </div>
+                <div class="item-leyenda">
+                    <div class="cuadro-leyenda zona-discapacitado"></div>
+                    <span>Discapacitados (D-XXX)</span>
+                </div>
+                <div class="item-leyenda">
+                    <div class="cuadro-leyenda zona-preferente"></div>
+                    <span>Preferente (P-XXX)</span>
+                </div>
+                <div class="item-leyenda">
+                    <div class="cuadro-leyenda zona-motos"></div>
+                    <span>Motos (M-XXX)</span>
+                </div>
+                <div class="item-leyenda">
+                    <div class="cuadro-leyenda zona-camiones"></div>
+                    <span>Camiones (C-XXX)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mapa del estacionamiento ORGANIZADO POR ZONAS -->
+        <div class="contenedor-zonas">
+            {% for zona, filas_lugares in zonas_organizadas.items() %}
+            <div class="zona-estacionamiento">
+                <h3 class="titulo-zona {{ zona|lower|replace(' ', '-') }}">
+                    {{ zona }}
+                    {% if zona == 'General' %}
+                        (G-001 a G-070) - 70 lugares
+                    {% elif zona == 'Discapacitados' %}
+                        (D-001 a D-010) - 10 lugares
+                    {% elif zona == 'Motos' %}
+                        (M-001 a M-012) - 12 lugares
+                    {% elif zona == 'Preferente' %}
+                        (P-001 a P-020) - 20 lugares
+                    {% elif zona == 'Camiones Carga' %}
+                        (C-001 a C-005) - 5 lugares
+                    {% endif %}
+                </h3>
+                
+                <div class="contenido-zona">
+                    {% for fila in filas_lugares %}
+                    <div class="fila-lugares">
+                        {% for lugar in fila %}
+                        <div class="lugar {{ lugar.estado }} {{ lugar.tipo }}" 
+                            data-lugar="{{ lugar.numero }}" 
+                            data-tipo="{{ lugar.tipo }}"
+                            data-tarifa="{{ lugar.tarifa }}"
+                            data-zona="{{ lugar.zona }}"
+                            data-reservado="{{ lugar.reservado_para }}"
+                            title="Lugar: {{ lugar.numero }}
+    Zona: {{ lugar.zona }}
+    Estado: {{ lugar.estado|upper }}
+    Tarifa: {% if lugar.tarifa > 0 %}${{ lugar.tarifa }}/hora{% else %}Gratis{% endif %}
+    {% if lugar.reservado_para %}Reservado para: {{ lugar.reservado_para }}{% endif %}">
+                            {{ lugar.numero }}
+                        </div>
+                        {% endfor %}
                     </div>
+                    {% if not loop.last %}
+                    <div class="pasillo"></div>
+                    {% endif %}
                     {% endfor %}
                 </div>
-                {% if not loop.last %}
-                <div class="pasillo"></div>
-                {% endif %}
-                {% endfor %}
-            </div>
-            
-            <div class="info-zona">
-                <div class="contador-zona">
-                    Total: <span>{{ estadisticas_zonas[zona].total }}</span> lugares
-                </div>
-                <div class="contador-zona">
-                    Libres: <span style="color: #27ae60;">{{ estadisticas_zonas[zona].libres }}</span> | 
-                    Ocupados: <span style="color: #e74c3c;">{{ estadisticas_zonas[zona].ocupados }}</span> | 
-                    Reservados: <span style="color: #f39c12;">{{ estadisticas_zonas[zona].reservados }}</span>
+                
+                <div class="info-zona">
+                    <div class="contador-zona">
+                        Total: <span>{{ estadisticas_zonas[zona].total }}</span> lugares
+                    </div>
+                    <div class="contador-zona">
+                        Libres: <span style="color: #27ae60;">{{ estadisticas_zonas[zona].libres }}</span> | 
+                        Ocupados: <span style="color: #e74c3c;">{{ estadisticas_zonas[zona].ocupados }}</span> | 
+                        Reservados: <span style="color: #f39c12;">{{ estadisticas_zonas[zona].reservados }}</span>
+                    </div>
                 </div>
             </div>
+            {% endfor %}
         </div>
-        {% endfor %}
-    </div>
 
-</main>
+    </main>
 
-<footer class="footer">
-    <div class="footer-bottom">
-        <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
-        <p>Desarrollado para el curso de Tecnologías de la Información II</p>
-        <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
-    </div>
-</footer>
+    <footer class="footer">
+        <div class="footer-bottom">
+            <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
+            <p>Desarrollado para el curso de Tecnologías de la Información II</p>
+            <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
+        </div>
+    </footer>
 
-<script>
-// Variables globales
-let dropdownAbierto = false;
+    <script>
+    // Variables globales
+    let dropdownAbierto = false;
 
-// Función para toggle del dropdown
-function toggleDropdown() {
-    const dropdown = document.getElementById('dropdown-content');
-    if (dropdownAbierto) {
-        dropdown.classList.remove('show');
-        dropdownAbierto = false;
-    } else {
-        dropdown.classList.add('show');
-        dropdownAbierto = true;
-    }
-}
-
-// Cerrar dropdown al hacer clic fuera
-document.addEventListener('click', function(event) {
-    const dropdown = document.getElementById('dropdown-content');
-    const dropdownBtn = document.getElementById('dropdown-btn');
-    
-    if (dropdown && dropdownBtn) {
-        if (!dropdown.contains(event.target) && !dropdownBtn.contains(event.target)) {
+    // Función para toggle del dropdown
+    function toggleDropdown() {
+        const dropdown = document.getElementById('dropdown-content');
+        if (dropdownAbierto) {
             dropdown.classList.remove('show');
             dropdownAbierto = false;
+        } else {
+            dropdown.classList.add('show');
+            dropdownAbierto = true;
         }
     }
-});
 
-// Función para mostrar información del lugar al hacer clic
-function mostrarInfoLugar(lugarData) {
-    let mensaje = `Lugar: ${lugarData.numero}\n`;
-    mensaje += `Zona: ${lugarData.zona}\n`;
-    mensaje += `Tipo: ${lugarData.tipo}\n`;
-    mensaje += `Estado: ${lugarData.estado.toUpperCase()}\n`;
-    mensaje += `Tarifa: ${lugarData.tarifa > 0 ? '$' + lugarData.tarifa + '/hora' : 'Gratis'}\n`;
-    if (lugarData.reservado) {
-        mensaje += `Reservado para: ${lugarData.reservado}\n`;
-    }
-    alert(mensaje);
-}
-
-// Inicialización cuando el documento está listo
-$(document).ready(function() {
-    // Configurar dropdown del menú con toggle
-    document.getElementById('dropdown-btn').addEventListener('click', function(e) {
-        e.stopPropagation();
-        toggleDropdown();
-    });
-    
-    // Configurar clic en lugares
-    $('.lugar').on('click', function() {
-        const lugarData = {
-            numero: $(this).data('lugar'),
-            tipo: $(this).data('tipo'),
-            estado: $(this).hasClass('libre') ? 'libre' : 
-                   $(this).hasClass('ocupado') ? 'ocupado' : 
-                   $(this).hasClass('reservado') ? 'reservado' : 'libre',
-            tarifa: $(this).data('tarifa'),
-            zona: $(this).data('zona'),
-            reservado: $(this).data('reservado')
-        };
+    // Cerrar dropdown al hacer clic fuera
+    document.addEventListener('click', function(event) {
+        const dropdown = document.getElementById('dropdown-content');
+        const dropdownBtn = document.getElementById('dropdown-btn');
         
-        mostrarInfoLugar(lugarData);
+        if (dropdown && dropdownBtn) {
+            if (!dropdown.contains(event.target) && !dropdownBtn.contains(event.target)) {
+                dropdown.classList.remove('show');
+                dropdownAbierto = false;
+            }
+        }
     });
-    
-    // Actualizar automáticamente cada 10 segundos
-    setInterval(function() {
-        location.reload();
-    }, 10000);
-});
-</script>
 
-</body>
-</html>
+    // Función para mostrar información del lugar al hacer clic
+    function mostrarInfoLugar(lugarData) {
+        let mensaje = `Lugar: ${lugarData.numero}\n`;
+        mensaje += `Zona: ${lugarData.zona}\n`;
+        mensaje += `Tipo: ${lugarData.tipo}\n`;
+        mensaje += `Estado: ${lugarData.estado.toUpperCase()}\n`;
+        mensaje += `Tarifa: ${lugarData.tarifa > 0 ? '$' + lugarData.tarifa + '/hora' : 'Gratis'}\n`;
+        if (lugarData.reservado) {
+            mensaje += `Reservado para: ${lugarData.reservado}\n`;
+        }
+        alert(mensaje);
+    }
+
+    // Inicialización cuando el documento está listo
+    $(document).ready(function() {
+        // Configurar dropdown del menú con toggle
+        document.getElementById('dropdown-btn').addEventListener('click', function(e) {
+            e.stopPropagation();
+            toggleDropdown();
+        });
+        
+        // Configurar clic en lugares
+        $('.lugar').on('click', function() {
+            const lugarData = {
+                numero: $(this).data('lugar'),
+                tipo: $(this).data('tipo'),
+                estado: $(this).hasClass('libre') ? 'libre' : 
+                    $(this).hasClass('ocupado') ? 'ocupado' : 
+                    $(this).hasClass('reservado') ? 'reservado' : 'libre',
+                tarifa: $(this).data('tarifa'),
+                zona: $(this).data('zona'),
+                reservado: $(this).data('reservado')
+            };
+            
+            mostrarInfoLugar(lugarData);
+        });
+        
+        // Actualizar automáticamente cada 10 segundos
+        setInterval(function() {
+            location.reload();
+        }, 10000);
+    });
+    </script>
+
+    </body>
+    </html>

@@ -168,7 +168,8 @@ def tabla_clientes():
     conexion = obtener_conexion()
     if not conexion:
         flash('Error de conexión a la base de datos', 'danger')
-        return render_template('tabla_clientes.html', clientes=[])
+        # Cambiado a tabla_usuarios.html
+        return render_template('tabla_usuarios.html', clientes=[])
     
     cursor = conexion.cursor()
     
@@ -205,11 +206,13 @@ def tabla_clientes():
             }
             clientes_formateados.append(cliente_dict)
         
-        return render_template('tabla_clientes.html', clientes=clientes_formateados)
+        # Cambiado a tabla_usuarios.html
+        return render_template('tabla_usuarios.html', clientes=clientes_formateados)
         
     except oracledb.Error as e:
         flash(f'Error al obtener clientes: {e}', 'danger')
-        return render_template('tabla_clientes.html', clientes=[])
+        # Cambiado a tabla_usuarios.html
+        return render_template('tabla_usuarios.html', clientes=[])
     finally:
         cursor.close()
         conexion.close()
