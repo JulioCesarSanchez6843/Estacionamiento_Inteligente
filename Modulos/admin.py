@@ -1,5 +1,5 @@
-# Modulos/admin.py - VERSIÓN CENTRO COMERCIAL
-from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file, jsonify, session
+# Modulos/admin.py - VERSIÓN CENTRO COMERCIAL (corregido: sección LUGARES)
+from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file, jsonify, session, current_app
 from database.conexion import obtener_conexion
 from utils.helpers import formatear_fecha, obtener_id_cliente_sesion
 from io import BytesIO
@@ -450,7 +450,7 @@ def tabla_administradores():
         conexion.close()
 
 # =============================================================
-# TABLA DE LUGARES DE ESTACIONAMIENTO
+# TABLA DE LUGARES DE ESTACIONAMIENTO  (CORREGIDO)
 # =============================================================
 @admin_bp.route('/tabla_lugares')
 def tabla_lugares():
@@ -459,9 +459,15 @@ def tabla_lugares():
         return redirect(url_for('auth.inicio'))
     
     conexion = obtener_conexion()
+    # Si no hay conexión, devolver la plantilla con flags a False para evitar errores en Jinja
     if not conexion:
         flash('Error de conexión a la base de datos', 'danger')
-        return render_template('tabla_lugares.html', lugares=[])
+        return render_template('tabla_lugares.html',
+                               lugares=[],
+                               has_editar=False,
+                               has_eliminar=False,
+                               editar_base='',
+                               eliminar_base='')
     
     cursor = conexion.cursor()
     
@@ -496,17 +502,167 @@ def tabla_lugares():
             }
             lugares_formateados.append(lugar_dict)
         
-        return render_template('tabla_lugares.html', lugares=lugares_formateados)
+        # Comprobamos en el servidor si las rutas existen para evitar BuildError en la plantilla
+        has_editar = 'admin.editar_lugar' in current_app.view_functions
+        has_eliminar = 'admin.eliminar_lugar' in current_app.view_functions
+
+        editar_base = url_for('admin.editar_lugar', id=0) if has_editar else ''
+        eliminar_base = url_for('admin.eliminar_lugar', id=0) if has_eliminar else ''
+
+        return render_template('tabla_lugares.html',
+                               lugares=lugares_formateados,
+                               has_editar=has_editar,
+                               has_eliminar=has_eliminar,
+                               editar_base=editar_base,
+                               eliminar_base=eliminar_base)
         
     except oracledb.Error as e:
         flash(f'Error al obtener lugares: {e}', 'danger')
-        return render_template('tabla_lugares.html', lugares=[])
+        return render_template('tabla_lugares.html',
+                               lugares=[],
+                               has_editar=False,
+                               has_eliminar=False,
+                               editar_base='',
+                               eliminar_base='')
     finally:
         cursor.close()
         conexion.close()
 
 # =============================================================
+# RUTA: EDITAR LUGAR (GET -> mostrar formulario, POST -> actualizar)
+# =============================================================
+@admin_bp.route('/editar_lugar/<int:id>', methods=['GET', 'POST'])
+def editar_lugar(id):
+    if 'rol' not in session or session['rol'] != 'administrador':
+        flash('Acceso denegado.', 'danger')
+        return redirect(url_for('auth.inicio'))
+
+    conexion = obtener_conexion()
+    if not conexion:
+        flash('Error de conexión a la base de datos', 'danger')
+        return redirect(url_for('admin.tabla_lugares'))
+    
+    cursor = conexion.cursor()
+    try:
+        if request.method == 'GET':
+            cursor.execute("""
+                SELECT id_lugar, numero_lugar, zona, estado, tipo_lugar, tarifa_hora, reservado_para, observaciones
+                FROM lugares_estacionamiento
+                WHERE id_lugar = :id
+            """, {'id': id})
+            lugar = cursor.fetchone()
+            if not lugar:
+                flash('Lugar no encontrado', 'danger')
+                return redirect(url_for('admin.tabla_lugares'))
+            lugar_dict = {
+                'id_lugar': lugar[0],
+                'numero_lugar': lugar[1],
+                'zona': lugar[2],
+                'estado': lugar[3],
+                'tipo_lugar': lugar[4],
+                'tarifa_hora': float(lugar[5]) if lugar[5] is not None else None,
+                'reservado_para': lugar[6] or '',
+                'observaciones': lugar[7] or ''
+            }
+            return render_template('editar_lugar.html', lugar=lugar_dict)
+        
+        # POST: actualizar
+        numero = request.form.get('numero_lugar')
+        zona = request.form.get('zona')
+        tipo_lugar = request.form.get('tipo_lugar')
+        tarifa = request.form.get('tarifa_hora')
+        reservado_para = request.form.get('reservado_para')
+        observaciones = request.form.get('observaciones')
+        estado = request.form.get('estado')
+
+        # Validaciones básicas
+        if not numero or not zona or not tipo_lugar:
+            flash('Número, zona y tipo de lugar son obligatorios', 'danger')
+            return redirect(url_for('admin.editar_lugar', id=id))
+        
+        # Convertir tarifa a número o NULL si vacío
+        tarifa_val = None
+        if tarifa:
+            try:
+                tarifa_val = float(tarifa)
+            except ValueError:
+                flash('Tarifa inválida', 'danger')
+                return redirect(url_for('admin.editar_lugar', id=id))
+        
+        cursor.execute("""
+            UPDATE lugares_estacionamiento
+            SET numero_lugar = :numero,
+                zona = :zona,
+                tipo_lugar = :tipo_lugar,
+                tarifa_hora = :tarifa,
+                reservado_para = :reservado,
+                observaciones = :obs,
+                estado = :estado
+            WHERE id_lugar = :id
+        """, {
+            'numero': numero,
+            'zona': zona,
+            'tipo_lugar': tipo_lugar,
+            'tarifa': tarifa_val,
+            'reservado': reservado_para,
+            'obs': observaciones,
+            'estado': estado or 'libre',
+            'id': id
+        })
+        conexion.commit()
+        flash('Lugar actualizado exitosamente', 'success')
+        return redirect(url_for('admin.tabla_lugares'))
+
+    except oracledb.Error as e:
+        flash(f'Error al editar lugar: {e}', 'danger')
+        conexion.rollback()
+        return redirect(url_for('admin.tabla_lugares'))
+    finally:
+        cursor.close()
+        conexion.close()
+
+# =============================================================
+# RUTA: ELIMINAR LUGAR
+# =============================================================
+@admin_bp.route('/eliminar_lugar/<int:id>')
+def eliminar_lugar(id):
+    if 'rol' not in session or session['rol'] != 'administrador':
+        flash('Acceso denegado.', 'danger')
+        return redirect(url_for('auth.inicio'))
+
+    conexion = obtener_conexion()
+    if not conexion:
+        flash('Error de conexión a la base de datos', 'danger')
+        return redirect(url_for('admin.tabla_lugares'))
+    
+    cursor = conexion.cursor()
+    try:
+        # Verificar si hay registros activos usando este lugar
+        cursor.execute("""
+            SELECT COUNT(*) FROM registros_estacionamiento
+            WHERE id_lugar = :id AND estado = 'activo'
+        """, {'id': id})
+        cnt = cursor.fetchone()[0]
+        if cnt > 0:
+            flash('No se puede eliminar el lugar porque tiene registros activos.', 'danger')
+            return redirect(url_for('admin.tabla_lugares'))
+
+        # Eliminar el lugar
+        cursor.execute("DELETE FROM lugares_estacionamiento WHERE id_lugar = :id", {'id': id})
+        conexion.commit()
+        flash('Lugar eliminado correctamente', 'success')
+    except oracledb.Error as e:
+        flash(f'Error al eliminar lugar: {e}', 'danger')
+        conexion.rollback()
+    finally:
+        cursor.close()
+        conexion.close()
+    
+    return redirect(url_for('admin.tabla_lugares'))
+
+# =============================================================
 # EXPORTAR REGISTROS A DOCX
+# (resto del archivo se mantiene igual que antes)
 # =============================================================
 @admin_bp.route('/exportar_docx')
 def exportar_docx():

@@ -3,18 +3,18 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Panel Administrativo - Lugares de Estacionamiento - Plaza Mayor</title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrativo - Lugares - Plaza Mayor</title>
 
-    <!-- Fuentes y estilos -->
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 
     <style>
-        /* ---------- Encabezado azul (mismo estilo del dashboard) ---------- */
+        /* Header / Footer (match clientes) */
         header {
             background-color: #1a4b8c !important;
             border-bottom: 3px solid #2c6ab1 !important;
@@ -23,16 +23,11 @@
             padding: 15px 30px;
         }
         .header-left { width: 200px; }
-        .logo { display: none; }
-        header h1 {
-            flex: 1;
-            text-align: center;
-            color: white !important;
-            margin: 0;
-            font-size: 24px;
-            font-family: 'Montserrat', sans-serif;
-        }
-        .usuario-sesion { width: 200px; display:flex; justify-content:flex-end; align-items:center; }
+        .logo { display:none; }
+        header h1 { flex:1; text-align:center; color:white !important; margin:0; font-size:24px; font-family:'Montserrat',sans-serif; }
+        .usuario-sesion { width:200px; display:flex; justify-content:flex-end; align-items:center; }
+        .usuario-info { margin-right:15px; text-align:right; }
+        .bienvenida { color:white; margin:0; font-size:14px; }
 
         .logout-btn, .dropbtn {
             background-color: #2c6ab1 !important;
@@ -43,71 +38,74 @@
             cursor: pointer;
             font-size: 14px;
         }
-        .logout-btn:hover, .dropbtn:hover { background-color: #4a8ed9 !important; }
+        .logout-btn:hover, .dropbtn:hover { background-color:#4a8ed9 !important; }
 
-        .dropdown { position: relative; display:inline-block; }
+        .dropdown { position:relative; display:inline-block; }
         .dropdown-content {
-            display: none;
-            position: absolute;
-            right: 0;
-            background: white;
-            min-width: 200px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
-            z-index: 1000;
-            border-radius: 5px;
-            border: 1px solid #ddd;
+            display:none; position:absolute; right:0; background:white; min-width:200px;
+            box-shadow:0 8px 16px rgba(0,0,0,0.2); z-index:1000; border-radius:5px; border:1px solid #ddd;
         }
         .dropdown-content.show { display:block; }
         .dropdown-content a { color:#333; padding:12px 16px; text-decoration:none; display:block; border-bottom:1px solid #eee; font-size:14px; }
         .dropdown-content a:hover { background:#e6f0fa; color:#1a4b8c; }
         .dropdown-content a:last-child { border-bottom:none; }
 
-        /* ---------- Layout y tabla ---------- */
-        body { font-family: 'Poppins', sans-serif; background:#f4f6f8; color:#2c3e50; margin:0; }
-        main { padding:20px; max-width:1200px; margin:12px auto; }
-        .top-controls { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:12px; }
-        .export-buttons { display:flex; gap:10px; }
-        .export-btn {
-            padding:8px 12px;
-            background:linear-gradient(135deg,#00796b,#004d40);
-            color:white;
-            border-radius:6px;
-            text-decoration:none;
-            font-weight:600;
-            display:inline-flex;
-            gap:8px;
-            align-items:center;
+        /* Page layout (match clientes) */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 0;
+            color: #2c3e50;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
-        .export-btn:hover { transform:translateY(-2px); }
 
-        .titulo-central { text-align:center; flex:1; min-width:220px; }
-        h2.page-title { margin:6px 0; color:#fff; background:#1a4b8c; display:inline-block; padding:6px 14px; border-radius:6px; }
-        .small-muted { color:#666; margin-top:6px; }
-
-        .table-card { background:white; border-radius:10px; padding:14px; box-shadow:0 6px 15px rgba(0,0,0,0.06); }
-        .table-responsive { overflow-x:auto; }
-        table { width:100%; border-collapse:collapse; margin-top:12px; }
-        thead th {
-            background:#004d40;
-            color:#fff;
-            text-transform:uppercase;
-            padding:12px;
-            font-size:0.85em;
-            font-weight:700;
-            white-space:nowrap;
-            text-align:center;
+        .container {
+            max-width: 98%;
+            margin: 18px auto;
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
         }
-        td {
-            padding:10px 8px;
-            text-align:center;
-            border-bottom:1px solid #eee;
-            vertical-align:middle;
-            font-size:0.95em;
-        }
-        td.left { text-align:left; }
-        tr:nth-child(even) { background:#f9f9f9; }
-        tr:hover { background:#f0f7f5; }
 
+        .titulo-barra {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            gap: 12px;
+        }
+        .titulo-barra h2 { color:#004d40; font-size:1.25rem; margin:0; text-align:left; flex-grow:1; }
+
+        .controles { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+
+        .buscador { position:relative; }
+        .buscador input {
+            padding: 8px 12px; padding-right:36px; border:2px solid #004d40; border-radius:8px; font-size:0.92em; width:220px;
+        }
+        .buscador i { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:#666; }
+
+        .filtros select {
+            padding:8px; border-radius:8px; border:2px solid #004d40; background:white; color:#004d40; font-weight:600; min-width:160px;
+        }
+
+        .table-container { overflow-x:auto; margin-top:8px; }
+        table { width:100%; border-collapse:collapse; margin-top:8px; }
+        th { background-color:#004d40; color:white; text-transform:uppercase; padding:10px; font-size:0.82em; font-weight:600; text-align:center; white-space:nowrap; }
+        td { padding:10px; text-align:center; font-size:0.88em; border-bottom:1px solid #eee; vertical-align:middle; }
+        tr:nth-child(even){ background:#fafafa; } tr:hover { background:#f0f7f5; transition:0.18s ease; }
+
+        .action-buttons { display:flex; gap:10px; justify-content:center; align-items:center; }
+        .btn-delete{ color:#f44336; cursor:pointer; font-size:1.05em; border:none; background:none; }
+
+        /* small badges and cards */
         .zona-badge { background:#e0f2f1; color:#00695c; padding:4px 8px; border-radius:6px; font-size:0.8rem; font-weight:600; display:inline-block; }
         .tarifa { font-weight:700; color:#004d40; }
 
@@ -116,95 +114,130 @@
         .estado-reservado { color:#f39c12; font-weight:700; }
         .estado-mant { color:#7f8c8d; font-weight:700; }
 
-        .action-buttons { display:flex; gap:8px; justify-content:center; align-items:center; }
-        .btn-icon { background:none; border:none; cursor:pointer; font-size:1.05rem; }
-        .btn-icon.edit { color:#2e7d32; } .btn-icon.delete { color:#e53935; }
-
-        /* Alerts (flash messages) */
-        .alert {
-            padding: 8px;
-            border-radius: 6px;
-            margin-bottom: 6px;
-            color: #333;
-            font-weight: 600;
+        .stats-card {
+            background: linear-gradient(135deg, #00bfa5, #00796b);
+            color: white;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 320px;
         }
-        .alert-success { background-color: rgba(223, 242, 208, 0.95); } /* verde claro */
-        .alert-danger  { background-color: rgba(252, 233, 235, 0.95); } /* rojo claro */
-        .alert-info    { background-color: #eef6ff; } /* neutro azul claro */
+        .stats-count { font-size: 1.15rem; font-weight:700; }
 
-        /* Footer azul */
-        footer.footer { background-color:#1a4b8c; color:white; border-top:3px solid #2c6ab1; padding:20px 0; text-align:center; margin-top:18px; }
+        .alert { padding:12px; margin:14px 0; border-radius:8px; font-weight:600; text-align:center; }
+        .alert-success { background-color:#d4edda; color:#155724; border:1px solid #c3e6cb; }
+        .alert-danger  { background-color:#f8d7da; color:#721c24; border:1px solid #f5c6cb; }
+
+        footer.footer {
+            background-color:#1a4b8c !important; color:white !important; border-top:3px solid #2c6ab1 !important; padding:20px 0; text-align:center;
+        }
         .footer-bottom { padding:15px; border-top:1px solid rgba(255,255,255,0.2); }
 
         @media (max-width:768px) {
-            .top-controls { flex-direction:column; align-items:stretch; gap:8px; }
-            .titulo-central { order:2; }
-            .export-buttons { order:1; }
-            .usuario-sesion { width:100%; justify-content:center; }
+            header { flex-direction:column; text-align:center; padding:15px; }
+            .header-left, .usuario-sesion { width:100%; justify-content:center; margin:10px 0; }
+            .container { margin:12px auto; padding:14px; }
+            .buscador input { width:100%; }
+            .filtros select { width:100%; }
+            th, td { font-size:0.82em; padding:8px; }
         }
     </style>
 </head>
 <body class="usuario-body">
 
-<header>
-    <div class="header-left">
-        <!-- logo oculto intencionalmente -->
-    </div>
+    <!-- HEADER -->
+    <header>
+        <div class="header-left"></div>
+        <h1>Centro Comercial Plaza Mayor - Panel Administrativo</h1>
 
-    <h1>Centro Comercial Plaza Mayor - Panel Administrativo</h1>
+        <div class="usuario-sesion">
+            <div class="usuario-info">
+                <p class="bienvenida">Bienvenido, <strong>{{ nombre_admin or 'Administrador' }}</strong>.</p>
+            </div>
 
-    <div class="usuario-sesion">
-        <div class="dropdown">
-            <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
-            <div class="dropdown-content" id="dropdown-content">
-                <a href="{{ url_for('dashboards.dashboard_admin') }}">Dashboard</a>
-                <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
-                <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
-                <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
-                <a href="{{ url_for('admin.tabla_administradores') }}">Administradores</a>
-                <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
-                <a href="{{ url_for('tarifas.admin_tarifas') }}">Tarifas</a>
-                <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+            <div class="dropdown">
+                <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
+                <div class="dropdown-content" id="dropdown-content">
+                    <a href="{{ url_for('dashboards.dashboard_admin') }}">Dashboard</a>
+                    <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
+                    <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
+                    <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
+                    <a href="{{ url_for('admin.tabla_administradores') }}">Administradores</a>
+                    <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
+                    <a href="{{ url_for('tarifas.admin_tarifas') }}">Tarifas</a>
+                    <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+                </div>
             </div>
         </div>
-    </div>
-</header>
+    </header>
 
-<main class="main-container">
-    <div class="top-controls">
-        <div class="export-buttons">
-            <a href="{{ url_for('admin.exportar_xlsx') }}" class="export-btn"><i class="fas fa-file-excel"></i> Excel</a>
-            <a href="{{ url_for('admin.exportar_pdf') }}" class="export-btn"><i class="fas fa-file-pdf"></i> PDF</a>
-            <a href="{{ url_for('admin.exportar_docx') }}" class="export-btn"><i class="fas fa-file-word"></i> Word</a>
-        </div>
-
-        <div class="titulo-central">
-            <h2 class="page-title">Lugares de Estacionamiento</h2>
-            <div class="small-muted">Total de lugares: {{ lugares|length }}</div>
-        </div>
-
-        <div class="buscador">
-            <input id="buscador" type="text" placeholder="Buscar por número, zona, estado...">
-            <a class="export-btn" href="#" onclick="document.getElementById('buscador').value=''; clearSearch(); return false;" style="background:linear-gradient(135deg,#b71c1c,#8e2a2a);"><i class="fas fa-times"></i> Limpiar</a>
-        </div>
-    </div>
-
-    {# ---------- Mensajes flash ---------- #}
+    <!-- Flashes -->
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
-        <div style="margin-bottom:10px;">
-          {% for cat,msg in messages %}
-            <div class="alert {% if cat == 'success' %}alert-success{% elif cat == 'danger' %}alert-danger{% else %}alert-info{% endif %}">
-              {{ msg }}
-            </div>
+        <div class="container" style="margin-top:12px;">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
           {% endfor %}
         </div>
       {% endif %}
     {% endwith %}
 
-    <div class="table-card">
-        <div class="table-responsive">
-            <table id="tablaLugares">
+    <div class="container">
+        {# Compute quick counts using Jinja #}
+        {% set total = lugares|length %}
+        {% set ocupados = 0 %}
+        {% set libres = 0 %}
+        {% set reservados = 0 %}
+        {% for l in lugares %}
+            {% if l.estado == 'ocupado' %}{% set ocupados = ocupados + 1 %}{% elif l.estado == 'libre' %}{% set libres = libres + 1 %}{% elif l.estado == 'reservado' %}{% set reservados = reservados + 1 %}{% endif %}
+        {% endfor %}
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
+            <div class="stats-card" title="Total de lugares">
+                <div style="font-size:0.9rem; font-weight:600;">Total de Lugares</div>
+                <div class="stats-count">{{ total }}</div>
+            </div>
+
+            <div style="display:flex; gap:12px; align-items:center;">
+                <div class="stats-card" style="width:auto; padding:8px 10px; background:linear-gradient(135deg,#00796b,#004d40);" title="Libres">
+                    <div style="font-weight:600; margin-right:8px;">Libres</div><div class="stats-count">{{ libres }}</div>
+                </div>
+                <div class="stats-card" style="width:auto; padding:8px 10px; background:linear-gradient(135deg,#f39c12,#e67e22);" title="Ocupados">
+                    <div style="font-weight:600; margin-right:8px;">Ocupados</div><div class="stats-count">{{ ocupados }}</div>
+                </div>
+                <div class="stats-card" style="width:auto; padding:8px 10px; background:linear-gradient(135deg,#00acc1,#00838f);" title="Reservados">
+                    <div style="font-weight:600; margin-right:8px;">Reservados</div><div class="stats-count">{{ reservados }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="titulo-barra" style="margin-top:10px;">
+            <h2>Lista de Lugares</h2>
+
+            <div class="controles" aria-hidden="false">
+                <div class="filtros">
+                    <select id="filtroTipoLugar" aria-label="Filtrar por tipo de lugar">
+                        <option value="">Todos los tipos</option>
+                        <option value="general">General</option>
+                        <option value="discapacitado">Discapacitado</option>
+                        <option value="motos">Motos</option>
+                        <option value="preferente">Preferente</option>
+                        <option value="camion_carga">Camión</option>
+                    </select>
+                </div>
+
+                <div class="buscador" role="search" aria-label="Buscar lugar">
+                    <input type="text" id="buscador" placeholder="Buscar por número, zona, estado...">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="tablaLugares" data-sort-dir="asc">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -222,11 +255,11 @@
                     {% for lugar in lugares %}
                     <tr>
                         <td>{{ lugar.id_lugar }}</td>
-                        <td class="left"><strong>{{ lugar.numero_lugar }}</strong></td>
+                        <td><strong>{{ lugar.numero_lugar }}</strong></td>
                         <td><span class="zona-badge">{{ lugar.zona }}</span></td>
                         <td>{{ lugar.tipo_lugar }}</td>
-                        <td class="tarifa">{{ lugar.tarifa_hora if lugar.tarifa_hora is not none and (lugar.tarifa_hora|string)|length > 0 else 'Gratis' }}</td>
-                        <td class="left">{{ lugar.reservado_para if lugar.reservado_para and lugar.reservado_para != 'No aplica' else '—' }}</td>
+                        <td class="tarifa">{{ lugar.tarifa_hora }}</td>
+                        <td>{{ lugar.reservado_para if lugar.reservado_para and lugar.reservado_para != 'No aplica' else '—' }}</td>
                         <td>
                             {% if lugar.estado == 'libre' %}
                                 <span class="estado-libre">Libre</span>
@@ -238,28 +271,20 @@
                                 <span class="estado-mant">{{ lugar.estado }}</span>
                             {% endif %}
                         </td>
-                        <td class="left">{{ lugar.observaciones or '—' }}</td>
+                        <td>{{ lugar.observaciones or '—' }}</td>
                         <td class="action-buttons">
-                            {# Edición: sólo mostrar enlace si la ruta admin.editar_lugar está disponible #}
-                            {% if 'admin.editar_lugar' in current_app.view_functions %}
-                                <a href="{{ url_for('admin.editar_lugar', id=lugar.id_lugar) }}" title="Editar" class="btn-icon edit"><i class="fas fa-edit"></i></a>
+                            {% if has_eliminar %}
+                                <button class="btn-delete" title="Eliminar" onclick="confirmDeleteLugar('{{ lugar.id_lugar }}','{{ lugar.numero_lugar|e }}')"><i class="fas fa-trash"></i></button>
                             {% else %}
-                                <a href="{{ url_for('admin.tabla_lugares') }}" title="Editar (no disponible)" class="btn-icon edit" style="opacity:0.5; pointer-events:none;"><i class="fas fa-edit"></i></a>
-                            {% endif %}
-
-                            {# Eliminación: sólo habilitar si existe el endpoint admin.eliminar_lugar #}
-                            {% if 'admin.eliminar_lugar' in current_app.view_functions %}
-                                <button class="btn-icon delete" title="Eliminar" onclick="confirmDeleteLugar('{{ lugar.id_lugar }}','{{ lugar.numero_lugar|e }}')"><i class="fas fa-trash"></i></button>
-                            {% else %}
-                                <button class="btn-icon delete" title="Eliminar (no disponible)" style="opacity:0.5; pointer-events:none;"><i class="fas fa-trash"></i></button>
+                                <button class="btn-delete" title="Eliminar (no disponible)" style="opacity:0.5; pointer-events:none;"><i class="fas fa-trash"></i></button>
                             {% endif %}
                         </td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="9" style="text-align:center; padding:30px; color:#666;">
-                            <i class="fas fa-parking" style="font-size:2.4em; color:#ddd;"></i><br>
-                            No hay lugares registrados.
+                        <td colspan="9" style="text-align:center; padding:40px; color:#666;">
+                            <i class="fas fa-parking" style="font-size:2.5em; color:#ddd; margin-bottom:8px;"></i><br>
+                            No hay lugares registrados
                         </td>
                     </tr>
                     {% endfor %}
@@ -267,64 +292,87 @@
             </table>
         </div>
     </div>
-</main>
 
-<footer class="footer">
-    <div class="footer-bottom">
-        <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
-        <p>Desarrollado para el curso de Tecnologías de la Información II</p>
-        <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
-    </div>
-</footer>
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-bottom">
+            <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
+            <p>Desarrollado para el curso de Tecnologías de la Información II</p>
+            <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
+        </div>
+    </footer>
 
-<!-- Scripts -->
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-
-{# Precomputamos las URLs sólo si existen (evita BuildError) #}
-{% set editar_base = (url_for('admin.editar_lugar', id=0) if 'admin.editar_lugar' in current_app.view_functions else '') %}
-{% set eliminar_base = (url_for('admin.eliminar_lugar', id=0) if 'admin.eliminar_lugar' in current_app.view_functions else '') %}
-
-<script>
-    // Dropdown opciones
-    let dropdownAbierto = false;
-    function toggleDropdown() {
-        const d = document.getElementById('dropdown-content');
-        if (!d) return;
-        dropdownAbierto = !dropdownAbierto;
-        d.classList.toggle('show', dropdownAbierto);
-    }
-    document.getElementById('dropdown-btn')?.addEventListener('click', function(e){ e.stopPropagation(); toggleDropdown(); });
-    document.addEventListener('click', function(e){
-        const d = document.getElementById('dropdown-content');
-        const btn = document.getElementById('dropdown-btn');
-        if (d && btn && !d.contains(e.target) && !btn.contains(e.target)) { d.classList.remove('show'); dropdownAbierto=false; }
-    });
-
-    // Buscador simple (normaliza acentos)
-    function normalizar(texto) { return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g,'').toLowerCase() : ''; }
-    const buscador = document.getElementById('buscador');
-    function getFilas() { return Array.from(document.querySelectorAll('#tablaLugares tbody tr')); }
-    buscador?.addEventListener('keyup', function(){
-        const val = normalizar(this.value);
-        getFilas().forEach(row => {
-            const txt = normalizar(row.textContent || '');
-            row.style.display = txt.includes(val) ? '' : 'none';
+    <script>
+        // Dropdown behavior
+        let dropdownAbierto = false;
+        function toggleDropdown() {
+            const dropdown = document.getElementById('dropdown-content');
+            if (!dropdown) return;
+            dropdownAbierto = !dropdownAbierto;
+            dropdown.classList.toggle('show', dropdownAbierto);
+        }
+        document.getElementById('dropdown-btn')?.addEventListener('click', function(e){ e.stopPropagation(); toggleDropdown(); });
+        document.addEventListener('click', function(e){
+            const d = document.getElementById('dropdown-content'); const btn = document.getElementById('dropdown-btn');
+            if (d && btn && !d.contains(e.target) && !btn.contains(e.target)) { d.classList.remove('show'); dropdownAbierto=false; }
         });
-    });
-    function clearSearch(){ if (buscador) buscador.value=''; getFilas().forEach(r=>r.style.display=''); }
 
-    // Confirm delete lugar: construye la URL usando la base generada por Jinja (si existe)
-    const eliminarBase = "{{ eliminar_base }}"; // ej: "/admin/eliminar_lugar/0" o ''
-    function confirmDeleteLugar(id, numero) {
-        if (!eliminarBase) {
-            alert('La acción de eliminar no está disponible (ruta no registrada).');
-            return;
+        // Search + filter
+        function normalizar(texto){ return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g,'').toLowerCase() : ''; }
+        const buscador = document.getElementById('buscador');
+        const filtroTipo = document.getElementById('filtroTipoLugar');
+
+        function getFilas(){ return Array.from(document.querySelectorAll('#tablaLugares tbody tr')); }
+
+        function aplicarFiltros(){
+            const val = normalizar(buscador.value || '');
+            const tipo = (filtroTipo && filtroTipo.value) ? filtroTipo.value.toLowerCase() : '';
+            getFilas().forEach(row=>{
+                if (!row.querySelector('td')) return;
+                const txt = normalizar(row.textContent || '');
+                const tipoCell = row.cells[3] ? normalizar(row.cells[3].textContent) : '';
+                let mostrar = true;
+                if (tipo) mostrar = tipoCell.indexOf(tipo) !== -1;
+                if (mostrar && val) mostrar = txt.indexOf(val) !== -1;
+                row.style.display = mostrar ? '' : 'none';
+            });
         }
-        if (confirm(`¿Eliminar lugar ${numero} (ID ${id})? Esta acción es irreversible.`)) {
-            // reemplaza el 0 final por el id real
-            window.location.href = eliminarBase.replace('0', id);
+
+        if (buscador) buscador.addEventListener('keyup', aplicarFiltros);
+        if (filtroTipo) filtroTipo.addEventListener('change', aplicarFiltros);
+
+        // Delete action (build URL replacing trailing 0)
+        const eliminarBase = "{{ eliminar_base or '' }}";
+
+        function confirmDeleteLugar(id, numero){
+            if (!eliminarBase) { alert('La acción de eliminar no está disponible (ruta no registrada).'); return; }
+            if (confirm('¿Eliminar lugar ' + numero + ' (ID ' + id + ')? Esta acción es irreversible.')) {
+                window.location.href = eliminarBase.replace('0', id);
+            }
         }
-    }
-</script>
+
+        // Simple sortable table (same pattern as clientes)
+        function sortTable(n){
+            const table = document.getElementById("tablaLugares");
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.style.display !== 'none');
+            const dir = table.getAttribute('data-sort-dir') === 'asc' ? 'desc' : 'asc';
+
+            rows.sort(function(a,b){
+                let x = (a.cells[n] ? a.cells[n].textContent.trim().toLowerCase() : '');
+                let y = (b.cells[n] ? b.cells[n].textContent.trim().toLowerCase() : '');
+
+                if (n === 0){ x = parseInt(x) || 0; y = parseInt(y) || 0; return dir === 'asc' ? x - y : y - x; }
+
+                return dir === 'asc' ? x.localeCompare(y) : y.localeCompare(x);
+            });
+
+            rows.forEach(r => tbody.appendChild(r));
+            table.setAttribute('data-sort-dir', dir);
+        }
+        document.querySelectorAll('#tablaLugares th').forEach(function(th, idx){
+            if (idx < 8){ th.style.cursor = 'pointer'; th.addEventListener('click', function(){ sortTable(idx); }); }
+        });
+    </script>
 </body>
 </html>

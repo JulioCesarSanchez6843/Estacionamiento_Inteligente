@@ -811,7 +811,7 @@ $(document).ready(function() {
             url: "{{ url_for('reservas.reservar_lugar') }}",
             type: 'POST',
             contentType: 'application/json',
-            data: JSON.stringify({ 'numero_lugar': numeroLugar }),
+            data: JSON.stringify({ numero_lugar: numeroLugar }),
             success: function(response) {
                 if (response.success) {
                     lugarReservado = numeroLugar;

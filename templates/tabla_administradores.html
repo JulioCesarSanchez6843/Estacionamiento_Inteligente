@@ -1,0 +1,425 @@
+<!-- templates/tabla_administradores.html -->
+{# Plantilla: Tabla de Administradores - Centro Comercial Plaza Mayor #}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrativo - Administradores - Plaza Mayor</title>
+
+    <!-- Fuentes y iconos -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <!-- Estilo base compartido -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+
+    <style>
+
+        /* ==========================================
+           STICKY FOOTER FIX (forzar footer abajo)
+        ========================================== */
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        footer.footer {
+            margin-top: auto !important;
+        }
+
+        /* --- Cabecera y footer (idénticos al dashboard administrador) --- */
+        header {
+            background-color: #1a4b8c !important;
+            border-bottom: 3px solid #2c6ab1 !important;
+            display: flex;
+            align-items: center;
+            padding: 15px 30px;
+        }
+        .header-left { width: 200px; }
+        .logo { display: none; }
+        header h1 {
+            flex: 1;
+            text-align: center;
+            color: white !important;
+            margin: 0;
+            font-size: 22px;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .usuario-sesion {
+            width: 200px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+        .usuario-info { margin-right: 12px; text-align: right; }
+        .bienvenida { color: white; margin: 0; font-size: 14px; }
+        .logout-btn, .dropbtn {
+            background-color: #2c6ab1 !important;
+            border: 1px solid #4a8ed9 !important;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .logout-btn:hover, .dropbtn:hover { background-color: #4a8ed9 !important; }
+
+        /* Dropdown */
+        .dropdown { position: relative; display: inline-block; }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: white;
+            min-width: 220px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            z-index: 1000;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .dropdown-content.show { display: block; }
+        .dropdown-content a {
+            color: #333;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        .dropdown-content a:hover { background-color: #e6f0fa; color: #1a4b8c; }
+        .dropdown-content a:last-child { border-bottom: none; }
+
+        /* --- Contenedor principal --- */
+        .container {
+            max-width: 98%;
+            margin: 18px auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .titulo-barra {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .titulo-barra h2 {
+            color: #1a4b8c;
+            font-size: 1.25rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .controles { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+        .buscador { position: relative; }
+        .buscador input {
+            padding: 8px 12px;
+            padding-right: 36px;
+            border: 2px solid #004d40;
+            border-radius: 8px;
+            width: 220px;
+            transition: 0.18s;
+        }
+        .buscador i { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color:#666; }
+
+        .filtros select {
+            padding: 8px;
+            border-radius: 8px;
+            border: 2px solid #004d40;
+            background: white;
+            color: #004d40;
+            font-weight: 600;
+            min-width: 180px;
+        }
+
+        /* Tabla */
+        .table-container { overflow-x: auto; margin-top: 8px; }
+        table { width:100%; border-collapse: collapse; margin-top:10px; }
+        th {
+            background-color: #004d40;
+            color: white;
+            text-transform: uppercase;
+            padding: 10px;
+            font-size: 0.84em;
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+        }
+        td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            font-size: 0.92em;
+        }
+        tr:nth-child(even) { background: #fafafa; }
+        tr:hover { background: #f0f7f5; transition: 0.15s; }
+
+        .badge-activo { display:inline-block; padding:5px 8px; border-radius:12px; font-weight:700; font-size:0.85em; }
+        .badge-yes { background:#e8f5e9; color:#2e7d32; border:1px solid #c8e6c9; }
+        .badge-no  { background:#fff3f3; color:#c62828; border:1px solid #f5c6c6; }
+
+        .action-buttons { display:flex; gap:10px; justify-content:center; }
+        .btn-edit { color:#1976d2; background:none; border:none; cursor:pointer; font-size:1.05em; }
+        .btn-delete { color:#d32f2f; background:none; border:none; cursor:pointer; font-size:1.05em; }
+
+        .footer {
+            background-color: #1a4b8c !important;
+            color: white !important;
+            border-top: 3px solid #2c6ab1 !important;
+            padding: 18px 0;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .footer-bottom { padding: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
+
+        @media (max-width: 768px) {
+            .buscador input { width: 100%; }
+            .filtros select { width: 100%; }
+            th, td { font-size: 0.82em; padding:8px; }
+            header { padding: 12px; }
+        }
+    </style>
+</head>
+
+<body class="usuario-body">
+
+<header>
+    <div class="header-left"></div>
+    <h1>Centro Comercial Plaza Mayor - Panel Administrativo</h1>
+
+    <div class="usuario-sesion">
+        <div class="usuario-info">
+            <p class="bienvenida">Bienvenido, <strong>{{ nombre_admin }}</strong>.</p>
+        </div>
+
+        <div class="dropdown">
+            <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
+            <div class="dropdown-content" id="dropdown-content">
+                <a href="{{ url_for('dashboards.dashboard_admin') }}">Dashboard</a>
+                <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
+                <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
+                <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
+                <a href="{{ url_for('admin.tabla_administradores') }}">Administradores</a>
+                <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
+                <a href="{{ url_for('tarifas.admin_tarifas') }}">Tarifas</a>
+                <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container" style="margin-top:12px;">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="container" role="main">
+
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+        <div class="stats-card" title="Total administradores">
+            <div style="font-weight:600;">Total de Administradores</div>
+            <div class="stats-count">{{ administradores|length }}</div>
+        </div>
+    </div>
+
+    <div class="titulo-barra" style="margin-top:12px;">
+        <h2>Administradores del Sistema</h2>
+
+        <div class="controles">
+            <div class="filtros">
+                <select id="filtroActivo">
+                    <option value="">Todos</option>
+                    <option value="S">Activos</option>
+                    <option value="N">Inactivos</option>
+                </select>
+            </div>
+
+            <div class="buscador">
+                <input type="text" id="buscador" placeholder="Buscar por nombre, usuario o correo...">
+                <i class="fas fa-search"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table id="tablaAdmins" data-sort-dir="asc">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Usuario</th>
+                    <th>Correo Electrónico</th>
+                    <th>Teléfono</th>
+                    <th>Fecha Registro</th>
+                    <th>Activo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for admin in administradores %}
+                <tr>
+                    <td>{{ admin.id_administrador }}</td>
+                    <td style="text-align:left; padding-left:14px;"><strong>{{ admin.nombre }}</strong></td>
+                    <td>{{ admin.usuario }}</td>
+                    <td>{{ admin.correo_electronico or 'N/A' }}</td>
+                    <td>{{ admin.telefono or 'N/A' }}</td>
+                    <td>{{ admin.fecha_registro or 'N/A' }}</td>
+                    <td>
+                        {% if admin.activo == 'S' %}
+                            <span class="badge-activo badge-yes">Sí</span>
+                        {% else %}
+                            <span class="badge-activo badge-no">No</span>
+                        {% endif %}
+                    </td>
+                    <td class="action-buttons">
+                        <button class="btn-edit" onclick="editarAdmin('{{ admin.id_administrador }}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-delete" onclick="eliminarAdmin('{{ admin.id_administrador }}','{{ admin.nombre }}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" style="text-align:center; padding:40px; color:#666;">
+                        <i class="fas fa-user-shield" style="font-size:2.2em; color:#ddd; display:block; margin-bottom:8px;"></i>
+                        No hay administradores registrados
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="footer-bottom">
+        <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
+        <p>Desarrollado para el curso de Tecnologías de la Información II</p>
+        <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
+    </div>
+</footer>
+
+<script>
+    function normalizar(texto) {
+        return (texto || '').normalize("NFD").replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
+    const buscador = document.getElementById('buscador');
+    const filtroActivo = document.getElementById('filtroActivo');
+
+    function filas() {
+        return Array.from(document.querySelectorAll('#tablaAdmins tbody tr'));
+    }
+
+    function aplicarFiltros() {
+        const q = normalizar(buscador.value);
+        const activo = filtroActivo.value.toUpperCase();
+
+        filas().forEach(fila => {
+            if (!fila.querySelector('td')) return;
+
+            const contenido = normalizar(fila.textContent);
+            const textoActivo = fila.cells[6].textContent.trim().toLowerCase();
+
+            let mostrar = true;
+
+            if (activo === 'S') mostrar = textoActivo.includes('sí') || textoActivo.includes('s');
+            else if (activo === 'N') mostrar = textoActivo.includes('no') || textoActivo.includes('n');
+
+            if (mostrar && q) mostrar = contenido.includes(q);
+
+            fila.style.display = mostrar ? '' : 'none';
+        });
+    }
+
+    buscador.addEventListener('keyup', aplicarFiltros);
+    filtroActivo.addEventListener('change', aplicarFiltros);
+
+    function editarAdmin(id) {
+        window.location.href = "/admin/editar_administrador/" + id;
+    }
+
+    function eliminarAdmin(id, nombre) {
+        if (confirm(`¿Estás seguro de eliminar al administrador "${nombre}"?\n\nEsta acción no se puede deshacer.`)) {
+            window.location.href = "/admin/eliminar_administrador/" + id;
+        }
+    }
+
+    // Ordenamiento de tabla
+    function sortTable(n) {
+        const table = document.getElementById("tablaAdmins");
+        const tbody = table.querySelector('tbody');
+        const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.style.display !== 'none');
+        const dir = table.getAttribute('data-sort-dir') === 'asc' ? 'desc' : 'asc';
+
+        rows.sort((a, b) => {
+            let x = a.cells[n].textContent.trim().toLowerCase();
+            let y = b.cells[n].textContent.trim().toLowerCase();
+
+            if (n === 0) {
+                x = parseInt(x) || 0;
+                y = parseInt(y) || 0;
+                return dir === 'asc' ? x - y : y - x;
+            }
+
+            if (n === 5) {
+                const da = new Date(x);
+                const db = new Date(y);
+                if (!isNaN(da) && !isNaN(db)) return dir === 'asc' ? da - db : db - da;
+            }
+
+            return dir === 'asc' ? x.localeCompare(y) : y.localeCompare(x);
+        });
+
+        rows.forEach(r => tbody.appendChild(r));
+        table.setAttribute('data-sort-dir', dir);
+    }
+
+    document.querySelectorAll('#tablaAdmins th').forEach((th, idx) => {
+        if (idx < 7) {
+            th.style.cursor = 'pointer';
+            th.addEventListener('click', () => sortTable(idx));
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const b = document.getElementById('dropdown-btn');
+        const c = document.getElementById('dropdown-content');
+
+        if (b && c) {
+            b.addEventListener('click', e => {
+                e.stopPropagation();
+                c.classList.toggle('show');
+            });
+
+            document.addEventListener('click', e => {
+                if (!b.contains(e.target) && !c.contains(e.target)) c.classList.remove('show');
+            });
+        }
+    });
+</script>
+
+</body>
+</html>
