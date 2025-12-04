@@ -2,11 +2,12 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Panel Administrativo - Reservas registradas - FI UAEMex</title>
+    <title>Panel Administrativo - Registros de Estacionamiento - Plaza Mayor</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <style>
         html, body {
             height: 100%;
@@ -18,7 +19,7 @@
 
         body {
             font-family: 'Poppins', sans-serif;
-            background: #ffffff;
+            background: #f4f6f8;
             color: #2c3e50;
         }
 
@@ -56,7 +57,10 @@
             text-align: center;
         }
 
-        .menu { position: relative; }
+        .menu { 
+            position: relative; 
+            z-index: 1000;
+        }
 
         .dropbtn {
             background: linear-gradient(45deg, #f5deb3, #f0c98d);
@@ -74,6 +78,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+            min-width: 120px;
         }
 
         .dropbtn.active { 
@@ -86,12 +91,13 @@
             top: 120%;
             right: 0;
             background-color: #f7f1e1;
-            min-width: 180px;
+            min-width: 200px;
             border-radius: 8px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.2);
             z-index: 1000;
             flex-direction: column;
             animation: fadeIn 0.2s ease;
+            padding: 10px 0;
         }
 
         .dropdown-content.show {
@@ -99,18 +105,21 @@
         }
 
         .dropdown-content a {
-            padding: 10px 14px;
-            margin: 5px 10px;
+            padding: 12px 16px;
+            margin: 0 10px;
             border-radius: 8px;
             text-decoration: none;
             font-weight: 600;
             color: #333;
             background: linear-gradient(45deg, #f5deb3, #f0c98d);
             transition: all 0.3s ease;
+            font-size: 0.95em;
         }
 
         .dropdown-content a:hover { 
             background: linear-gradient(45deg, #f0c98d, #f5deb3); 
+            transform: translateY(-2px);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
         }
 
         @keyframes fadeIn {
@@ -136,6 +145,7 @@
             align-items: center;
             margin-bottom: 25px;
             flex-wrap: wrap;
+            gap: 20px;
         }
 
         .titulo-wrapper {
@@ -150,7 +160,9 @@
         }
 
         .buscador {
-            margin-top: 0;
+            display: flex;
+            gap: 10px;
+            align-items: center;
         }
 
         .buscador input {
@@ -168,10 +180,39 @@
             box-shadow: 0 0 6px rgba(0,191,165,0.4);
         }
 
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .export-btn {
+            padding: 8px 12px;
+            background: linear-gradient(135deg, #00796b, #004d40);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            background: linear-gradient(135deg, #004d40, #00796b);
+            transform: translateY(-2px);
+        }
+
+        .export-btn i {
+            font-size: 0.9em;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
             overflow: hidden;
+            margin-top: 20px;
         }
 
         th {
@@ -179,26 +220,50 @@
             color: white;
             text-transform: uppercase;
             padding: 14px;
-            font-size: 0.9em;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
         }
 
         td {
             padding: 12px;
             text-align: center;
-            font-size: 0.95em;
+            font-size: 0.9em;
+            border-bottom: 1px solid #eee;
         }
 
-        tr:nth-child(even) { background-color: #f2f2f2; }
-        tr:hover { background-color: #fff3cd; transition: 0.3s ease; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        tr:hover { background-color: #f0f7f5; transition: 0.3s ease; }
 
-        .estado-activa { color: #00703C; font-weight: 700; }
-        .estado-finalizada { color: #b71c1c; font-weight: 700; }
+        .estado-activo { 
+            color: #00703C; 
+            font-weight: 700; 
+            background-color: #e8f5e9;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .estado-finalizado { 
+            color: #b71c1c; 
+            font-weight: 700; 
+            background-color: #ffebee;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .estado-pendiente { 
+            color: #ff9800; 
+            font-weight: 700; 
+            background-color: #fff3e0;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
 
         .icon-btn {
             background: none;
             border: none;
             cursor: pointer;
             transition: transform 0.2s ease;
+            padding: 5px;
         }
 
         .icon-btn:hover {
@@ -206,8 +271,34 @@
         }
 
         .icon-btn img {
-            width: 28px;
-            height: 28px;
+            width: 22px;
+            height: 22px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .btn-view {
+            color: #2196f3;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+
+        .btn-delete {
+            color: #f44336;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+
+        .btn-view:hover, .btn-delete:hover {
+            opacity: 0.8;
         }
 
         .footer {
@@ -232,18 +323,19 @@
             font-weight: 600;
             text-align: center;
         }
+        
         .alert-success {
             background-color: #d4edda;
             color: #155724;
             border: 1px solid #c3e6cb;
         }
+        
         .alert-danger {
             background-color: #f8d7da;
             color: #721c24;
             border: 1px solid #f5c6cb;
         }
 
-        /* Icono de flecha para el botón */
         .arrow {
             display: inline-block;
             transition: transform 0.3s ease;
@@ -252,15 +344,107 @@
         .arrow.up {
             transform: rotate(180deg);
         }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-regular {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .badge-preferente {
+            background-color: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .badge-discapacitado {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge-invitado {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .zona-badge {
+            background-color: #e0f2f1;
+            color: #00695c;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .header-title {
+                position: static;
+                transform: none;
+                margin: 10px 0;
+                order: 3;
+                width: 100%;
+            }
+            
+            .topnav {
+                flex-wrap: wrap;
+            }
+            
+            .header-left {
+                order: 1;
+            }
+            
+            .menu {
+                order: 2;
+            }
+            
+            .titulo-barra {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .buscador {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .buscador input {
+                flex-grow: 1;
+            }
+            
+            .export-buttons {
+                justify-content: center;
+            }
+            
+            .table-container {
+                font-size: 0.85em;
+            }
+            
+            th, td {
+                padding: 8px 4px;
+                font-size: 0.8em;
+            }
+        }
     </style>
 </head>
 <body>
 <header class="topnav">
     <div class="header-left">
-        <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" class="logo">
-        <img src="{{ url_for('static', filename='imagenes/fi.png') }}" class="logo">
+        <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" class="logo" alt="UAEMex">
+        <img src="{{ url_for('static', filename='imagenes/fi.png') }}" class="logo" alt="FI">
     </div>
-    <h1 class="header-title">Reservas registradas.</h1>
+    <h1 class="header-title">Registros de Estacionamiento</h1>
     <div class="menu">
         <div class="dropdown">
             <button class="dropbtn" id="dropdownBtn">
@@ -269,8 +453,9 @@
             </button>
             <div class="dropdown-content" id="dropdownContent">
                 <a href="{{ url_for('dashboards.dashboard_admin') }}">Estacionamiento</a>
-                <a href="{{ url_for('admin.tabla_reservas') }}">Reservas</a>
-                <a href="{{ url_for('admin.tabla_usuarios') }}">Usuarios</a>
+                <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
+                <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
+                <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
                 <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
                 <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
             </div>
@@ -280,7 +465,7 @@
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-        <div>
+        <div class="container" style="margin-top: 20px;">
             {% for category, message in messages %}
                 <div class="alert alert-{{ category }}">
                     {{ message }}
@@ -292,62 +477,119 @@
 
 <div class="container">
     <div class="titulo-barra">
-        <div class="spacer"></div>
-        <div class="titulo-wrapper">
-            <h2>Listado de reservas.</h2>
+        <div class="export-buttons">
+            <a href="{{ url_for('admin.exportar_xlsx') }}" class="export-btn">
+                <i class="fas fa-file-excel"></i> Excel
+            </a>
+            <a href="{{ url_for('admin.exportar_pdf') }}" class="export-btn">
+                <i class="fas fa-file-pdf"></i> PDF
+            </a>
+            <a href="{{ url_for('admin.exportar_docx') }}" class="export-btn">
+                <i class="fas fa-file-word"></i> Word
+            </a>
         </div>
+        
+        <div class="titulo-wrapper">
+            <h2>Registros de Estacionamiento</h2>
+            <p style="color: #666; margin-top: 5px;">Total de registros: {{ registros|length }}</p>
+        </div>
+        
         <div class="buscador">
             <input type="text" id="buscador" placeholder="Buscar en cualquier campo...">
+            <button class="export-btn" onclick="clearSearch()">
+                <i class="fas fa-times"></i> Limpiar
+            </button>
         </div>
     </div>
 
     <div class="table-container">
-        <table id="tablaReservas">
+        <table id="tablaRegistros">
             <thead>
                 <tr>
-                    <th>ID.</th>
-                    <th>Usuario</th>
-                    <th>Tipo</th>
-                    <th>N° Cuenta / Identificador</th>
-                    <th>Lugar.</th>
-                    <th>Entrada.</th>
-                    <th>Expiración.</th>
-                    <th>Salida.</th>
-                    <th>Estado.</th>
-                    <th>Eliminar.</th>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Tipo Cliente</th>
+                    <th>Lugar / Zona</th>
+                    <th>Placa / Vehículo</th>
+                    <th>Hora Entrada</th>
+                    <th>Hora Salida</th>
+                    <th>Tiempo Total</th>
+                    <th>Monto a Pagar</th>
+                    <th>Método Pago</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                {% for reserva in reservas %}
+                {% for registro in registros %}
                 <tr>
-                    <td>{{ reserva.id_reserva }}</td>
-                    <td>{{ reserva.nombre_usuario }}</td>
-                    <td>{{ reserva.tipo_usuario }}</td>
-                    <td>{{ reserva.numero_cuenta }}</td>
-                    <td>{{ reserva.numero_lugar }}</td>
-                    <td>{{ reserva.fecha_hora_entrada }}</td>
-                    <td>{{ reserva.fecha_hora_expiracion }}</td>
-                    <td>{{ reserva.fecha_hora_salida if reserva.fecha_hora_salida else '---' }}</td>
+                    <td>{{ registro.id_registro }}</td>
                     <td>
-                        {% if reserva.estado == 'activa' %}
-                            <span class="estado-activa">Activa</span>
+                        <strong>{{ registro.nombre_cliente }}</strong><br>
+                        <small>{{ registro.correo_cliente }}</small>
+                    </td>
+                    <td>
+                        {% if registro.tipo_cliente == 'regular' %}
+                            <span class="badge badge-regular">Regular</span>
+                        {% elif registro.tipo_cliente == 'preferente' %}
+                            <span class="badge badge-preferente">Preferente</span>
+                        {% elif registro.tipo_cliente == 'discapacitado' %}
+                            <span class="badge badge-discapacitado">Discapacitado</span>
                         {% else %}
-                            <span class="estado-finalizada">Finalizada</span>
+                            <span class="badge badge-invitado">{{ registro.tipo_cliente }}</span>
                         {% endif %}
                     </td>
                     <td>
-                        {% if reserva.estado == 'activa' %}
-                        <a href="{{ url_for('admin.eliminar_reserva', id_reserva=reserva.id_reserva) }}" class="icon-btn" onclick="return confirm('¿Deseas eliminar esta reserva?');">
-                            <img src="{{ url_for('static', filename='imagenes/eliminar.png') }}" alt="Eliminar">
-                        </a>
+                        Lugar {{ registro.numero_lugar }}<br>
+                        <span class="zona-badge">{{ registro.zona }}</span><br>
+                        <small>{{ registro.tipo_lugar }}</small>
+                    </td>
+                    <td>
+                        <strong>{{ registro.placa_vehiculo }}</strong><br>
+                        <small>{{ registro.tipo_vehiculo }}</small>
+                    </td>
+                    <td>{{ registro.hora_entrada }}</td>
+                    <td>{{ registro.hora_salida }}</td>
+                    <td>{{ registro.tiempo_total }}</td>
+                    <td>
+                        <strong>{{ registro.monto_pagar }}</strong><br>
+                        <small>Desc: {{ registro.monto_descuento }}</small>
+                    </td>
+                    <td>
+                        {% if registro.metodo_pago == 'efectivo' %}
+                            <span style="color: #4caf50; font-weight: 600;">Efectivo</span>
+                        {% elif registro.metodo_pago == 'tarjeta' %}
+                            <span style="color: #2196f3; font-weight: 600;">Tarjeta</span>
+                        {% elif registro.metodo_pago == 'transferencia' %}
+                            <span style="color: #9c27b0; font-weight: 600;">Transferencia</span>
                         {% else %}
-                            ---
+                            {{ registro.metodo_pago|default('Pendiente', true) }}
                         {% endif %}
+                    </td>
+                    <td>
+                        {% if registro.estado == 'activo' %}
+                            <span class="estado-activo">Activo</span>
+                        {% elif registro.estado == 'finalizado' %}
+                            <span class="estado-finalizado">Finalizado</span>
+                        {% else %}
+                            <span class="estado-pendiente">{{ registro.estado }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="action-buttons">
+                        <button class="btn-view" onclick="viewDetails('{{ registro.id_registro }}')" title="Ver detalles">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn-delete" onclick="confirmDelete('{{ registro.id_registro }}', '{{ registro.nombre_cliente }}', '{{ registro.numero_lugar }}')" title="Eliminar registro">
+                            <i class="fas fa-trash"></i>
+                        </button>
                     </td>
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="10" style="text-align: center;">No hay reservas registradas</td>
+                    <td colspan="12" style="text-align: center; padding: 40px; color: #666;">
+                        <i class="fas fa-database" style="font-size: 3em; color: #ddd; margin-bottom: 10px;"></i><br>
+                        No hay registros de estacionamiento
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -356,7 +598,7 @@
 </div>
 
 <div class="footer">
-    © Estacionamiento Facultad de Ingeniería - UAEMex - Todos los derechos reservados.<br>
+    © Estacionamiento Plaza Mayor - Facultad de Ingeniería - UAEMex - Todos los derechos reservados.<br>
     Kevin González Gutiérrez y Julio César Sánchez Méndez.
 </div>
 
@@ -367,7 +609,7 @@ function normalizar(texto) {
 }
 
 const buscador = document.getElementById('buscador');
-const filas = document.querySelectorAll('#tablaReservas tbody tr');
+const filas = document.querySelectorAll('#tablaRegistros tbody tr');
 buscador.addEventListener('keyup', function() {
     const valor = normalizar(this.value);
     filas.forEach(fila => {
@@ -375,6 +617,13 @@ buscador.addEventListener('keyup', function() {
         fila.style.display = textoFila.includes(valor) ? '' : 'none';
     });
 });
+
+function clearSearch() {
+    buscador.value = '';
+    filas.forEach(fila => {
+        fila.style.display = '';
+    });
+}
 
 // Funcionalidad para el menú desplegable
 document.addEventListener('DOMContentLoaded', function() {
@@ -416,6 +665,65 @@ document.addEventListener('DOMContentLoaded', function() {
             arrow.classList.remove('up');
         }
     });
+});
+
+function viewDetails(id) {
+    // Aquí podrías implementar un modal con más detalles
+    alert('Detalles del registro ID: ' + id + '\nEsta funcionalidad puede extenderse para mostrar más información.');
+}
+
+function confirmDelete(id, nombre, lugar) {
+    if (confirm(`¿Estás seguro de eliminar el registro del cliente "${nombre}" del lugar ${lugar}?\n\nEsta acción liberará el lugar si está activo y no se puede deshacer.`)) {
+        window.location.href = "{{ url_for('admin.eliminar_registro', id_registro=0) }}".replace('0', id);
+    }
+}
+
+// Ordenar tabla por columnas (opcional, puedes activarlo si quieres)
+function sortTable(n) {
+    var table, rows, switching, i, x, y, shouldSwitch, dir, switchcount = 0;
+    table = document.getElementById("tablaRegistros");
+    switching = true;
+    dir = "asc";
+    
+    while (switching) {
+        switching = false;
+        rows = table.rows;
+        
+        for (i = 1; i < (rows.length - 1); i++) {
+            shouldSwitch = false;
+            x = rows[i].getElementsByTagName("TD")[n];
+            y = rows[i + 1].getElementsByTagName("TD")[n];
+            
+            if (dir == "asc") {
+                if (x.innerHTML.toLowerCase() > y.innerHTML.toLowerCase()) {
+                    shouldSwitch = true;
+                    break;
+                }
+            } else if (dir == "desc") {
+                if (x.innerHTML.toLowerCase() < y.innerHTML.toLowerCase()) {
+                    shouldSwitch = true;
+                    break;
+                }
+            }
+        }
+        
+        if (shouldSwitch) {
+            rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+            switching = true;
+            switchcount ++;
+        } else {
+            if (switchcount == 0 && dir == "asc") {
+                dir = "desc";
+                switching = true;
+            }
+        }
+    }
+}
+
+// Hacer que los encabezados sean clickeables para ordenar
+document.querySelectorAll('#tablaRegistros th').forEach((th, index) => {
+    th.style.cursor = 'pointer';
+    th.addEventListener('click', () => sortTable(index));
 });
 </script>
 </body>

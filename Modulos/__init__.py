@@ -6,9 +6,11 @@ def register_blueprints(app):
     from .admin import admin_bp
     from .reservas import reservas_bp
     from .api_simulacion import api_bp
+    from .tarifas import tarifas_bp  # Nuevo blueprint de tarifas
     
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboards_bp)
     app.register_blueprint(admin_bp, url_prefix='/admin')
     app.register_blueprint(reservas_bp, url_prefix='/reservas')
     app.register_blueprint(api_bp, url_prefix='/api')
+    app.register_blueprint(tarifas_bp, url_prefix='/tarifas')  # Registrar tarifas

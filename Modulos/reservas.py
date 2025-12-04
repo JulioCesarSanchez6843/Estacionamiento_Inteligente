@@ -1,8 +1,6 @@
-# Modulos/reservas.py
+# Modulos/reservas.py - CON EXPIRACIÓN AUTOMÁTICA USANDO LOS NUEVOS CAMPOS
 from flask import Blueprint, request, jsonify, session
 from database.conexion import obtener_conexion
-from utils.helpers import obtener_id_usuario_sesion
-from utils.config import Config
 import oracledb
 from datetime import datetime, timedelta
 import threading
@@ -10,92 +8,161 @@ import time
 
 reservas_bp = Blueprint('reservas', __name__)
 
-# ============= FUNCIÓN PARA LIBERAR RESERVAS EXpiradas =============
-def liberar_reservas_expiradas_continuamente():
-    """Función que corre en segundo plano liberando reservas expiradas"""
+# ============= HILO DE EXPIRACIÓN AUTOMÁTICA =============
+def expirar_reservas_automaticamente():
+    """Hilo que expira reservas automáticamente cada 30 segundos usando los nuevos campos"""
     while True:
         try:
             conexion = obtener_conexion()
-            if conexion:
-                cursor = conexion.cursor()
-                
-                # 1. Primero obtenemos las reservas activas que han expirado
-                cursor.execute("""
-                    SELECT R.id_reserva, LE.numero_lugar 
-                    FROM reservas R
-                    JOIN lugares_estacionamiento LE ON R.id_lugar = LE.id_lugar
-                    WHERE R.estado = 'activa' 
-                    AND R.fecha_hora_expiracion < CURRENT_TIMESTAMP
-                """)
-                
-                reservas_expiradas = cursor.fetchall()
-                
-                if reservas_expiradas:
-                    print(f"[AUTO-LIBERACIÓN] Encontradas {len(reservas_expiradas)} reservas expiradas")
-                
-                # 2. Liberar cada reserva expirada
-                for id_reserva, num_lugar in reservas_expiradas:
-                    print(f"[AUTO-LIBERACIÓN] Liberando lugar {num_lugar} (reserva {id_reserva})")
+            if not conexion:
+                time.sleep(30)
+                continue
+            
+            cursor = conexion.cursor()
+            
+            # Usamos los NUEVOS CAMPOS: fecha_reserva y minutos_reserva
+            cursor.execute("""
+                SELECT numero_lugar, reservado_para, fecha_reserva, minutos_reserva
+                FROM lugares_estacionamiento 
+                WHERE estado = 'reservado'
+                AND reservado_para IS NOT NULL
+                AND fecha_reserva IS NOT NULL
+            """)
+            
+            reservas_activas = cursor.fetchall()
+            
+            reservas_expiradas = 0
+            
+            for num_lugar, reservado_para, fecha_reserva_db, minutos_reserva in reservas_activas:
+                try:
+                    # Convertir la fecha de la base de datos a objeto datetime
+                    if isinstance(fecha_reserva_db, str):
+                        fecha_reserva = datetime.strptime(fecha_reserva_db.split('.')[0], '%Y-%m-%d %H:%M:%S')
+                    else:
+                        fecha_reserva = fecha_reserva_db
                     
-                    # Actualizar el estado del lugar a 'libre'
+                    # Calcular si ha pasado más tiempo del permitido
+                    tiempo_transcurrido = (datetime.now() - fecha_reserva).total_seconds() / 60  # en minutos
+                    
+                    # Usar los minutos_reserva guardados (por defecto 5)
+                    minutos_permiso = minutos_reserva if minutos_reserva is not None else 5
+                    
+                    if tiempo_transcurrido > minutos_permiso:
+                        # Liberar el lugar
+                        cursor.execute("""
+                            UPDATE lugares_estacionamiento 
+                            SET estado = 'libre',
+                                reservado_para = NULL,
+                                fecha_reserva = NULL,
+                                minutos_reserva = 5
+                            WHERE numero_lugar = :nl
+                        """, {'nl': num_lugar})
+                        reservas_expiradas += 1
+                        print(f"[EXPIRACIÓN] Lugar {num_lugar} expirado ({tiempo_transcurrido:.1f} minutos > {minutos_permiso} minutos)")
+                        
+                except Exception as e:
+                    print(f"[ERROR EXPIRACIÓN] Error procesando lugar {num_lugar}: {e}")
+                    # Si hay error, liberar el lugar por seguridad
                     cursor.execute("""
                         UPDATE lugares_estacionamiento 
-                        SET estado = 'libre' 
+                        SET estado = 'libre',
+                            reservado_para = NULL,
+                            fecha_reserva = NULL
                         WHERE numero_lugar = :nl
                     """, {'nl': num_lugar})
-                    
-                    # Marcar la reserva como 'finalizada'
-                    cursor.execute("""
-                        UPDATE reservas 
-                        SET estado = 'finalizada', 
-                            fecha_hora_salida = CURRENT_TIMESTAMP 
-                        WHERE id_reserva = :idr
-                    """, {'idr': id_reserva})
-                
-                if reservas_expiradas:
-                    conexion.commit()
-                
-                cursor.close()
-                conexion.close()
-        
+                    reservas_expiradas += 1
+            
+            # También limpiar reservas sin fecha (por si hay datos inconsistentes)
+            cursor.execute("""
+                UPDATE lugares_estacionamiento 
+                SET estado = 'libre',
+                    reservado_para = NULL
+                WHERE estado = 'reservado'
+                AND fecha_reserva IS NULL
+                AND reservado_para IS NOT NULL
+            """)
+            
+            limpiados = cursor.rowcount
+            if limpiados > 0:
+                reservas_expiradas += limpiados
+            
+            if reservas_expiradas > 0:
+                conexion.commit()
+                print(f"[EXPIRACIÓN] {reservas_expiradas} reservas expiradas liberadas")
+            
+            cursor.close()
+            conexion.close()
+            
         except Exception as e:
-            print(f"[ERROR AUTO-LIBERACIÓN] {e}")
+            print(f"[ERROR EXPIRACIÓN] {e}")
         
-        # Esperar 15 segundos antes de revisar nuevamente
-        time.sleep(15)
+        # Esperar 30 segundos antes de revisar nuevamente
+        time.sleep(30)
 
-# Iniciar el hilo en segundo plano
+# Iniciar el hilo
 try:
-    hilo_liberacion = threading.Thread(
-        target=liberar_reservas_expiradas_continuamente,
-        daemon=True  # Esto hace que el hilo se cierre cuando la app se cierre
+    hilo_expiracion = threading.Thread(
+        target=expirar_reservas_automaticamente,
+        daemon=True
     )
-    hilo_liberacion.start()
-    print("[SISTEMA] Hilo de liberación automática de reservas INICIADO")
+    hilo_expiracion.start()
+    print("[SISTEMA] Hilo de expiración automática de reservas INICIADO (usando nuevos campos)")
 except Exception as e:
-    print(f"[ERROR] No se pudo iniciar el hilo de liberación: {e}")
+    print(f"[ERROR] No se pudo iniciar el hilo de expiración: {e}")
+
+# ============= FUNCIONES AUXILIARES =============
+def obtener_id_cliente_sesion():
+    """Obtener el ID del cliente desde la sesión"""
+    if 'id_cliente' in session:
+        return session['id_cliente']
+    elif 'rol' in session and session['rol'] == 'invitado':
+        return None
+    else:
+        correo = session.get('correo')
+        if correo:
+            conexion = obtener_conexion()
+            if conexion:
+                cursor = conexion.cursor()
+                try:
+                    cursor.execute("""
+                        SELECT id_cliente FROM clientes 
+                        WHERE correo_electronico = :correo
+                    """, {'correo': correo})
+                    resultado = cursor.fetchone()
+                    if resultado:
+                        return resultado[0]
+                except Exception as e:
+                    print(f"Error obteniendo id_cliente por correo: {e}")
+                finally:
+                    cursor.close()
+                    conexion.close()
+        return None
 
 # ============= RUTAS DE RESERVAS =============
 @reservas_bp.route('/reservar_lugar', methods=['POST'])
 def reservar_lugar():
-    if 'rol' not in session or session['rol'] not in ['estudiante', 'profesor', 'administrativo', 'invitado']:
+    """Reservar un lugar con expiración automática usando los nuevos campos"""
+    if 'rol' not in session or session['rol'] not in ['regular', 'preferente', 'discapacitado', 'administrador', 'invitado']:
         return jsonify({'success': False, 'message': 'Solo usuarios logueados pueden reservar.'}), 403
 
     numero_lugar = request.json.get('numero_lugar')
     rol_usuario = session.get('rol')
-    num_cuenta_sesion = session.get('numero_cuenta')
-    nombre_sesion = session.get('nombre')
-        
-    id_usuario_bd = None
-    if rol_usuario != 'invitado':
-        id_usuario_bd = obtener_id_usuario_sesion()
-    if id_usuario_bd is None and rol_usuario != 'invitado':
-        return jsonify({'success': False, 'message': 'No se pudo identificar al usuario fijo. Asegúrate de iniciar sesión correctamente.'}), 400
     
-    identificador_reserva = num_cuenta_sesion 
+    id_cliente = None
+    if rol_usuario != 'invitado':
+        id_cliente = obtener_id_cliente_sesion()
+    
+    if rol_usuario != 'invitado' and id_cliente is None:
+        return jsonify({'success': False, 'message': 'No se pudo identificar al cliente.'}), 400
+    
+    # Identificador para la reserva
+    if rol_usuario == 'invitado':
+        identificador_reserva = f"Invitado: {session.get('nombre', 'Invitado')}"
+    else:
+        identificador_reserva = f"Cliente: {session.get('correo', 'Cliente')}"
 
     if not numero_lugar or not identificador_reserva:
-        return jsonify({'success': False, 'message': 'Datos de usuario o lugar faltantes.'}), 400
+        return jsonify({'success': False, 'message': 'Datos faltantes.'}), 400
 
     conexion = obtener_conexion()
     if not conexion:
@@ -104,112 +171,156 @@ def reservar_lugar():
     cursor = conexion.cursor()
     
     try:
-        cursor.execute("SELECT id_lugar, estado FROM lugares_estacionamiento WHERE numero_lugar = :nl", {'nl': numero_lugar})
+        # Verificar si el lugar existe
+        cursor.execute("""
+            SELECT id_lugar, estado, tipo_lugar, tarifa_hora 
+            FROM lugares_estacionamiento 
+            WHERE numero_lugar = :nl
+        """, {'nl': numero_lugar})
+        
         lugar_data = cursor.fetchone()
 
         if not lugar_data:
             return jsonify({'success': False, 'message': 'El lugar no existe.'}), 404
         
-        id_lugar, estado_actual = lugar_data[0], lugar_data[1] 
+        id_lugar, estado_actual, tipo_lugar, tarifa = lugar_data
 
+        # Verificar si el lugar está disponible
         if estado_actual.lower() != 'libre':
             if estado_actual.lower() == 'ocupado':
                 mensaje = "Este lugar está OCUPADO y no puede ser reservado."
-            else:
-                mensaje = "El lugar ya no está disponible (reservado)."
-            return jsonify({'success': False, 'message': mensaje}), 409
-        
-        # Primero verificar si el usuario ya tiene una reserva activa
-        consulta_reserva_activa = """
-            SELECT COUNT(*), LE.numero_lugar, R.fecha_hora_expiracion
-            FROM reservas R
-            JOIN lugares_estacionamiento LE ON R.id_lugar = LE.id_lugar
-            WHERE R.estado = 'activa' 
-            AND (
-                (R.id_usuario = :idu AND :rol != 'invitado')
-                OR 
-                (R.id_usuario IS NULL AND R.comentario_reserva = :identificador AND :rol = 'invitado')
-            )
-            GROUP BY LE.numero_lugar, R.fecha_hora_expiracion
-        """
-        cursor.execute(consulta_reserva_activa, {
-            'idu': id_usuario_bd, 
-            'identificador': identificador_reserva,
-            'rol': rol_usuario
-        })
-
-        resultado_reserva = cursor.fetchone()
-        
-        if resultado_reserva and resultado_reserva[0] > 0:
-            num_lugar_reservado = resultado_reserva[1]
-            fecha_expiracion_db = resultado_reserva[2]
-            
-            # Si ya tiene reserva en ESTE MISMO lugar, devolver info actualizada
-            if num_lugar_reservado == numero_lugar:
-                # Calcular tiempo restante exacto en segundos
+            elif estado_actual.lower() == 'reservado':
                 cursor.execute("""
-                    SELECT 
-                        EXTRACT(DAY FROM (R.fecha_hora_expiracion - CURRENT_TIMESTAMP)) * 86400 +
-                        EXTRACT(HOUR FROM (R.fecha_hora_expiracion - CURRENT_TIMESTAMP)) * 3600 +
-                        EXTRACT(MINUTE FROM (R.fecha_hora_expiracion - CURRENT_TIMESTAMP)) * 60 +
-                        EXTRACT(SECOND FROM (R.fecha_hora_expiracion - CURRENT_TIMESTAMP))
-                    FROM reservas R
-                    WHERE R.estado = 'activa' 
-                    AND R.id_usuario = :idu
-                    AND R.comentario_reserva = :identificador
-                """, {'idu': id_usuario_bd, 'identificador': identificador_reserva})
+                    SELECT reservado_para, fecha_reserva, minutos_reserva 
+                    FROM lugares_estacionamiento 
+                    WHERE numero_lugar = :nl
+                """, {'nl': numero_lugar})
+                reserva_data = cursor.fetchone()
+                reservado_para = reserva_data[0]
+                fecha_reserva = reserva_data[1]
+                minutos_reserva = reserva_data[2] or 5
                 
-                segundos_restantes_result = cursor.fetchone()
-                segundos_restantes = int(segundos_restantes_result[0]) if segundos_restantes_result else 0
+                # Verificar si la reserva ya expiró
+                if fecha_reserva:
+                    try:
+                        if isinstance(fecha_reserva, str):
+                            fecha_reserva_obj = datetime.strptime(fecha_reserva.split('.')[0], '%Y-%m-%d %H:%M:%S')
+                        else:
+                            fecha_reserva_obj = fecha_reserva
+                        
+                        tiempo_transcurrido = (datetime.now() - fecha_reserva_obj).total_seconds() / 60
+                        if tiempo_transcurrido > minutos_reserva:
+                            # La reserva expiró, podemos liberarla y reservar
+                            cursor.execute("""
+                                UPDATE lugares_estacionamiento 
+                                SET estado = 'libre',
+                                    reservado_para = NULL,
+                                    fecha_reserva = NULL
+                                WHERE numero_lugar = :nl
+                            """, {'nl': numero_lugar})
+                            conexion.commit()
+                            print(f"[RESERVA] Lugar {numero_lugar} liberado (reserva expirada)")
+                        else:
+                            mensaje = f"El lugar ya está reservado por: {reservado_para} (expira en {int(minutos_reserva - tiempo_transcurrido)} minutos)"
+                            return jsonify({'success': False, 'message': mensaje}), 409
+                    except:
+                        mensaje = f"El lugar ya está reservado por: {reservado_para}"
+                        return jsonify({'success': False, 'message': mensaje}), 409
+                else:
+                    mensaje = f"El lugar ya está reservado por: {reservado_para}"
+                    return jsonify({'success': False, 'message': mensaje}), 409
+            else:
+                mensaje = f"El lugar no está disponible (estado: {estado_actual})."
+                return jsonify({'success': False, 'message': mensaje}), 409
+        
+        # Verificar tipo de lugar vs tipo de vehículo
+        if rol_usuario != 'invitado' and id_cliente:
+            cursor.execute("""
+                SELECT tipo_vehiculo FROM clientes WHERE id_cliente = :idc
+            """, {'idc': id_cliente})
+            
+            vehiculo_data = cursor.fetchone()
+            if vehiculo_data:
+                tipo_vehiculo = vehiculo_data[0]
                 
+                if tipo_lugar == 'motos' and tipo_vehiculo != 'moto':
+                    return jsonify({
+                        'success': False, 
+                        'message': f'Los lugares para motos solo pueden ser usados por motos. Tu vehículo es: {tipo_vehiculo}.'
+                    }), 409
+                elif tipo_lugar == 'camion_carga' and tipo_vehiculo != 'camion_carga':
+                    return jsonify({
+                        'success': False, 
+                        'message': f'Los lugares para camiones solo pueden ser usados por camiones. Tu vehículo es: {tipo_vehiculo}.'
+                    }), 409
+        
+        # Verificar si el usuario ya tiene una reserva activa
+        cursor.execute("""
+            SELECT numero_lugar, fecha_reserva, minutos_reserva 
+            FROM lugares_estacionamiento 
+            WHERE reservado_para = :identificador 
+            AND estado = 'reservado'
+        """, {'identificador': identificador_reserva})
+        
+        reserva_existente = cursor.fetchone()
+        
+        if reserva_existente:
+            lugar_existente, fecha_reserva_existente, minutos_reserva_existente = reserva_existente
+            
+            # Calcular tiempo restante
+            minutos_restantes = 5  # Por defecto
+            if fecha_reserva_existente:
+                try:
+                    if isinstance(fecha_reserva_existente, str):
+                        fecha_reserva_obj = datetime.strptime(fecha_reserva_existente.split('.')[0], '%Y-%m-%d %H:%M:%S')
+                    else:
+                        fecha_reserva_obj = fecha_reserva_existente
+                    
+                    tiempo_transcurrido = (datetime.now() - fecha_reserva_obj).total_seconds() / 60
+                    minutos_reserva_val = minutos_reserva_existente if minutos_reserva_existente is not None else 5
+                    minutos_restantes = max(0, int(minutos_reserva_val - tiempo_transcurrido))
+                except:
+                    pass
+            
+            if lugar_existente == numero_lugar:
                 return jsonify({
                     'success': True,
                     'tiene_reserva_existente': True,
                     'message': f'Ya tienes una reserva activa para el lugar {numero_lugar}.',
                     'lugar_reservado': numero_lugar,
-                    'expira_en': max(0, segundos_restantes),
-                    'minutos_restantes': max(0, int(segundos_restantes / 60))
+                    'minutos_restantes': minutos_restantes
                 })
             else:
-                # Tiene reserva en OTRO lugar
                 return jsonify({
                     'success': False, 
-                    'message': f'Ya tienes una reserva activa en el lugar {num_lugar_reservado}. Solo puedes tener una reserva a la vez.',
-                    'lugar_reservado_otro': num_lugar_reservado
+                    'message': f'Ya tienes una reserva activa en el lugar {lugar_existente}. Solo puedes tener una reserva a la vez.',
+                    'lugar_reservado_otro': lugar_existente
                 }), 409
         
-        # Si no tiene reserva, proceder con la reserva normal
-        cursor.execute("UPDATE lugares_estacionamiento SET estado = 'reservado' WHERE id_lugar = :idl", {'idl': id_lugar})
-
-        # Calcular fecha de expiración (1 minuto desde ahora)
-        fecha_expiracion = datetime.now() + timedelta(minutes=Config.RESERVATION_MINUTES)
-        
-        # Calcular segundos exactos hasta la expiración
-        segundos_hasta_expiracion = Config.RESERVATION_MINUTES * 60
-        
-        insert_params = {
-            'idu': id_usuario_bd,
-            'idl': id_lugar, 
-            'fexp': fecha_expiracion,
-            'comentario': identificador_reserva
-        }
-        
+        # Hacer la reserva - Usamos los NUEVOS CAMPOS
         cursor.execute("""
-            INSERT INTO reservas (id_usuario, id_lugar, fecha_hora_entrada, fecha_hora_expiracion, estado, comentario_reserva)
-            VALUES (:idu, :idl, CURRENT_TIMESTAMP, :fexp, 'activa', :comentario)
-        """, insert_params)
+            UPDATE lugares_estacionamiento 
+            SET estado = 'reservado',
+                reservado_para = :reservado_para,
+                fecha_reserva = CURRENT_TIMESTAMP,
+                minutos_reserva = 5
+            WHERE id_lugar = :idl
+        """, {
+            'idl': id_lugar,
+            'reservado_para': identificador_reserva
+        })
 
         conexion.commit()
         
-        print(f"[RESERVA] Lugar {numero_lugar} reservado por {identificador_reserva}. Expira en {segundos_hasta_expiracion} segundos")
+        print(f"[RESERVA] Lugar {numero_lugar} reservado por {identificador_reserva}")
 
         return jsonify({
             'success': True, 
-            'message': f'Lugar {numero_lugar} reservado. Tienes {Config.RESERVATION_MINUTES} minuto para ocuparlo.',
+            'message': f'Lugar {numero_lugar} reservado. Tienes 5 minutos para ocuparlo.',
             'lugar_reservado': numero_lugar,
-            'expira_en': segundos_hasta_expiracion,  # ¡CORREGIDO! Ahora será 60 segundos (00:59)
-            'minutos_restantes': Config.RESERVATION_MINUTES,
-            'fecha_expiracion': fecha_expiracion.strftime('%H:%M:%S')
+            'minutos_restantes': 5,
+            'tipo_lugar': tipo_lugar,
+            'tarifa': tarifa
         })
 
     except oracledb.Error as e:
@@ -220,9 +331,10 @@ def reservar_lugar():
         cursor.close()
         conexion.close()
 
-@reservas_bp.route('/verificar_reserva/<int:num_lugar>')
+@reservas_bp.route('/verificar_reserva/<string:num_lugar>')
 def verificar_reserva(num_lugar):
-    if 'rol' not in session or session['rol'] not in ['estudiante', 'profesor', 'administrativo', 'invitado']:
+    """Verificar estado de un lugar con tiempo restante usando los nuevos campos"""
+    if 'rol' not in session:
         return jsonify({'success': False, 'message': 'Acceso denegado.'}), 403
         
     conexion = obtener_conexion()
@@ -233,11 +345,9 @@ def verificar_reserva(num_lugar):
     
     try:
         cursor.execute("""
-            SELECT LE.estado, R.fecha_hora_expiracion, R.id_reserva
-            FROM lugares_estacionamiento LE
-            LEFT JOIN reservas R 
-                ON LE.id_lugar = R.id_lugar AND R.estado = 'activa' 
-            WHERE LE.numero_lugar = :nl
+            SELECT estado, tipo_lugar, tarifa_hora, reservado_para, fecha_reserva, minutos_reserva
+            FROM lugares_estacionamiento 
+            WHERE numero_lugar = :nl
         """, {'nl': num_lugar})
         
         resultado = cursor.fetchone()
@@ -245,84 +355,68 @@ def verificar_reserva(num_lugar):
         if not resultado:
             return jsonify({'success': False, 'message': 'Lugar no encontrado.'})
 
-        estado_lugar, fecha_expiracion_db, id_reserva = resultado
-        estado_lugar = estado_lugar.lower()
+        estado_lugar, tipo_lugar, tarifa, reservado_para, fecha_reserva, minutos_reserva = resultado
+        estado_lugar = estado_lugar.lower() if estado_lugar else 'libre'
         
-        expira_en = 0
-
-        if estado_lugar == 'reservado' and id_reserva:
-            cursor.execute("""
-                SELECT 
-                    CASE WHEN R.fecha_hora_expiracion < CURRENT_TIMESTAMP THEN 1 ELSE 0 END,
-                    EXTRACT(DAY FROM (R.fecha_hora_expiracion - CURRENT_TIMESTAMP)) * 86400 +
-                    EXTRACT(HOUR FROM (R.fecha_hora_expiracion - CURRENT_TIMESTAMP)) * 3600 +
-                    EXTRACT(MINUTE FROM (R.fecha_hora_expiracion - CURRENT_TIMESTAMP)) * 60 +
-                    EXTRACT(SECOND FROM (R.fecha_hora_expiracion - CURRENT_TIMESTAMP))
-                FROM reservas R
-                WHERE R.id_reserva = :idr
-            """, {'idr': id_reserva})
-            
-            expirado, segundos_restantes_float = cursor.fetchone()
-            segundos_restantes = int(round(segundos_restantes_float))
-            
-            if expirado == 1:
-                # Si está expirado, liberar automáticamente
-                cursor.execute("UPDATE lugares_estacionamiento SET estado = 'libre' WHERE numero_lugar = :nl", {'nl': num_lugar})
-                cursor.execute("""
-                    UPDATE reservas SET estado = 'finalizada', fecha_hora_salida = CURRENT_TIMESTAMP 
-                    WHERE id_reserva = :idr
-                """, {'idr': id_reserva})
+        minutos_restantes = 0
+        
+        # Calcular tiempo restante si está reservado
+        if estado_lugar == 'reservado' and fecha_reserva:
+            try:
+                if isinstance(fecha_reserva, str):
+                    fecha_reserva_obj = datetime.strptime(fecha_reserva.split('.')[0], '%Y-%m-%d %H:%M:%S')
+                else:
+                    fecha_reserva_obj = fecha_reserva
                 
-                conexion.commit()
-                print(f"[VERIFICACIÓN] Lugar {num_lugar} liberado por expiración")
+                tiempo_transcurrido = (datetime.now() - fecha_reserva_obj).total_seconds() / 60
+                minutos_reserva_val = minutos_reserva if minutos_reserva is not None else 5
+                minutos_restantes = max(0, int(minutos_reserva_val - tiempo_transcurrido))
                 
-                estado_lugar = 'libre'
-                expira_en = 0
-            else:
-                expira_en = max(0, segundos_restantes)
+                # Si ya expiró, liberarlo
+                if minutos_restantes == 0:
+                    cursor.execute("""
+                        UPDATE lugares_estacionamiento 
+                        SET estado = 'libre',
+                            reservado_para = NULL,
+                            fecha_reserva = NULL
+                        WHERE numero_lugar = :nl
+                    """, {'nl': num_lugar})
+                    conexion.commit()
+                    estado_lugar = 'libre'
+                    reservado_para = None
+                    print(f"[VERIFICACIÓN] Lugar {num_lugar} expirado automáticamente")
+                    
+            except Exception as e:
+                print(f"Error calculando tiempo restante: {e}")
         
-        elif estado_lugar == 'ocupado' and id_reserva:
-            cursor.execute("""
-                UPDATE reservas SET estado = 'finalizada', fecha_hora_salida = CURRENT_TIMESTAMP 
-                WHERE id_reserva = :idr
-            """, {'idr': id_reserva})
-            conexion.commit()
-            expira_en = 0
-        
-        else:
-            expira_en = 0
-
         return jsonify({
             'success': True,
             'estado': estado_lugar,
-            'expira_en': expira_en,
-            'minutos_restantes': int(expira_en / 60) if expira_en > 0 else 0
+            'tipo_lugar': tipo_lugar,
+            'tarifa': tarifa,
+            'reservado_para': reservado_para,
+            'minutos_restantes': minutos_restantes
         })
+        
     except Exception as e:
         print(f"[ERROR VERIFICACIÓN] {e}")
-        conexion.rollback() 
-        return jsonify({'success': False, 'message': f'Error interno al verificar estado: {e}'}), 500
+        return jsonify({'success': False, 'message': f'Error interno: {e}'}), 500
     finally:
         cursor.close()
         conexion.close()
 
 @reservas_bp.route('/obtener_reserva_activa', methods=['GET'])
 def obtener_reserva_activa():
-    """Obtiene la reserva activa del usuario actual (si tiene una)"""
-    if 'rol' not in session or session['rol'] not in ['estudiante', 'profesor', 'administrativo', 'invitado']:
+    """Obtiene la reserva activa del usuario con tiempo restante usando los nuevos campos"""
+    if 'rol' not in session:
         return jsonify({'success': False, 'message': 'Acceso denegado.'}), 403
     
     rol_usuario = session.get('rol')
-    num_cuenta_sesion = session.get('numero_cuenta')
-    id_usuario_bd = None
     
-    if rol_usuario != 'invitado':
-        id_usuario_bd = obtener_id_usuario_sesion()
-    
-    if id_usuario_bd is None and rol_usuario != 'invitado':
-        return jsonify({'success': False, 'message': 'No se pudo identificar al usuario.'}), 400
-    
-    identificador_reserva = num_cuenta_sesion
+    if rol_usuario == 'invitado':
+        identificador_reserva = f"Invitado: {session.get('nombre', 'Invitado')}"
+    else:
+        identificador_reserva = f"Cliente: {session.get('correo', 'Cliente')}"
     
     conexion = obtener_conexion()
     if not conexion:
@@ -331,24 +425,13 @@ def obtener_reserva_activa():
     cursor = conexion.cursor()
     
     try:
-        # Buscar la reserva activa del usuario
-        consulta = """
-            SELECT LE.numero_lugar, R.fecha_hora_expiracion, R.id_reserva
-            FROM reservas R
-            JOIN lugares_estacionamiento LE ON R.id_lugar = LE.id_lugar
-            WHERE R.estado = 'activa' 
-            AND (
-                (R.id_usuario = :idu AND :rol != 'invitado')
-                OR 
-                (R.id_usuario IS NULL AND R.comentario_reserva = :identificador AND :rol = 'invitado')
-            )
-        """
-        
-        cursor.execute(consulta, {
-            'idu': id_usuario_bd, 
-            'identificador': identificador_reserva,
-            'rol': rol_usuario
-        })
+        # Buscar la reserva activa
+        cursor.execute("""
+            SELECT numero_lugar, tipo_lugar, tarifa_hora, fecha_reserva, minutos_reserva
+            FROM lugares_estacionamiento 
+            WHERE reservado_para = :identificador 
+            AND estado = 'reservado'
+        """, {'identificador': identificador_reserva})
         
         reserva = cursor.fetchone()
         
@@ -359,28 +442,31 @@ def obtener_reserva_activa():
                 'message': 'No tienes reservas activas.'
             })
         
-        num_lugar, fecha_expiracion_db, id_reserva = reserva
+        num_lugar, tipo_lugar, tarifa, fecha_reserva, minutos_reserva = reserva
         
         # Calcular tiempo restante
-        cursor.execute("""
-            SELECT 
-                EXTRACT(DAY FROM (R.fecha_hora_expiracion - CURRENT_TIMESTAMP)) * 86400 +
-                EXTRACT(HOUR FROM (R.fecha_hora_expiracion - CURRENT_TIMESTAMP)) * 3600 +
-                EXTRACT(MINUTE FROM (R.fecha_hora_expiracion - CURRENT_TIMESTAMP)) * 60 +
-                EXTRACT(SECOND FROM (R.fecha_hora_expiracion - CURRENT_TIMESTAMP))
-            FROM reservas R
-            WHERE R.id_reserva = :idr
-        """, {'idr': id_reserva})
+        minutos_restantes = 5  # Por defecto
         
-        segundos_restantes_float = cursor.fetchone()[0]
-        segundos_restantes = int(round(segundos_restantes_float))
+        if fecha_reserva:
+            try:
+                if isinstance(fecha_reserva, str):
+                    fecha_reserva_obj = datetime.strptime(fecha_reserva.split('.')[0], '%Y-%m-%d %H:%M:%S')
+                else:
+                    fecha_reserva_obj = fecha_reserva
+                
+                tiempo_transcurrido = (datetime.now() - fecha_reserva_obj).total_seconds() / 60
+                minutos_reserva_val = minutos_reserva if minutos_reserva is not None else 5
+                minutos_restantes = max(0, int(minutos_reserva_val - tiempo_transcurrido))
+            except:
+                pass
         
         return jsonify({
             'success': True,
             'tiene_reserva': True,
             'lugar_reservado': num_lugar,
-            'expira_en': max(0, segundos_restantes),
-            'minutos_restantes': max(0, int(segundos_restantes / 60)),
+            'tipo_lugar': tipo_lugar,
+            'tarifa': tarifa,
+            'minutos_restantes': minutos_restantes,
             'mensaje': f'Tienes una reserva activa para el lugar {num_lugar}'
         })
         
@@ -391,10 +477,165 @@ def obtener_reserva_activa():
         cursor.close()
         conexion.close()
 
+@reservas_bp.route('/ocupar_lugar/<string:num_lugar>', methods=['POST'])
+def ocupar_lugar(num_lugar):
+    """Marca un lugar como ocupado usando los nuevos campos"""
+    if 'rol' not in session:
+        return jsonify({'success': False, 'message': 'Acceso denegado.'}), 403
+    
+    rol_usuario = session.get('rol')
+    
+    if rol_usuario == 'invitado':
+        identificador_reserva = f"Invitado: {session.get('nombre', 'Invitado')}"
+    else:
+        identificador_reserva = f"Cliente: {session.get('correo', 'Cliente')}"
+    
+    conexion = obtener_conexion()
+    if not conexion:
+        return jsonify({'success': False, 'message': 'Error de conexión a BD.'}), 500
+    
+    cursor = conexion.cursor()
+    
+    try:
+        # Verificar si el lugar está reservado por el usuario
+        cursor.execute("""
+            SELECT id_lugar, tipo_lugar, tarifa_hora
+            FROM lugares_estacionamiento 
+            WHERE numero_lugar = :nl
+            AND reservado_para = :identificador 
+            AND estado = 'reservado'
+        """, {
+            'nl': num_lugar,
+            'identificador': identificador_reserva
+        })
+        
+        lugar = cursor.fetchone()
+        
+        if not lugar:
+            return jsonify({
+                'success': False,
+                'message': 'No tienes una reserva activa para este lugar o la reserva ha expirado.'
+            }), 404
+        
+        id_lugar, tipo_lugar, tarifa = lugar
+        
+        # Actualizar el lugar a 'ocupado' - Limpiamos los campos de reserva
+        cursor.execute("""
+            UPDATE lugares_estacionamiento 
+            SET estado = 'ocupado',
+                reservado_para = NULL,
+                fecha_reserva = NULL,
+                minutos_reserva = 5
+            WHERE id_lugar = :idl
+        """, {'idl': id_lugar})
+        
+        # Para clientes registrados, crear registro
+        if rol_usuario != 'invitado':
+            id_cliente = obtener_id_cliente_sesion()
+            if id_cliente:
+                cursor.execute("""
+                    SELECT placa_vehiculo, tipo_vehiculo 
+                    FROM clientes 
+                    WHERE id_cliente = :idc
+                """, {'idc': id_cliente})
+                
+                cliente_data = cursor.fetchone()
+                if cliente_data:
+                    placa_vehiculo, tipo_vehiculo = cliente_data
+                    
+                    cursor.execute("""
+                        INSERT INTO registros_estacionamiento 
+                        (id_cliente, id_lugar, placa_vehiculo, tipo_vehiculo, 
+                         hora_entrada, estado, observaciones)
+                        VALUES (:idc, :idl, :placa, :tipo_veh, 
+                                CURRENT_TIMESTAMP, 'activo', 'Reserva convertida a ocupación')
+                    """, {
+                        'idc': id_cliente,
+                        'idl': id_lugar,
+                        'placa': placa_vehiculo,
+                        'tipo_veh': tipo_vehiculo
+                    })
+        
+        conexion.commit()
+        
+        return jsonify({
+            'success': True,
+            'message': f'Lugar {num_lugar} marcado como ocupado.',
+            'lugar': num_lugar,
+            'tipo_lugar': tipo_lugar,
+            'tarifa': tarifa
+        })
+        
+    except Exception as e:
+        print(f"[ERROR OCUPAR LUGAR] {e}")
+        conexion.rollback()
+        return jsonify({'success': False, 'message': f'Error: {e}'}), 500
+    finally:
+        cursor.close()
+        conexion.close()
+
+@reservas_bp.route('/liberar_reserva/<string:num_lugar>', methods=['POST'])
+def liberar_reserva(num_lugar):
+    """Liberar una reserva manualmente"""
+    if 'rol' not in session or session['rol'] not in ['regular', 'preferente', 'discapacitado', 'administrador', 'invitado']:
+        return jsonify({'success': False, 'message': 'Acceso denegado.'}), 403
+    
+    rol_usuario = session.get('rol')
+    
+    if rol_usuario == 'invitado':
+        identificador_reserva = f"Invitado: {session.get('nombre', 'Invitado')}"
+    else:
+        identificador_reserva = f"Cliente: {session.get('correo', 'Cliente')}"
+    
+    conexion = obtener_conexion()
+    if not conexion:
+        return jsonify({'success': False, 'message': 'Error de conexión a BD.'}), 500
+    
+    cursor = conexion.cursor()
+    
+    try:
+        # Verificar si el lugar está reservado por el usuario
+        cursor.execute("""
+            UPDATE lugares_estacionamiento 
+            SET estado = 'libre',
+                reservado_para = NULL,
+                fecha_reserva = NULL,
+                minutos_reserva = 5
+            WHERE numero_lugar = :nl
+            AND reservado_para = :identificador 
+            AND estado = 'reservado'
+            RETURNING id_lugar INTO :id_lugar
+        """, {
+            'nl': num_lugar,
+            'identificador': identificador_reserva,
+            'id_lugar': cursor.var(oracledb.NUMBER)
+        })
+        
+        if cursor.fetchone() is None:
+            return jsonify({
+                'success': False,
+                'message': 'No tienes una reserva activa para este lugar o ya está liberado.'
+            }), 404
+        
+        conexion.commit()
+        
+        return jsonify({
+            'success': True,
+            'message': f'Reserva del lugar {num_lugar} liberada correctamente.'
+        })
+        
+    except Exception as e:
+        print(f"[ERROR LIBERAR RESERVA] {e}")
+        conexion.rollback()
+        return jsonify({'success': False, 'message': f'Error: {e}'}), 500
+    finally:
+        cursor.close()
+        conexion.close()
+
 @reservas_bp.route('/liberar_todas_expiradas', methods=['POST'])
 def liberar_todas_expiradas():
-    """Ruta para liberar manualmente todas las reservas expiradas (para testing)"""
-    if 'rol' not in session:
+    """Liberar manualmente todas las reservas expiradas (para administradores)"""
+    if 'rol' not in session or session['rol'] != 'administrador':
         return jsonify({'success': False, 'message': 'Acceso denegado.'}), 403
     
     conexion = obtener_conexion()
@@ -404,35 +645,27 @@ def liberar_todas_expiradas():
     cursor = conexion.cursor()
     
     try:
-        # Liberar todas las reservas expiradas
+        # Contar reservas expiradas
         cursor.execute("""
             SELECT COUNT(*) 
-            FROM reservas R
-            WHERE R.estado = 'activa' 
-            AND R.fecha_hora_expiracion < CURRENT_TIMESTAMP
+            FROM lugares_estacionamiento 
+            WHERE estado = 'reservado'
+            AND fecha_reserva IS NOT NULL
+            AND (fecha_reserva + (minutos_reserva/1440)) < CURRENT_TIMESTAMP
         """)
         
         count_expiradas = cursor.fetchone()[0]
         
         if count_expiradas > 0:
-            # Actualizar lugares
+            # Liberar reservas expiradas
             cursor.execute("""
                 UPDATE lugares_estacionamiento 
-                SET estado = 'libre' 
-                WHERE id_lugar IN (
-                    SELECT id_lugar FROM reservas 
-                    WHERE estado = 'activa' 
-                    AND fecha_hora_expiracion < CURRENT_TIMESTAMP
-                )
-            """)
-            
-            # Actualizar reservas
-            cursor.execute("""
-                UPDATE reservas 
-                SET estado = 'finalizada', 
-                    fecha_hora_salida = CURRENT_TIMESTAMP 
-                WHERE estado = 'activa' 
-                AND fecha_hora_expiracion < CURRENT_TIMESTAMP
+                SET estado = 'libre',
+                    reservado_para = NULL,
+                    fecha_reserva = NULL
+                WHERE estado = 'reservado'
+                AND fecha_reserva IS NOT NULL
+                AND (fecha_reserva + (minutos_reserva/1440)) < CURRENT_TIMESTAMP
             """)
             
             conexion.commit()

@@ -8,8 +8,8 @@
 import oracledb
 
 # --- Configuración de la conexión ---
-DB_USER = 'system'
-DB_PASSWORD = 'admin'
+DB_USER = 'centro_comercial'
+DB_PASSWORD = 'Estacionamiento'
 DB_DSN = 'localhost:1521/XE'
 
 def obtener_conexion():

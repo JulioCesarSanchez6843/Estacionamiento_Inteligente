@@ -1,25 +1,38 @@
 # utils/config.py
-# SIN .env - Credenciales directas como en tu código original
+# Configuración para Centro Comercial "Plaza Mayor"
 
 class Config:
-    # Seguridad - MISMA QUE EN TU CÓDIGO ORIGINAL
-    SECRET_KEY = 'clave_super_secreta'
+    # Seguridad
+    SECRET_KEY = 'clave_super_secreta_centro_comercial'
     
-    # Email - CREDENCIALES DIRECTAS IGUALES A TU CÓDIGO ORIGINAL
-    EMAIL_USER = "estacionamiento.fiuaemex@gmail.com"
-    EMAIL_PASS = "tksbhellvgrhvkjn"  # Tu contraseña de aplicación de Google
+    # Email - CREDENCIALES PARA CENTRO COMERCIAL
+    EMAIL_USER = "centrocomercial.plazamayor@gmail.com"  # Cambiar si es necesario
+    EMAIL_PASS = "tksbhellvgrhvkjn"  # Contraseña de aplicación de Google
     SMTP_SERVER = "smtp.gmail.com"
     SMTP_PORT = 587
     
-    # Tokens
-    TOKEN_EXPIRATION_SECONDS = 1800  # 30 minutos
-    RESERVATION_MINUTES = 1          # Tiempo de reserva (1 minuto como en tu código original)
+    # Tokens y tiempos
+    TOKEN_EXPIRATION_SECONDS = 1800  # 30 minutos para invitados
+    RESERVATION_MINUTES = 5          # 5 minutos para reservas en centro comercial
     
-    # Simulación
-    SIMULATION_MIN_ACTIVE = 20
-    SIMULATION_MAX_ACTIVE = 70
-    SIMULATION_MIN_SECONDS = 30
-    SIMULATION_MAX_SECONDS = 180
+    # Configuración de estacionamiento
+    HORARIO_APERTURA = "08:00"       # Apertura del centro comercial
+    HORARIO_CIERRE = "22:00"         # Cierre del centro comercial
+    MAXIMO_HORAS_DIARIAS = 12        # Máximo horas de estacionamiento por día
+    
+    # Tarifas por defecto (si no hay en BD)
+    TARIFA_AUTO_PRIMERA_HORA = 25.00
+    TARIFA_AUTO_HORAS_SIGUIENTES = 20.00
+    TARIFA_MOTO_PRIMERA_HORA = 15.00
+    TARIFA_MOTO_HORAS_SIGUIENTES = 10.00
+    DESCUENTO_TIENDA = 0.50          # 50% descuento con validación de tienda
+    
+    # Simulación (si se usa)
+    SIMULATION_ENABLED = False       # Desactivar simulación para producción
+    SIMULATION_MIN_ACTIVE = 10
+    SIMULATION_MAX_ACTIVE = 40
+    SIMULATION_MIN_SECONDS = 300     # 5 minutos mínimo
+    SIMULATION_MAX_SECONDS = 7200    # 2 horas máximo
 
 # Variable global para simulación (se inicializa en simulation.py)
 SIMULATION_STATE = {}

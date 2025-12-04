@@ -1,15 +1,266 @@
 <!DOCTYPE html>
 <html lang="es">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <meta charset="UTF-8">
-    <title>Estacionamiento - FI UAEMex - Restablecer contraseña</title>
+    <title>Estacionamiento - Plaza Mayor - Restablecer contraseña</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+    <style>
+        body.login-body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            padding: 40px;
+            margin: 20px;
+        }
+
+        .login-logos {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .login-logos img {
+            height: 80px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .login-header-text {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header-text h1 {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .sistema-subtitulo {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .login-error {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c62828;
+            font-size: 0.95em;
+        }
+
+        .mensaje-success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2e7d32;
+            font-size: 0.95em;
+        }
+
+        .mensaje-danger {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c62828;
+            font-size: 0.95em;
+        }
+
+        .login-form {
+            margin-bottom: 30px;
+        }
+
+        .login-form label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .login-form input:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.1);
+        }
+
+        .input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-container input {
+            padding-right: 45px;
+            margin-bottom: 0;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+            font-size: 18px;
+        }
+
+        .toggle-password:hover {
+            color: #764ba2;
+        }
+
+        .login-form button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .login-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(102, 126, 234, 0.3);
+        }
+
+        .registro-text {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .registro-link {
+            color: #764ba2;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .registro-link:hover {
+            text-decoration: underline;
+        }
+
+        .info-box {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffb300;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #5d4037;
+        }
+
+        .info-box h3 {
+            margin-top: 0;
+            color: #ff8f00;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-box ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+            color: #5d4037;
+        }
+
+        .login-footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer-text {
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .aviso-privacidad {
+            color: white;
+            text-decoration: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .aviso-privacidad:hover {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .login-wrapper {
+                padding: 25px;
+                margin: 15px;
+            }
+
+            .login-logos img {
+                height: 60px;
+            }
+
+            .login-header-text h1 {
+                font-size: 1.5em;
+            }
+
+            .sistema-subtitulo {
+                font-size: 1em;
+            }
+        }
+    </style>
 </head>
 <body class="login-body">
 
 <div class="login-wrapper">
-
     <div class="login-logos">
         <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" alt="UAEMex" class="logo-uaemex">
         <img src="{{ url_for('static', filename='imagenes/fi.png') }}" alt="FI" class="logo-fi">
@@ -17,35 +268,48 @@
 
     <div class="login-container">
         <div class="login-header-text">
-            <h1>Restablecer contraseña.</h1>
-            <p class="sistema-subtitulo">Sistema de estacionamiento UAEMex.</p>
+            <h1>Restablecer Contraseña</h1>
+            <p class="sistema-subtitulo">Estacionamiento Plaza Mayor</p>
         </div>
+
+        <div class="info-box">
+            <h3><i class="fas fa-info-circle"></i> ¿Olvidaste tu contraseña?</h3>
+            <p>Ingresa tu correo electrónico registrado. Te enviaremos instrucciones para restablecer tu contraseña.</p>
+            <ul>
+                <li>Debes usar el mismo correo con el que te registraste</li>
+                <li>Recibirás un correo con una nueva contraseña temporal</li>
+                <li>Después de iniciar sesión, podrás cambiar tu contraseña</li>
+            </ul>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mensaje-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
 
         {% if error %}
         <div class="login-error">{{ error }}</div>
         {% endif %}
 
         <form action="{{ url_for('auth.restablecer_contrasena') }}" method="post" class="login-form">
-            <label for="usuario">Número de cuenta o correo institucional:</label>
-            <input type="text" id="usuario" name="usuario" required>
+            <label for="correo">Correo electrónico registrado:</label>
+            <input type="email" id="correo" name="correo" placeholder="ejemplo@correo.com" required>
 
-            <label for="nueva_contrasena">UNIP:</label>
-            <div class="input-container">
-                <input type="password" id="nueva_contrasena" name="nueva_contrasena" required>
-                <i class="toggle-password fa-regular fa-eye" onclick="togglePassword('nueva_contrasena')" aria-label="Mostrar u ocultar contraseña"></i>
-            </div>
-
-            <label for="confirmar_contrasena">Confirmar UNIP:</label>
-            <div class="input-container">
-                <input type="password" id="confirmar_contrasena" name="confirmar_contrasena" required>
-                <i class="toggle-password fa-regular fa-eye" onclick="togglePassword('confirmar_contrasena')" aria-label="Mostrar u ocultar contraseña"></i>
-            </div>
-
-            <button type="submit">Actualizar contraseña</button>
+            <button type="submit">
+                <i class="fas fa-key" style="margin-right: 8px;"></i>
+                Enviar nueva contraseña
+            </button>
         </form>
 
         <p class="registro-text">
-            <a href="{{ url_for('auth.login') }}" class="registro-link">Volver al inicio</a>
+            ¿Recordaste tu contraseña? 
+            <a href="{{ url_for('auth.inicio') }}" class="registro-link">Iniciar sesión</a>
+            <br>
+            ¿No tienes una cuenta? 
+            <a href="{{ url_for('auth.registro') }}" class="registro-link">Regístrate aquí</a>
         </p>
     </div>
 </div>
@@ -60,20 +324,37 @@
 </footer>
 
 <script>
-function togglePassword(inputId) {
-    const input = document.getElementById(inputId);
-    const icon = input.nextElementSibling;
-
-    if (input.type === "password") {
-        input.type = "text";
-        icon.classList.remove('fa-eye');
-        icon.classList.add('fa-eye-slash');
-    } else {
-        input.type = "password";
-        icon.classList.remove('fa-eye-slash');
-        icon.classList.add('fa-eye');
+// Validación básica del formulario
+document.querySelector('.login-form').addEventListener('submit', function(event) {
+    const correo = document.getElementById('correo').value.trim();
+    
+    if (!correo.includes('@') || !correo.includes('.')) {
+        alert('Por favor, ingresa un correo electrónico válido.');
+        event.preventDefault();
+        return;
     }
-}
+    
+    // Mostrar mensaje de "enviando"
+    const button = document.querySelector('.login-form button');
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right: 8px;"></i> Enviando...';
+    button.disabled = true;
+    
+    // Restaurar después de 5 segundos por si falla
+    setTimeout(() => {
+        button.innerHTML = originalText;
+        button.disabled = false;
+    }, 5000);
+});
+
+// Mejorar la experiencia de usuario
+document.getElementById('correo').addEventListener('focus', function() {
+    this.style.borderColor = '#764ba2';
+});
+
+document.getElementById('correo').addEventListener('blur', function() {
+    this.style.borderColor = '#e0e0e0';
+});
 </script>
 
 </body>

@@ -126,7 +126,7 @@
 
         .container {
             flex: 1;
-            max-width: 1200px;
+            max-width: 1400px;
             margin: 40px auto;
             padding: 0 20px;
         }
@@ -148,8 +148,9 @@
 
         .panel-estadisticas {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
         }
 
         .estadistica-card {
@@ -175,6 +176,19 @@
             font-size: 1.2em;
             color: #004d40;
             margin: 0 0 15px 0;
+        }
+
+        .estadistica-numero {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #004d40;
+            margin: 15px 0;
+        }
+
+        .estadistica-subtitulo {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 10px;
         }
 
         .boton-volver {
@@ -207,6 +221,12 @@
         /* Para el menú desplegable con clic */
         .dropdown-content.show {
             display: flex;
+        }
+
+        .grafico-container {
+            height: 250px;
+            width: 100%;
+            margin: 20px 0;
         }
 
         @media (max-width: 768px) {
@@ -244,8 +264,9 @@
                 <button class="dropbtn" id="menuBtn">Opciones ▼</button>
                 <div class="dropdown-content" id="dropdownMenu">
                     <a href="{{ url_for('dashboards.dashboard_admin') }}">Estacionamiento</a>
-                    <a href="{{ url_for('admin.tabla_reservas') }}">Reservas</a>
-                    <a href="{{ url_for('admin.tabla_usuarios') }}">Usuarios</a>
+                    <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
+                    <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
+                    <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
                     <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
                     <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
                 </div>
@@ -254,29 +275,109 @@
     </header>
 
     <div class="container">
-        <h2>Estadísticas</h2>
-        <p>Aquí podrás ver estadísticas del uso del estacionamiento, ocupación, usuarios activos y más.</p>
+        <h2>Estadísticas del Estacionamiento</h2>
+        <p>Información completa sobre el uso, ocupación, clientes y finanzas del estacionamiento.</p>
 
+        <!-- Estadísticas principales -->
         <div class="panel-estadisticas">
-            <!-- Total de usuarios -->
+            <!-- Total de clientes -->
             <div class="estadistica-card">
-                <h3>Total de usuarios</h3>
-                <canvas id="totalUsuariosChart" width="250" height="250"></canvas>
+                <h3>Total de Clientes</h3>
+                <div class="estadistica-numero">{{ total_clientes }}</div>
+                <div class="grafico-container">
+                    <canvas id="totalClientesChart"></canvas>
+                </div>
             </div>
 
+            <!-- Clientes por tipo -->
             <div class="estadistica-card">
-                <h3>Usuarios por tipo</h3>
-                <canvas id="usuariosChart" width="250" height="250"></canvas>
+                <h3>Clientes por Tipo</h3>
+                <div class="grafico-container">
+                    <canvas id="clientesTipoChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">
+                    Regular: {{ clientes_regulares }} | Preferente: {{ clientes_preferentes }} | Discapacitados: {{ clientes_discapacitados }}
+                </div>
             </div>
 
+            <!-- Ocupación de lugares -->
             <div class="estadistica-card">
-                <h3>Espacios ocupados</h3>
-                <canvas id="ocupacionChart" width="250" height="250"></canvas>
+                <h3>Estado de Lugares</h3>
+                <div class="grafico-container">
+                    <canvas id="ocupacionChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">
+                    Total: {{ total_lugares }} | Ocupados: {{ ocupados }} | Libres: {{ libres }} | Reservados: {{ reservados }}
+                </div>
             </div>
 
+            <!-- Tiempo promedio -->
             <div class="estadistica-card">
-                <h3>Tiempo promedio (h)</h3>
-                <canvas id="tiempoChart" width="250" height="250"></canvas>
+                <h3>Tiempo Promedio de Uso</h3>
+                <div class="estadistica-numero">{{ tiempo_promedio }} min</div>
+                <div class="grafico-container">
+                    <canvas id="tiempoChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">
+                    Tiempo promedio por vehículo
+                </div>
+            </div>
+
+            <!-- Ingresos hoy -->
+            <div class="estadistica-card">
+                <h3>Ingresos Hoy</h3>
+                <div class="estadistica-numero">${{ "%.2f"|format(ingresos_hoy) }}</div>
+                <div class="grafico-container">
+                    <canvas id="ingresosHoyChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">
+                    Total recaudado hoy
+                </div>
+            </div>
+
+            <!-- Ingresos este mes -->
+            <div class="estadistica-card">
+                <h3>Ingresos Este Mes</h3>
+                <div class="estadistica-numero">${{ "%.2f"|format(ingresos_mes) }}</div>
+                <div class="grafico-container">
+                    <canvas id="ingresosMesChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">
+                    Total recaudado este mes
+                </div>
+            </div>
+
+            <!-- Métodos de pago -->
+            <div class="estadistica-card">
+                <h3>Métodos de Pago</h3>
+                <div class="grafico-container">
+                    <canvas id="metodosPagoChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">
+                    Distribución de métodos de pago
+                </div>
+            </div>
+
+            <!-- Tipos de vehículo -->
+            <div class="estadistica-card">
+                <h3>Tipos de Vehículo</h3>
+                <div class="grafico-container">
+                    <canvas id="tiposVehiculoChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">
+                    Vehículos por tipo
+                </div>
+            </div>
+        </div>
+
+        <!-- Lugares más usados -->
+        <div class="estadistica-card" style="grid-column: 1 / -1; margin-top: 20px;">
+            <h3>Lugares Más Utilizados</h3>
+            <div class="grafico-container">
+                <canvas id="lugaresUsadosChart"></canvas>
+            </div>
+            <div class="estadistica-subtitulo">
+                Top 10 lugares con más usos
             </div>
         </div>
         
@@ -296,7 +397,6 @@
         const dropdownMenu = document.getElementById('dropdownMenu');
         let menuOpen = false;
 
-        // Función para abrir/cerrar el menú
         function toggleMenu() {
             if (menuOpen) {
                 dropdownMenu.classList.remove('show');
@@ -306,13 +406,11 @@
             menuOpen = !menuOpen;
         }
 
-        // Evento para el botón del menú
         menuBtn.addEventListener('click', function(event) {
             event.stopPropagation();
             toggleMenu();
         });
 
-        // Cerrar menú al hacer clic fuera
         document.addEventListener('click', function(event) {
             if (menuOpen && !dropdownMenu.contains(event.target) && !menuBtn.contains(event.target)) {
                 dropdownMenu.classList.remove('show');
@@ -320,7 +418,6 @@
             }
         });
 
-        // Cerrar menú al hacer clic en un enlace
         dropdownMenu.addEventListener('click', function(event) {
             if (event.target.tagName === 'A') {
                 dropdownMenu.classList.remove('show');
@@ -329,112 +426,212 @@
         });
 
         // Gráficos
-        const dataUsuarios = JSON.parse('{{ [estudiantes, administrativos, invitados]|tojson|safe }}');
-        const labelsUsuarios = ['Estudiantes', 'Administrativos', 'Invitados'];
-
-        const ctxUsuarios = document.getElementById('usuariosChart').getContext('2d');
-        new Chart(ctxUsuarios, {
-            type: 'bar',
-            data: {
-                labels: labelsUsuarios,
-                datasets: [{
-                    label: 'Cantidad de usuarios',
-                    data: dataUsuarios,
-                    backgroundColor: ['#4caf50', '#2196f3', '#ff9800']
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: { display: false },
-                    title: {
-                        display: true,
-                        text: 'Usuarios por tipo'
-                    }
-                },
-                scales: {
-                    y: { beginAtZero: true }
-                }
-            }
-        });
-
-        const dataOcupacion = JSON.parse('{{ [ocupados, total_lugares - ocupados]|tojson|safe }}');
-        const labelsOcupacion = ['Ocupados', 'Disponibles'];
-
-        const ctxOcupacion = document.getElementById('ocupacionChart').getContext('2d');
-        new Chart(ctxOcupacion, {
-            type: 'doughnut',
-            data: {
-                labels: labelsOcupacion,
-                datasets: [{
-                    label: 'Espacios',
-                    data: dataOcupacion,
-                    backgroundColor: ['#f44336', '#8bc34a']
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: { position: 'bottom' },
-                    title: {
-                        display: true,
-                        text: 'Ocupación del estacionamiento'
-                    }
-                }
-            }
-        });
-
-        const dataTiempo = JSON.parse('{{ [tiempo_promedio]|tojson|safe }}');
-        const labelsTiempo = ['Tiempo promedio (h)'];
-
-        const ctxTiempo = document.getElementById('tiempoChart').getContext('2d');
-        new Chart(ctxTiempo, {
-            type: 'bar',
-            data: {
-                labels: labelsTiempo,
-                datasets: [{
-                    label: 'Horas',
-                    data: dataTiempo,
-                    backgroundColor: ['#ff9800']
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: { display: false },
-                    title: {
-                        display: true,
-                        text: 'Tiempo promedio de uso'
-                    }
-                },
-                scales: {
-                    y: { beginAtZero: true }
-                }
-            }
-        });
-
-        const totalUsuarios = JSON.parse('{{ [total_usuarios]|tojson|safe }}');
-        const labelsTotal = ['Total de usuarios'];
-
-        const ctxTotal = document.getElementById('totalUsuariosChart').getContext('2d');
+        // 1. Total de clientes
+        const totalClientes = JSON.parse('{{ [total_clientes]|tojson|safe }}');
+        const ctxTotal = document.getElementById('totalClientesChart').getContext('2d');
         new Chart(ctxTotal, {
             type: 'doughnut',
             data: {
-                labels: labelsTotal,
+                labels: ['Total Clientes'],
                 datasets: [{
-                    label: 'Usuarios',
-                    data: totalUsuarios,
+                    data: totalClientes,
                     backgroundColor: ['#2196f3']
                 }]
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: true, position: 'bottom' },
-                    title: {
-                        display: true,
-                        text: 'Total de usuarios registrados'
-                    }
+                    legend: { display: false },
+                    title: { display: false }
+                }
+            }
+        });
+
+        // 2. Clientes por tipo
+        const dataClientesTipo = JSON.parse('{{ [clientes_regulares, clientes_preferentes, clientes_discapacitados]|tojson|safe }}');
+        const ctxClientesTipo = document.getElementById('clientesTipoChart').getContext('2d');
+        new Chart(ctxClientesTipo, {
+            type: 'pie',
+            data: {
+                labels: ['Regular', 'Preferente', 'Discapacitados'],
+                datasets: [{
+                    data: dataClientesTipo,
+                    backgroundColor: ['#4caf50', '#2196f3', '#ff9800']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // 3. Ocupación de lugares
+        const dataOcupacion = JSON.parse('{{ [ocupados, libres, reservados]|tojson|safe }}');
+        const ctxOcupacion = document.getElementById('ocupacionChart').getContext('2d');
+        new Chart(ctxOcupacion, {
+            type: 'doughnut',
+            data: {
+                labels: ['Ocupados', 'Libres', 'Reservados'],
+                datasets: [{
+                    data: dataOcupacion,
+                    backgroundColor: ['#f44336', '#4caf50', '#ff9800']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // 4. Tiempo promedio
+        const dataTiempo = JSON.parse('{{ [tiempo_promedio]|tojson|safe }}');
+        const ctxTiempo = document.getElementById('tiempoChart').getContext('2d');
+        new Chart(ctxTiempo, {
+            type: 'bar',
+            data: {
+                labels: ['Tiempo promedio (min)'],
+                datasets: [{
+                    data: dataTiempo,
+                    backgroundColor: ['#9c27b0']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // 5. Ingresos hoy
+        const dataIngresosHoy = JSON.parse('{{ [ingresos_hoy]|tojson|safe }}');
+        const ctxIngresosHoy = document.getElementById('ingresosHoyChart').getContext('2d');
+        new Chart(ctxIngresosHoy, {
+            type: 'doughnut',
+            data: {
+                labels: ['Ingresos Hoy'],
+                datasets: [{
+                    data: dataIngresosHoy,
+                    backgroundColor: ['#4caf50']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // 6. Ingresos mes
+        const dataIngresosMes = JSON.parse('{{ [ingresos_mes]|tojson|safe }}');
+        const ctxIngresosMes = document.getElementById('ingresosMesChart').getContext('2d');
+        new Chart(ctxIngresosMes, {
+            type: 'doughnut',
+            data: {
+                labels: ['Ingresos Mes'],
+                datasets: [{
+                    data: dataIngresosMes,
+                    backgroundColor: ['#2196f3']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // 7. Métodos de pago
+        const metodosPagoData = JSON.parse('{{ metodos_pago|tojson|safe }}');
+        const metodosLabels = metodosPagoData.map(item => item[0] || 'No especificado');
+        const metodosValores = metodosPagoData.map(item => item[1]);
+        
+        const ctxMetodos = document.getElementById('metodosPagoChart').getContext('2d');
+        new Chart(ctxMetodos, {
+            type: 'pie',
+            data: {
+                labels: metodosLabels,
+                datasets: [{
+                    data: metodosValores,
+                    backgroundColor: ['#4caf50', '#2196f3', '#ff9800', '#f44336', '#9c27b0']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // 8. Tipos de vehículo
+        const tiposVehiculoData = JSON.parse('{{ tipos_vehiculo|tojson|safe }}');
+        const tiposLabels = tiposVehiculoData.map(item => item[0] || 'No especificado');
+        const tiposValores = tiposVehiculoData.map(item => item[1]);
+        
+        const ctxTipos = document.getElementById('tiposVehiculoChart').getContext('2d');
+        new Chart(ctxTipos, {
+            type: 'bar',
+            data: {
+                labels: tiposLabels,
+                datasets: [{
+                    label: 'Cantidad',
+                    data: tiposValores,
+                    backgroundColor: '#2196f3'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // 9. Lugares más usados
+        const lugaresData = JSON.parse('{{ lugares_mas_usados|tojson|safe }}');
+        const lugaresLabels = lugaresData.map(item => `Lugar ${item[0]}`);
+        const lugaresValores = lugaresData.map(item => item[1]);
+        
+        const ctxLugares = document.getElementById('lugaresUsadosChart').getContext('2d');
+        new Chart(ctxLugares, {
+            type: 'horizontalBar',
+            data: {
+                labels: lugaresLabels,
+                datasets: [{
+                    label: 'Usos',
+                    data: lugaresValores,
+                    backgroundColor: '#4caf50'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { beginAtZero: true }
                 }
             }
         });

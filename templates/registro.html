@@ -2,9 +2,253 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Estacionamiento - FI UAEMex - Registro</title>
+    <title>Estacionamiento - Plaza Mayor - Registro</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+    <style>
+        body.registro-body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .registro-wrapper {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            padding: 40px;
+            margin: 20px;
+        }
+
+        .registro-logos {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .registro-logos img {
+            height: 80px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .registro-header-text {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .registro-header-text h1 {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .registro-header-text p {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .login-error {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c62828;
+            font-size: 0.95em;
+        }
+
+        .mensaje-success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2e7d32;
+            font-size: 0.95em;
+        }
+
+        .mensaje-danger {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c62828;
+            font-size: 0.95em;
+        }
+
+        .registro-form {
+            margin-bottom: 30px;
+        }
+
+        .registro-form label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .registro-form input,
+        .registro-form select {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .registro-form input:focus,
+        .registro-form select:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.1);
+        }
+
+        .input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-container input {
+            padding-right: 45px;
+            margin-bottom: 0;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+            font-size: 18px;
+        }
+
+        .toggle-password:hover {
+            color: #764ba2;
+        }
+
+        .registro-form button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .registro-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(102, 126, 234, 0.3);
+        }
+
+        .registro-text {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .registro-link {
+            color: #764ba2;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .registro-link:hover {
+            text-decoration: underline;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .info-note {
+            background-color: #f5f5f5;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: #666;
+            border-left: 3px solid #764ba2;
+        }
+
+        .login-footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer-text {
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .aviso-privacidad {
+            color: white;
+            text-decoration: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .aviso-privacidad:hover {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .registro-wrapper {
+                padding: 25px;
+                margin: 15px;
+            }
+
+            .registro-logos img {
+                height: 60px;
+            }
+
+            .registro-header-text h1 {
+                font-size: 1.5em;
+            }
+
+            .registro-header-text p {
+                font-size: 1em;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body class="registro-body">
 
@@ -16,9 +260,22 @@
 
     <div class="registro-container">
         <div class="registro-header-text">
-            <h1>Registro de usuario.</h1>
-            <p>Sistema de estacionamiento UAEMex</p>
+            <h1>Registro de Cliente</h1>
+            <p>Estacionamiento Plaza Mayor</p>
         </div>
+
+        <div class="info-note">
+            <i class="fas fa-info-circle" style="margin-right: 5px;"></i>
+            Regístrate como cliente regular para obtener beneficios y hacer reservas.
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mensaje-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
 
         {% if error %}
         <div class="login-error">{{ error }}</div>
@@ -26,32 +283,53 @@
 
         <form action="{{ url_for('auth.registro') }}" method="post" class="registro-form">
             <label for="nombre">Nombre completo:</label>
-            <input type="text" id="nombre" name="nombre" required>
+            <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan Pérez López" required>
 
-            <label for="cuenta">Número de cuenta:</label>
-            <input type="text" id="cuenta" name="cuenta" required>
+            <label for="correo">Correo electrónico:</label>
+            <input type="email" id="correo" name="correo" placeholder="ejemplo@correo.com" required>
 
-            <label for="correo">Correo institucional:</label>
-            <input type="email" id="correo" name="correo" required>
+            <div class="form-row">
+                <div>
+                    <label for="telefono">Teléfono:</label>
+                    <input type="tel" id="telefono" name="telefono" placeholder="Ej: 5512345678">
+                </div>
+                <div>
+                    <label for="placa">Placa del vehículo:</label>
+                    <input type="text" id="placa" name="placa" placeholder="Ej: ABC-123">
+                </div>
+            </div>
 
-            <label for="contraseña">UNIP:</label>
+            <label for="tipo_vehiculo">Tipo de vehículo:</label>
+            <select id="tipo_vehiculo" name="tipo_vehiculo">
+                <option value="auto" selected>Automóvil</option>
+                <option value="moto">Motocicleta</option>
+                <option value="camion_carga">Camión de carga</option>
+            </select>
+
+            <label for="contraseña">Contraseña:</label>
             <div class="input-container">
-                <input type="password" id="contraseña" name="contraseña" required>
+                <input type="password" id="contraseña" name="contraseña" placeholder="Mínimo 6 caracteres" required>
                 <i class="toggle-password fa-regular fa-eye" onclick="togglePassword('contraseña')" aria-label="Mostrar u ocultar contraseña"></i>
             </div>
 
-            <label for="confirmar">Confirmar UNIP:</label>
+            <label for="confirmar">Confirmar contraseña:</label>
             <div class="input-container">
-                <input type="password" id="confirmar" name="confirmar" required>
+                <input type="password" id="confirmar" name="confirmar" placeholder="Repite tu contraseña" required>
                 <i class="toggle-password fa-regular fa-eye" onclick="togglePassword('confirmar')" aria-label="Mostrar u ocultar contraseña"></i>
             </div>
 
-            <button type="submit">Registrarse</button>
+            <button type="submit">
+                <i class="fas fa-user-plus" style="margin-right: 8px;"></i>
+                Registrarse
+            </button>
         </form>
 
         <p class="registro-text">
             ¿Ya tienes cuenta? 
-            <a href="{{ url_for('auth.login') }}" class="registro-link">Inicia sesión aquí</a>
+            <a href="{{ url_for('auth.inicio') }}" class="registro-link">Inicia sesión aquí</a>
+            <br>
+            ¿Solo necesitas acceso temporal? 
+            <a href="{{ url_for('auth.invitado') }}" class="registro-link">Acceso como invitado</a>
         </p>
     </div>
 </div>
@@ -80,6 +358,54 @@ function togglePassword(inputId) {
         icon.classList.add('fa-eye');
     }
 }
+
+// Validación del formulario
+document.querySelector('.registro-form').addEventListener('submit', function(event) {
+    const contraseña = document.getElementById('contraseña').value;
+    const confirmar = document.getElementById('confirmar').value;
+    const correo = document.getElementById('correo').value;
+    const telefono = document.getElementById('telefono').value;
+    
+    // Validar que las contraseñas coincidan
+    if (contraseña !== confirmar) {
+        alert('Las contraseñas no coinciden. Por favor, verifica.');
+        event.preventDefault();
+        return;
+    }
+    
+    // Validar longitud mínima de contraseña
+    if (contraseña.length < 6) {
+        alert('La contraseña debe tener al menos 6 caracteres.');
+        event.preventDefault();
+        return;
+    }
+    
+    // Validar formato de correo
+    if (!correo.includes('@') || !correo.includes('.')) {
+        alert('Por favor, ingresa un correo electrónico válido.');
+        event.preventDefault();
+        return;
+    }
+    
+    // Validar teléfono si se ingresó
+    if (telefono && !/^\d{10}$/.test(telefono.replace(/\D/g, ''))) {
+        alert('Por favor, ingresa un número de teléfono válido (10 dígitos).');
+        event.preventDefault();
+        return;
+    }
+    
+    // Mostrar mensaje de "registrando"
+    const button = document.querySelector('.registro-form button');
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right: 8px;"></i> Registrando...';
+    button.disabled = true;
+    
+    // Restaurar después de 5 segundos por si falla
+    setTimeout(() => {
+        button.innerHTML = originalText;
+        button.disabled = false;
+    }, 5000);
+});
 </script>
 
 </body>
