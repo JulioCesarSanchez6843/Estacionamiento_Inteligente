@@ -1,573 +1,405 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Invitado - Centro Comercial Plaza Mayor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Fuentes / Iconos / Estilos base -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
     <style>
-        /* Estilos específicos para el dashboard de invitado */
-        .info-invitado {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            margin: 20px 0;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            border-left: 5px solid #f39c12;
+        :root {
+            --blue-700: #1a4b8c;
+            --blue-600: #2c6ab1;
+            --bg: #f4f6f8;
+            --card: #ffffff;
+            --muted: #7f8c8d;
         }
-        
-        .info-invitado h3 {
-            margin-top: 0;
-            color: #2c3e50;
-            border-bottom: 2px solid #ecf0f1;
-            padding-bottom: 10px;
-        }
-        
-        .restricciones-invitado {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 15px;
-        }
-        
-        .restriccion-item {
-            padding: 10px;
-            background: #f8f9fa;
-            border-radius: 5px;
-            border-left: 3px solid #f39c12;
-        }
-        
-        .restriccion-item strong {
-            display: block;
-            color: #7f8c8d;
-            font-size: 12px;
-            margin-bottom: 5px;
-        }
-        
-        .restriccion-item span {
-            font-size: 14px;
-            color: #2c3e50;
-        }
-        
-        .mapa-estacionamiento {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 20px;
-            border: 2px solid #ddd;
-        }
-        
-        .titulo-bloque {
-            background: #2c3e50;
-            color: white;
-            padding: 10px 15px;
-            border-radius: 5px;
-            margin: -15px -15px 15px -15px;
-            font-size: 16px;
+
+        /* ============ Header / Footer extendidos ============ */
+        header.site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 72px;
+            background: linear-gradient(180deg, var(--blue-700), var(--blue-600));
+            border-bottom: 3px solid rgba(44,106,177,0.9);
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .titulo-bloque .subtitulo {
-            font-size: 12px;
-            opacity: 0.8;
-            font-weight: normal;
-        }
-        
-        .leyenda-lugares {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin: 20px 0;
-            padding: 10px;
-            background: #ecf0f1;
-            border-radius: 5px;
-            flex-wrap: wrap;
-        }
-        
-        .item-leyenda {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .cuadro-leyenda {
-            width: 20px;
-            height: 20px;
-            border-radius: 3px;
-        }
-        
-        .cuadro-libre { background-color: #27ae60; }
-        .cuadro-ocupado { background-color: #e74c3c; }
-        .cuadro-reservado { background-color: #f39c12; }
-        .cuadro-discapacitado { background-color: #3498db; }
-        .cuadro-preferente { background-color: #9b59b6; }
-        .cuadro-motos { background-color: #16a085; }
-        .cuadro-camiones { background-color: #8e44ad; }
-        
-        /* Estilos específicos para cada tipo de lugar */
-        .zona-contenedor {
-            margin-bottom: 25px;
-            padding: 15px;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        
-        .zona-titulo {
-            font-size: 18px;
-            color: #2c3e50;
-            margin: 0 0 15px 0;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #ecf0f1;
-            font-weight: bold;
-        }
-        
-        .zona-subtitulo {
-            font-size: 14px;
-            color: #7f8c8d;
-            margin-top: 5px;
-        }
-        
-        .lugar {
-            display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 60px;
-            height: 40px;
-            margin: 5px;
-            border-radius: 5px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-size: 12px;
-            color: white;
-            text-shadow: 1px 1px 1px rgba(0,0,0,0.3);
-            position: relative;
+            z-index: 1000;
         }
-        
-        /* Estados */
-        .lugar.libre { background-color: #27ae60; }
-        .lugar.ocupado { background-color: #e74c3c; cursor: not-allowed; opacity: 0.7; }
-        .lugar.reservado { background-color: #f39c12; }
-        
-        /* Tipos de lugar (bordes) */
-        .lugar.discapacitado { border: 3px solid #3498db; cursor: not-allowed; opacity: 0.6; }
-        .lugar.preferente { border: 3px solid #9b59b6; cursor: not-allowed; opacity: 0.6; }
-        .lugar.motos { border: 3px solid #16a085; cursor: not-allowed; opacity: 0.6; }
-        .lugar.camiones { border: 3px solid #8e44ad; cursor: not-allowed; opacity: 0.6; }
-        .lugar.general { border: 3px solid #7f8c8d; }
-        
-        .lugar.libre:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 10px rgba(0,0,0,0.3);
-            z-index: 10;
-        }
-        
-        .fila-lugares {
-            display: flex;
-            justify-content: flex-start;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-        
-        .separador-zona {
-            height: 20px;
+        header.site-header .header-inner {
+            max-width: 1200px;
             width: 100%;
+            display:flex;
+            align-items:center;
+            gap:12px;
+            padding: 0 20px;
         }
-        
-        /* Indicador de reserva personal */
-        .lugar.mi-reserva::after {
-            content: "★";
+        header.site-header h1 {
+            flex: 1;
+            margin:0;
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            text-align: center;
+        }
+        .usuario-sesion {
+            width: 260px;
+            text-align: right;
+            color: rgba(255,255,255,0.95);
+            display:flex;
+            justify-content:flex-end;
+            align-items:center;
+            gap:12px;
+        }
+        .bienvenida { margin:0; font-size:14px; font-weight:600; color:rgba(255,255,255,0.95); }
+
+        /* dropdown */
+        .dropdown { position: relative; }
+        .dropbtn {
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight:700;
+        }
+        .dropbtn:focus { outline: none; box-shadow: 0 4px 18px rgba(26,75,140,0.18); }
+
+        .dropdown-content {
             position: absolute;
-            top: -5px;
-            right: -5px;
-            background: #f39c12;
-            color: white;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            font-size: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            right: 0;
+            top: calc(100% + 8px);
+            display: none;
+            width: 220px;
+            background: var(--card);
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(38,54,80,0.12);
+            padding: 8px 0;
+            border: 1px solid rgba(0,0,0,0.06);
+            z-index: 1100;
         }
-        
-        /* Mensaje de zona restringida */
-        .zona-restringida {
-            padding: 10px;
-            background: #fff3cd;
-            border: 1px solid #ffeaa7;
-            border-radius: 5px;
-            margin: 10px 0;
-            color: #856404;
-            font-size: 14px;
+        .dropdown-content.open { display: block; }
+        .dropdown-content a {
+            display:block;
+            padding:10px 14px;
+            color:#233447;
+            text-decoration:none;
+            font-size:14px;
         }
-        
-        /* Ajustes responsive */
+        .dropdown-content a:hover { background:#f2f6fa; color:#1a4b8c; }
+
+        /* Footer extendido */
+        footer.site-footer {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 86px;
+            background: linear-gradient(180deg, var(--blue-600), var(--blue-700));
+            border-top: 3px solid rgba(44,106,177,0.9);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            z-index:1000;
+            padding:12px 20px;
+            color: #fff;
+        }
+        footer.site-footer .footer-inner { max-width:1100px; text-align:center; width:100%; }
+        footer.site-footer p { margin:4px 0; color: rgba(255,255,255,0.95); font-size:13px; }
+
+        /* ============ Layout contenido ============ */
+        body.usuario-body, body.invitado-body { background: var(--bg); margin:0; font-family: 'Roboto', Arial, sans-serif; color:#213241; min-height:100vh; }
+        main.main-container {
+            padding-top: calc(72px + 28px);
+            padding-bottom: calc(86px + 20px);
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .container-inner { padding: 20px; }
+
+        /* card info */
+        .info-invitado {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 24px rgba(38,54,80,0.06);
+            border-left: 6px solid #f39c12;
+        }
+        .info-invitado h3 { margin:0 0 8px 0; color:#2c3e50; font-size:18px; }
+        .restricciones-invitado { display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:12px; }
+        .restriccion-item { background:#fbfcfd; padding:12px; border-radius:8px; border:1px solid #eef3f7; }
+
+        /* leyenda */
+        .leyenda-lugares { display:flex; gap:14px; flex-wrap:wrap; padding:12px; margin:12px 0; background:#fff; border-radius:10px; border:1px solid #eef3f7; align-items:center; }
+
+        .item-leyenda { display:flex; gap:8px; align-items:center; font-size:14px; color:#334155; }
+        .cuadro-leyenda { width:18px; height:18px; border-radius:4px; }
+
+        .cuadro-libre { background:#27ae60; }
+        .cuadro-ocupado { background:#e74c3c; }
+        .cuadro-reservado { background:#f39c12; }
+        .cuadro-discapacitado { background:#3498db; }
+        .cuadro-preferente { background:#9b59b6; }
+        .cuadro-motos { background:#16a085; }
+        .cuadro-camiones { background:#8e44ad; }
+
+        /* mapa / zonas */
+        .mapa-estacionamiento { margin-top: 12px; }
+        .zona-contenedor {
+            background: var(--card);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 6px 18px rgba(38,54,80,0.04);
+            border: 1px solid rgba(26,75,140,0.04);
+        }
+        .zona-titulo { font-size:16px; color:#12365a; font-weight:700; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+        .zona-subtitulo { font-size:13px; color:var(--muted); font-weight:600; }
+
+        .zona-restringida { background:#fff7f0; border:1px solid #ffe7cc; padding:10px; border-radius:8px; color:#7a4b00; margin-bottom:10px; font-size:14px; }
+
+        .fila-lugares { display:flex; flex-wrap:wrap; gap:8px; }
+
+        .lugar {
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            width:64px;
+            height:44px;
+            border-radius:8px;
+            font-weight:700;
+            cursor:pointer;
+            transition: transform .12s ease, box-shadow .12s ease;
+            font-size:14px;
+            color:#fff;
+            text-shadow: 0 1px 0 rgba(0,0,0,0.2);
+            position:relative;
+        }
+        .lugar.libre { background:#27ae60; }
+        .lugar.ocupado { background:#e74c3c; cursor:not-allowed; opacity:0.8; }
+        .lugar.reservado { background:#f39c12; }
+        .lugar.mi-reserva::after { content:"★"; position:absolute; top:-8px; right:-8px; background:#f39c12; color:#fff; width:22px; height:22px; display:flex; align-items:center; justify-content:center; border-radius:50%; font-size:12px; }
+        .lugar.general { border: 3px solid rgba(127,140,141,0.12); }
+        .lugar.motos { border: 3px solid rgba(22,160,133,0.12); opacity:0.9; }
+
+        .lugar.libre:hover { transform: translateY(-6px); box-shadow: 0 14px 30px rgba(38,54,80,0.12); z-index: 20; }
+
+        /* mensajes/alerts inline */
+        .mensaje-inline { padding: 12px; border-radius:8px; margin-bottom:12px; font-size:14px; }
+        .mensaje-inline.warn { background:#fff8e1; border-left:4px solid #ffb300; color:#5d4037; }
+
         @media (max-width: 768px) {
-            .lugar {
-                width: 50px;
-                height: 35px;
-                font-size: 10px;
-            }
-            
-            .leyenda-lugares {
-                gap: 10px;
-            }
-            
-            .restricciones-invitado {
-                grid-template-columns: 1fr;
-            }
+            .lugar { width:52px; height:38px; font-size:12px; }
+            header.site-header h1 { font-size:16px; }
+            .usuario-sesion { display:none; } /* simplificar en móvil */
         }
     </style>
 </head>
 <body class="usuario-body invitado-body">
 
-<header>
-    <div class="header-left">
-        <img src="{{ url_for('static', filename='imagenes/plaza_mayor_logo.png') }}" alt="Plaza Mayor" class="logo">
-    </div>
+    <!-- HEADER extendido -->
+    <header class="site-header" role="banner">
+        <div class="header-inner">
+            <div style="width:40px;"></div> <!-- placeholder left so title remains centered -->
+            <h1>Centro Comercial Plaza Mayor - Panel Invitado</h1>
+            <div class="usuario-sesion" aria-hidden="false">
+                <div style="margin-right:8px;" class="bienvenida">Bienvenido, <strong>{{ nombre }}</strong></div>
 
-    <h1>Centro Comercial Plaza Mayor - Panel Invitado</h1>
-
-    <div class="usuario-sesion">
-        <div class="usuario-info">
-            <p class="bienvenida">Bienvenido, <strong>{{ nombre }}</strong>.</p>
-        </div>
-
-        <div class="dropdown">
-            <button class="logout-btn dropbtn">Opciones ▼</button>
-            <div class="dropdown-content" id="dropdown-content">
-                <a href="{{ url_for('dashboards.dashboard_invitado') }}">Dashboard</a>
-                <a href="{{ url_for('tarifas.mostrar_tarifas') }}">Tarifas</a>
-                <a href="#" id="btn-calc-tarifa">Calcular Tarifa</a>
-                <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+                <div class="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <button id="dropbtn" class="dropbtn" aria-controls="dropdown-content" aria-expanded="false">Opciones ▾</button>
+                    <div id="dropdown-content" class="dropdown-content" role="menu" aria-hidden="true">
+                        <a href="{{ url_for('dashboards.dashboard_invitado') }}">Dashboard</a>
+                        <a href="{{ url_for('tarifas.mostrar_tarifas') }}">Tarifas</a>
+                        <a href="#" id="btn-calc-tarifa">Calcular Tarifa</a>
+                        <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-</header>
+    </header>
 
-<main class="main-container">
+    <!-- MAIN -->
+    <main class="main-container" role="main">
+        <div class="container-inner">
+            <!-- Info Invitado -->
+            <section class="info-invitado" aria-labelledby="infoInvitadoTitle">
+                <h3 id="infoInvitadoTitle">Información para Invitados</h3>
+                <div class="restricciones-invitado">
+                    <div class="restriccion-item">
+                        <strong>Tu acceso</strong>
+                        <span>Como invitado, puedes reservar solo en la Zona General.</span>
+                    </div>
+                    <div class="restriccion-item">
+                        <strong>Tarifa</strong>
+                        <span>$25.00 por la primera hora, $15.00 por cada hora adicional.</span>
+                    </div>
+                    <div class="restriccion-item">
+                        <strong>Tiempo de reserva</strong>
+                        <span>Tienes 15 minutos para ocupar el lugar después de reservar.</span>
+                    </div>
+                    <div class="restriccion-item">
+                        <strong>Para más beneficios</strong>
+                        <span>Regístrate como cliente para acceder a zonas preferentes y descuentos.</span>
+                    </div>
+                </div>
+            </section>
 
-    <!-- Información para invitados -->
-    <div class="info-invitado">
-        <h3>Información para Invitados</h3>
-        <div class="restricciones-invitado">
-            <div class="restriccion-item">
-                <strong>Tu acceso</strong>
-                <span>Como invitado, puedes reservar solo en la Zona General.</span>
+            <!-- Leyenda -->
+            <div class="leyenda-lugares" role="list" aria-label="Leyenda de estados">
+                <div class="item-leyenda"><div class="cuadro-leyenda cuadro-libre"></div><span>Libre (puedes reservar)</span></div>
+                <div class="item-leyenda"><div class="cuadro-leyenda cuadro-ocupado"></div><span>Ocupado</span></div>
+                <div class="item-leyenda"><div class="cuadro-leyenda cuadro-reservado"></div><span>Reservado</span></div>
+                <div class="item-leyenda"><div class="cuadro-leyenda cuadro-motos"></div><span>Motos (solo motos)</span></div>
             </div>
-            <div class="restriccion-item">
-                <strong>Tarifa</strong>
-                <span>$25.00 por la primera hora, $15.00 por cada hora adicional.</span>
-            </div>
-            <div class="restriccion-item">
-                <strong>Tiempo de reserva</strong>
-                <span>Tienes 15 minutos para ocupar el lugar después de reservar.</span>
-            </div>
-            <div class="restriccion-item">
-                <strong>Para más beneficios</strong>
-                <span>Regístrate como cliente para acceder a zonas preferentes y descuentos.</span>
-            </div>
-        </div>
-    </div>
 
-    <!-- Leyenda de colores -->
-    <div class="leyenda-lugares">
-        <div class="item-leyenda">
-            <div class="cuadro-leyenda cuadro-libre"></div>
-            <span>Libre (puedes reservar)</span>
-        </div>
-        <div class="item-leyenda">
-            <div class="cuadro-leyenda cuadro-ocupado"></div>
-            <span>Ocupado</span>
-        </div>
-        <div class="item-leyenda">
-            <div class="cuadro-leyenda cuadro-reservado"></div>
-            <span>Reservado</span>
-        </div>
-        <div class="item-leyenda">
-            <div class="cuadro-leyenda cuadro-discapacitado"></div>
-            <span>Discapacitados (restringido)</span>
-        </div>
-        <div class="item-leyenda">
-            <div class="cuadro-leyenda cuadro-preferente"></div>
-            <span>Preferente (restringido)</span>
-        </div>
-        <div class="item-leyenda">
-            <div class="cuadro-leyenda cuadro-motos"></div>
-            <span>Motos (restringido)</span>
-        </div>
-        <div class="item-leyenda">
-            <div class="cuadro-leyenda cuadro-camiones"></div>
-            <span>Camiones (restringido)</span>
-        </div>
-    </div>
+            <!-- MAPA: SOLO Zona General y Zona Motos (el resto se oculta en esta vista) -->
+            <section class="mapa-estacionamiento" aria-label="Mapa de estacionamiento">
 
-    <!-- Mapa del estacionamiento completo -->
-    <div class="mapa-estacionamiento">
-        <h3 class="titulo-bloque">
-            Mapa del Estacionamiento - Centro Comercial Plaza Mayor
-            <span class="subtitulo">Como invitado, solo puedes reservar en Zona General</span>
-        </h3>
+                <!-- Zona General -->
+                <div class="zona-contenedor" id="zona-general">
+                    <div class="zona-titulo">
+                        <span>Zona General - Para Invitados</span>
+                        <span class="zona-subtitulo">Tarifa: $25.00 primera hora</span>
+                    </div>
 
-        <!-- Zona General (70 lugares) -->
-        <div class="zona-contenedor">
-            <div class="zona-titulo">
-                Zona General - Para Invitados
-                <span class="zona-subtitulo">70 lugares - $25.00 primera hora</span>
-            </div>
-            <div class="zona-restringida">
-                ⓘ Como invitado, esta es la única zona donde puedes reservar lugares.
-            </div>
-            {% for fila in range(7) %}
-            <div class="fila-lugares">
-                {% for i in range(10) %}
-                {% set idx = fila * 10 + i %}
-                {% if idx < datos_generales|length %}
-                {% set lugar = datos_generales[idx] %}
-                <div class="lugar {{ lugar.estado }} general {% if lugar.es_mi_reserva %}mi-reserva{% endif %}" 
-                     data-lugar="{{ lugar.numero }}" 
-                     data-tipo="{{ lugar.tipo }}"
-                     data-zona="{{ lugar.zona }}"
-                     title="Lugar {{ lugar.numero }} - General
+                    <div class="zona-restringida" aria-hidden="false">
+                        ⓘ Como invitado, esta es la única zona donde puedes reservar lugares.
+                    </div>
+
+                    <div class="fila-lugares" id="fila-general">
+                        {% for lugar in datos_generales %}
+                        <div class="lugar {{ lugar.estado }} general {% if lugar.es_mi_reserva %}mi-reserva{% endif %}"
+                             data-lugar="{{ lugar.numero }}"
+                             data-tipo="{{ lugar.tipo }}"
+                             data-zona="{{ lugar.zona }}"
+                             title="Lugar {{ lugar.numero }} - General
 Estado: {{ lugar.estado|upper }}
 Tarifa: ${{ lugar.tarifa }}/hora
 {% if lugar.es_mi_reserva %}TU RESERVA - Expira en {{ lugar.tiempo_restante }} min{% endif %}">
-                    {{ lugar.numero }}
+                            {{ lugar.numero }}
+                        </div>
+                        {% endfor %}
+                    </div>
                 </div>
-                {% endif %}
-                {% endfor %}
-            </div>
-            {% endfor %}
-        </div>
 
-        <!-- Zona Discapacitados (10 lugares) -->
-        <div class="zona-contenedor">
-            <div class="zona-titulo">
-                Zona Discapacitados
-                <span class="zona-subtitulo">10 lugares - Gratis (solo con credencial)</span>
-            </div>
-            <div class="zona-restringida">
-                ⓘ Esta zona es exclusiva para personas con discapacidad. Como invitado no puedes reservar aquí.
-            </div>
-            <div class="fila-lugares">
-                {% for fila in range(2) %}
-                {% for i in range(5) %}
-                {% set idx = fila * 5 + i %}
-                {% if idx < datos_discapacitados|length %}
-                {% set lugar = datos_discapacitados[idx] %}
-                <div class="lugar {{ lugar.estado }} discapacitado" 
-                     data-lugar="{{ lugar.numero }}" 
-                     data-tipo="{{ lugar.tipo }}"
-                     data-zona="{{ lugar.zona }}"
-                     title="Lugar {{ lugar.numero }} - Discapacitados
+                <!-- Zona Motos -->
+                <div class="zona-contenedor" id="zona-motos">
+                    <div class="zona-titulo">
+                        <span>Zona Motos</span>
+                        <span class="zona-subtitulo">Tarifa: $15.00/hora (solo motocicletas)</span>
+                    </div>
+
+                    <div class="zona-restringida" aria-hidden="false">
+                        ⓘ Esta zona es exclusiva para motocicletas. Como invitado no puedes reservar aquí (solo visual).
+                    </div>
+
+                    <div class="fila-lugares" id="fila-motos">
+                        {% for lugar in datos_motos %}
+                        <div class="lugar {{ lugar.estado }} motos"
+                             data-lugar="{{ lugar.numero }}"
+                             data-tipo="{{ lugar.tipo }}"
+                             data-zona="{{ lugar.zona }}"
+                             title="Lugar {{ lugar.numero }} - Motos
 Estado: {{ lugar.estado|upper }}
-Tarifa: Gratis
-RESERVADO PARA PERSONAS CON DISCAPACIDAD">
-                    {{ lugar.numero }}
+Tarifa: ${{ lugar.tarifa }}/hora">
+                            {{ lugar.numero }}
+                        </div>
+                        {% endfor %}
+                    </div>
                 </div>
-                {% endif %}
-                {% endfor %}
-                {% if fila == 0 %}
-                <div class="separador-zona"></div>
-                {% endif %}
-                {% endfor %}
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Modal Reserva (igual que antes) -->
+    <div id="reservaModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3>¡Reserva realizada!</h3>
+
+            <div class="info-reserva">
+                <p><strong>Lugar:</strong> <span id="modal-lugar"></span></p>
+                <p><strong>Zona:</strong> <span id="modal-zona"></span></p>
+                <p><strong>Tarifa:</strong> <span id="modal-tarifa"></span></p>
+                <p><strong>Tiempo para ocupar:</strong> <span id="modal-tiempo"></span> minutos</p>
+            </div>
+
+            <p>Tu reserva está activa. Dirígete al lugar lo antes posible.</p>
+            <p class="nota-modal">Si no ocupas el lugar en 15 minutos, la reserva se cancelará automáticamente.</p>
+
+            <div id="contador-reserva">
+                <p>Tiempo restante:</p>
+                <h2 id="tiempo-restante">15:00</h2>
             </div>
         </div>
+    </div>
 
-        <!-- Zona Motos (12 lugares) -->
-        <div class="zona-contenedor">
-            <div class="zona-titulo">
-                Zona Motos
-                <span class="zona-subtitulo">12 lugares - $15.00/hora (solo para motocicletas)</span>
-            </div>
-            <div class="zona-restringida">
-                ⓘ Esta zona es exclusiva para motocicletas. Como invitado no puedes reservar aquí.
-            </div>
-            <div class="fila-lugares">
-                {% for fila in range(2) %}
-                {% for i in range(6) %}
-                {% set idx = fila * 6 + i %}
-                {% if idx < datos_motos|length %}
-                {% set lugar = datos_motos[idx] %}
-                <div class="lugar {{ lugar.estado }} motos" 
-                     data-lugar="{{ lugar.numero }}" 
-                     data-tipo="{{ lugar.tipo }}"
-                     data-zona="{{ lugar.zona }}"
-                     title="Lugar {{ lugar.numero }} - Motos
-Estado: {{ lugar.estado|upper }}
-Tarifa: ${{ lugar.tarifa }}/hora
-RESERVADO PARA MOTOCICLETAS">
-                    {{ lugar.numero }}
+    <!-- Modal Calcular Tarifa -->
+    <div id="tarifaModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3>Calcular Tarifa</h3>
+
+            <div class="form-tarifa">
+                <div class="form-group">
+                    <label for="tipo-vehiculo">Tipo de Vehículo:</label>
+                    <select id="tipo-vehiculo" class="form-control">
+                        <option value="auto">Auto</option>
+                        <option value="moto">Moto</option>
+                        <option value="camion">Camión</option>
+                    </select>
                 </div>
-                {% endif %}
-                {% endfor %}
-                {% if fila == 0 %}
-                <div class="separador-zona"></div>
-                {% endif %}
-                {% endfor %}
-            </div>
-        </div>
 
-        <!-- Zona Preferente (20 lugares) -->
-        <div class="zona-contenedor">
-            <div class="zona-titulo">
-                Zona Preferente
-                <span class="zona-subtitulo">20 lugares - $10.00/hora - Proveedores/Empleados</span>
-            </div>
-            <div class="zona-restringida">
-                ⓘ Esta zona es exclusiva para clientes preferentes (proveedores/empleados). Como invitado no puedes reservar aquí.
-            </div>
-            <div class="fila-lugares">
-                {% for fila in range(2) %}
-                {% for i in range(10) %}
-                {% set idx = fila * 10 + i %}
-                {% if idx < datos_preferentes|length %}
-                {% set lugar = datos_preferentes[idx] %}
-                <div class="lugar {{ lugar.estado }} preferente" 
-                     data-lugar="{{ lugar.numero }}" 
-                     data-tipo="{{ lugar.tipo }}"
-                     data-zona="{{ lugar.zona }}"
-                     title="Lugar {{ lugar.numero }} - Preferente
-Estado: {{ lugar.estado|upper }}
-Tarifa: ${{ lugar.tarifa }}/hora
-RESERVADO PARA CLIENTES PREFERENTES">
-                    {{ lugar.numero }}
+                <div class="form-group">
+                    <label for="horas-estadia">Horas de estadía:</label>
+                    <input type="number" id="horas-estadia" class="form-control" min="1" max="24" value="1">
                 </div>
-                {% endif %}
-                {% endfor %}
-                {% if fila == 0 %}
-                <div class="separador-zona"></div>
-                {% endif %}
-                {% endfor %}
-            </div>
-        </div>
 
-        <!-- Zona Camiones (5 lugares) -->
-        <div class="zona-contenedor">
-            <div class="zona-titulo">
-                Zona Camiones de Carga
-                <span class="zona-subtitulo">5 lugares - Reservado para carga</span>
-            </div>
-            <div class="zona-restringida">
-                ⓘ Esta zona es exclusiva para camiones de carga. Como invitado no puedes reservar aquí.
-            </div>
-            <div class="fila-lugares">
-                {% for lugar in datos_camiones %}
-                <div class="lugar {{ lugar.estado }} camiones" 
-                     data-lugar="{{ lugar.numero }}" 
-                     data-tipo="{{ lugar.tipo }}"
-                     data-zona="{{ lugar.zona }}"
-                     title="Lugar {{ lugar.numero }} - Camiones Carga
-Estado: {{ lugar.estado|upper }}
-RESERVADO PARA CAMIONES DE CARGA">
-                    {{ lugar.numero }}
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="descuento-tienda">
+                        ¿Tienes compra en tienda? (15% descuento - solo clientes registrados)
+                    </label>
                 </div>
-                {% endfor %}
+
+                <button id="btn-calcular" class="logout-btn" style="background-color:#27ae60; color:#fff; border:none; padding:10px 12px; border-radius:6px;">Calcular</button>
+
+                <div id="resultado-tarifa" style="margin-top: 20px; display: none;">
+                    <h4>Resultado:</h4>
+                    <p><strong>Costo total:</strong> $<span id="costo-total">0.00</span></p>
+                    <p><strong>Descuento:</strong> $<span id="descuento">0.00</span> (solo para clientes registrados)</p>
+                    <p><strong>A pagar:</strong> $<span id="a-pagar">0.00</span></p>
+                </div>
             </div>
         </div>
     </div>
 
-</main>
-
-<!-- Modal para reserva -->
-<div id="reservaModal" class="modal" style="display:none;">
-    <div class="modal-content">
-        <span class="close-btn">&times;</span>
-        <h3>¡Reserva realizada!</h3>
-        
-        <div class="info-reserva">
-            <p><strong>Lugar:</strong> <span id="modal-lugar"></span></p>
-            <p><strong>Zona:</strong> <span id="modal-zona"></span></p>
-            <p><strong>Tarifa:</strong> <span id="modal-tarifa"></span></p>
-            <p><strong>Tiempo para ocupar:</strong> <span id="modal-tiempo"></span> minutos</p>
+    <!-- FOOTER extendido -->
+    <footer class="site-footer" role="contentinfo">
+        <div class="footer-inner">
+            <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
+            <p>Desarrollado para el curso de Tecnologías de la Información II</p>
+            <p>Patria, Ciencia y Trabajo.</p>
         </div>
-        
-        <p>Tu reserva está activa. Dirígete al lugar lo antes posible.</p>
-        <p class="nota-modal">Si no ocupas el lugar en 15 minutos, la reserva se cancelará automáticamente.</p>
-        
-        <div id="contador-reserva">
-            <p>Tiempo restante:</p>
-            <h2 id="tiempo-restante">15:00</h2>
-        </div>
-    </div>
-</div>
-
-<!-- Modal para calcular tarifa -->
-<div id="tarifaModal" class="modal" style="display:none;">
-    <div class="modal-content">
-        <span class="close-btn">&times;</span>
-        <h3>Calcular Tarifa</h3>
-        
-        <div class="form-tarifa">
-            <div class="form-group">
-                <label for="tipo-vehiculo">Tipo de Vehículo:</label>
-                <select id="tipo-vehiculo" class="form-control">
-                    <option value="auto">Auto</option>
-                    <option value="moto">Moto</option>
-                    <option value="camion">Camión</option>
-                </select>
-            </div>
-            
-            <div class="form-group">
-                <label for="horas-estadia">Horas de estadía:</label>
-                <input type="number" id="horas-estadia" class="form-control" min="1" max="24" value="1">
-            </div>
-            
-            <div class="form-group">
-                <label>
-                    <input type="checkbox" id="descuento-tienda">
-                    ¿Tienes compra en tienda? (15% descuento - solo clientes registrados)
-                </label>
-            </div>
-            
-            <button id="btn-calcular" class="logout-btn" style="background-color: #27ae60;">Calcular</button>
-            
-            <div id="resultado-tarifa" style="margin-top: 20px; display: none;">
-                <h4>Resultado:</h4>
-                <p><strong>Costo total:</strong> $<span id="costo-total">0.00</span></p>
-                <p><strong>Descuento:</strong> $<span id="descuento">0.00</span> (solo para clientes registrados)</p>
-                <p><strong>A pagar:</strong> $<span id="a-pagar">0.00</span></p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<footer class="footer">
-    <div class="footer-container">
-        <div class="footer-section">
-            <h4>Centro Comercial Plaza Mayor</h4>
-            <p>Av. Principal #123, Zona Comercial<br>
-            Toluca, Estado de México, C.P. 50100</p>
-        </div>
-        <div class="footer-section">
-            <h4>Horarios</h4>
-            <p>Lunes a Viernes: 8:00 - 22:00<br>
-            Sábados y Domingos: 9:00 - 23:00<br>
-            Estacionamiento: 24/7</p>
-        </div>
-        <div class="footer-section">
-            <h4>Contacto</h4>
-            <p>Teléfono: 722 123 4567<br>
-            Email: info@plazamayor.com.mx<br>
-            Soporte: soporte@plazamayor.com.mx</p>
-        </div>
-    </div>
-    <div class="footer-bottom">
-        <p>© 2024 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
-        <p>Desarrollado para el curso de Tecnologías de la Información II</p>
-    </div>
-</footer>
+    </footer>
 
 <script>
-// Variables globales
+/* ==== Mantengo toda la lógica original, solo ajusté comportamiento del dropdown ==== */
+
 const modal = document.getElementById("reservaModal");
 const modalTarifa = document.getElementById("tarifaModal");
 const closeBtns = document.getElementsByClassName("close-btn");
@@ -577,55 +409,38 @@ let lugarReservado = null;
 let tiempoReserva = 900; // 15 minutos en segundos
 let usuarioTieneReserva = false;
 
-// Funciones auxiliares
-function showAlert(message) {
-    alert(message);
-}
+/* Helper: mostrar alert simple */
+function showAlert(message) { alert(message); }
 
-function openModal() { 
-    modal.style.display = "block"; 
-}
+/* Modales */
+function openModal() { modal.style.display = "block"; }
+function closeModal() { modal.style.display = "none"; if (countdownInterval) clearInterval(countdownInterval); }
+function openTarifaModal() { modalTarifa.style.display = "block"; }
+function closeTarifaModal() { modalTarifa.style.display = "none"; }
 
-function closeModal() { 
-    modal.style.display = "none"; 
-    if (countdownInterval) clearInterval(countdownInterval);
-}
-
-function openTarifaModal() {
-    modalTarifa.style.display = "block";
-}
-
-function closeTarifaModal() {
-    modalTarifa.style.display = "none";
-}
-
-// Configurar cierre de modales
+/* cerrar por boton */
 for (let btn of closeBtns) {
     btn.onclick = function() {
-        if (this.closest('#reservaModal')) closeModal();
-        if (this.closest('#tarifaModal')) closeTarifaModal();
+        const parent = this.closest('.modal');
+        if (parent && parent.id === 'reservaModal') closeModal();
+        if (parent && parent.id === 'tarifaModal') closeTarifaModal();
     };
 }
 
-window.onclick = function(event) {
-    if (event.target == modal) closeModal();
-    if (event.target == modalTarifa) closeTarifaModal();
-};
+/* No cerramos dropdown al click fuera: solo toggle con el botón */
 
-// Contador de tiempo de reserva
+/* Contador */
 function startCountdown(duration) {
     let timer = duration;
     const display = document.getElementById('tiempo-restante');
-    
+
     if (countdownInterval) clearInterval(countdownInterval);
 
     countdownInterval = setInterval(function() {
         let minutes = Math.floor(timer / 60);
         let seconds = timer % 60;
-
-        minutes = minutes < 10 ? "0" + minutes : minutes;
-        seconds = seconds < 10 ? "0" + seconds : seconds;
-
+        minutes = minutes < 10 ? "0"+minutes : minutes;
+        seconds = seconds < 10 ? "0"+seconds : seconds;
         display.textContent = minutes + ":" + seconds;
 
         if (--timer < 0) {
@@ -640,29 +455,26 @@ function startCountdown(duration) {
     }, 1000);
 }
 
-// Verificar si el usuario ya tiene una reserva
+/* Verificar reserva del usuario */
 function verificarReservaUsuario() {
     $.get("{{ url_for('reservas.obtener_reserva_activa') }}", function(data) {
         if (data.success && data.tiene_reserva) {
             lugarReservado = data.lugar_reservado;
             usuarioTieneReserva = true;
-            
-            // Verificar si la reserva es en zona general (invitados solo pueden en general)
+
             if (data.zona && data.zona !== 'general') {
                 showAlert("Advertencia: Tienes una reserva en una zona no permitida para invitados.");
             }
-            
-            // Mostrar modal con la reserva activa
+
             $('#modal-lugar').text(data.lugar_reservado);
             $('#modal-zona').text(data.zona || 'General');
             $('#modal-tarifa').text('$' + (data.tarifa || '25.00') + '/hora');
             $('#modal-tiempo').text(Math.floor(data.tiempo_restante / 60));
-            
+
             startCountdown(data.tiempo_restante);
             openModal();
             startPolling(data.lugar_reservado);
-            
-            // Marcar visualmente el lugar reservado
+
             $(`.lugar[data-lugar='${data.lugar_reservado}']`).addClass('mi-reserva');
         }
     }).fail(function() {
@@ -670,15 +482,13 @@ function verificarReservaUsuario() {
     });
 }
 
-// Polling para verificar estado de la reserva
+/* Polling reserva */
 function startPolling(numLugar) {
     if (pollingInterval) clearInterval(pollingInterval);
-    
+
     pollingInterval = setInterval(function() {
         $.get("{{ url_for('reservas.verificar_reserva', num_lugar=0) }}".replace('0', numLugar), function(data) {
             if (data.success) {
-                const lugarDiv = $(`.lugar[data-lugar='${numLugar}']`);
-                
                 if (data.estado === 'ocupado') {
                     clearInterval(pollingInterval);
                     clearInterval(countdownInterval);
@@ -696,60 +506,49 @@ function startPolling(numLugar) {
                     showAlert(`Tu reserva en el lugar ${numLugar} ha expirado.`);
                     actualizarMapa();
                 } else if (data.estado === 'reservado') {
-                    // Actualizar contador si hay cambios
-                    const currentTime = parseInt(document.getElementById('tiempo-restante').textContent.split(':')[0]) * 60 + 
-                                       parseInt(document.getElementById('tiempo-restante').textContent.split(':')[1]);
+                    const current = document.getElementById('tiempo-restante').textContent.split(':');
+                    const currentTime = parseInt(current[0]) * 60 + parseInt(current[1]);
                     if (Math.abs(currentTime - data.tiempo_restante) > 5) {
                         startCountdown(data.tiempo_restante);
                     }
                 }
             }
         });
-    }, 5000); // Verificar cada 5 segundos
+    }, 5000);
 }
 
-// Actualizar mapa de lugares
+/* Actualizar mapa (usa endpoint original) */
 function actualizarMapa() {
     $.get("{{ url_for('api.api_estacionamiento') }}", function(data) {
         if (data && data.lugares) {
             data.lugares.forEach(function(lugar) {
                 const elemento = $(`.lugar[data-lugar='${lugar.numero_lugar}']`);
                 if (elemento.length === 0) return;
-                
-                // Actualizar estado
+
                 elemento.removeClass('libre reservado ocupado');
                 elemento.addClass(lugar.estado);
-                
-                // Actualizar tooltip
+
                 let titulo = `Lugar ${lugar.numero_lugar} - ${lugar.tipo_lugar.charAt(0).toUpperCase() + lugar.tipo_lugar.slice(1)}\n`;
                 titulo += `Estado: ${lugar.estado.toUpperCase()}\n`;
                 titulo += `Tarifa: ${lugar.tarifa_hora > 0 ? '$' + lugar.tarifa_hora + '/hora' : 'Gratis'}`;
-                
-                if (lugar.reservado_para) {
-                    titulo += `\nReservado para: ${lugar.reservado_para}`;
-                }
-                
+
+                if (lugar.reservado_para) titulo += `\nReservado para: ${lugar.reservado_para}`;
+
                 elemento.attr('title', titulo);
-                
-                // Si es la reserva del usuario actual
-                if (lugarReservado == lugar.numero_lugar) {
-                    elemento.addClass('mi-reserva');
-                } else {
-                    elemento.removeClass('mi-reserva');
-                }
+
+                if (lugarReservado == lugar.numero_lugar) elemento.addClass('mi-reserva');
+                else elemento.removeClass('mi-reserva');
             });
         }
-    }).fail(function() {
-        console.error("Error al obtener datos del estacionamiento.");
-    });
+    }).fail(function() { console.error("Error al obtener datos del estacionamiento."); });
 }
 
-// Calcular tarifa
+/* Calcular tarifa (igual que antes) */
 function calcularTarifa() {
     const tipoVehiculo = $('#tipo-vehiculo').val();
     const horas = $('#horas-estadia').val();
     const tieneDescuento = $('#descuento-tienda').is(':checked');
-    
+
     $.ajax({
         url: "{{ url_for('tarifas.calcular_tarifa') }}",
         type: 'POST',
@@ -762,8 +561,6 @@ function calcularTarifa() {
         success: function(response) {
             if (response.success) {
                 $('#costo-total').text(response.monto_total.toFixed(2));
-                
-                // Invitados no tienen descuento
                 if (tieneDescuento) {
                     $('#descuento').text('0.00');
                     $('#a-pagar').text(response.monto_total.toFixed(2));
@@ -772,47 +569,38 @@ function calcularTarifa() {
                     $('#descuento').text('0.00');
                     $('#a-pagar').text(response.monto_total.toFixed(2));
                 }
-                
                 $('#resultado-tarifa').show();
             } else {
                 showAlert('Error al calcular tarifa: ' + response.message);
             }
         },
-        error: function() {
-            showAlert('Error de conexión al calcular tarifa.');
-        }
+        error: function() { showAlert('Error de conexión al calcular tarifa.'); }
     });
 }
 
-// Inicialización
+/* ==== Inicialización jQuery ==== */
 $(document).ready(function() {
-    // Verificar reserva al cargar
     verificarReservaUsuario();
-    
-    // Actualizar mapa periódicamente
     actualizarMapa();
     setInterval(actualizarMapa, 10000);
-    
-    // Configurar clic en lugares - SOLO lugares generales libres
-    $('.lugar.general.libre').on('click', function() {
+
+    // Clic en lugares: SOLO generales libres permiten reservar
+    $(document).on('click', '.lugar.general.libre', function() {
         const lugarDiv = $(this);
         const numeroLugar = lugarDiv.data('lugar');
         const tipoLugar = lugarDiv.data('tipo');
         const zonaLugar = lugarDiv.data('zona');
-        
-        // Verificar si ya tiene reserva
+
         if (usuarioTieneReserva) {
             showAlert(`Ya tienes una reserva activa en el lugar ${lugarReservado}. Solo puedes tener una reserva a la vez.`);
             return;
         }
-        
-        // Verificar que sea zona general (invitados solo pueden en general)
+
         if (tipoLugar !== 'general') {
             showAlert('Como invitado, solo puedes reservar en la Zona General.');
             return;
         }
-        
-        // Solicitar reserva
+
         $.ajax({
             url: "{{ url_for('reservas.reservar_lugar') }}",
             type: 'POST',
@@ -822,18 +610,16 @@ $(document).ready(function() {
                 if (response.success) {
                     lugarReservado = numeroLugar;
                     usuarioTieneReserva = true;
-                    
-                    // Actualizar modal
+
                     $('#modal-lugar').text(numeroLugar);
                     $('#modal-zona').text(zonaLugar || 'General');
                     $('#modal-tarifa').text('$' + (response.tarifa || '25.00') + '/hora');
                     $('#modal-tiempo').text('15');
-                    
-                    startCountdown(900); // 15 minutos
+
+                    startCountdown(900);
                     openModal();
                     startPolling(numeroLugar);
-                    
-                    // Marcar lugar
+
                     lugarDiv.addClass('mi-reserva');
                     actualizarMapa();
                 } else {
@@ -842,66 +628,65 @@ $(document).ready(function() {
             },
             error: function(xhr) {
                 let message = 'Error en el servidor. Intenta de nuevo.';
-                if (xhr.responseJSON && xhr.responseJSON.message) {
-                    message = xhr.responseJSON.message;
-                }
+                if (xhr.responseJSON && xhr.responseJSON.message) message = xhr.responseJSON.message;
                 showAlert('Error: ' + message);
             }
         });
     });
-    
-    // Configurar menú dropdown
-    $('.dropbtn').on('click', function(e) {
-        e.preventDefault();
-        $('#dropdown-content').toggle();
+
+    // Click en zonas restringidas muestra mensaje
+    $(document).on('click', '.lugar.motos, .lugar.discapacitado, .lugar.preferente, .lugar.camiones', function() {
+        const tipoLugar = $(this).data('tipo');
+        let mensaje = '';
+        switch(tipoLugar) {
+            case 'discapacitado': mensaje = 'Esta zona es exclusiva para personas con discapacidad. Como invitado no puedes reservar aquí.'; break;
+            case 'preferente': mensaje = 'Esta zona es exclusiva para clientes preferentes (proveedores/empleados). Como invitado no puedes reservar aquí.'; break;
+            case 'motos': mensaje = 'Esta zona es exclusiva para motocicletas. Como invitado no puedes reservar aquí.'; break;
+            case 'camion_carga': mensaje = 'Esta zona es exclusiva para camiones de carga. Como invitado no puedes reservar aquí.'; break;
+            default: mensaje = 'Como invitado, solo puedes reservar en la Zona General.';
+        }
+        showAlert(mensaje);
     });
-    
-    // Cerrar dropdown al hacer clic fuera
-    $(document).on('click', function(e) {
-        if (!$(e.target).closest('.dropdown').length) {
-            $('#dropdown-content').hide();
+
+    // Dropdown: toggle y se mantiene hasta nuevo click en el botón
+    $('#dropbtn').on('click', function(e) {
+        e.preventDefault();
+        const dd = $('#dropdown-content');
+        const isOpen = dd.hasClass('open');
+        if (isOpen) {
+            dd.removeClass('open').attr('aria-hidden','true');
+            $(this).attr('aria-expanded','false');
+        } else {
+            dd.addClass('open').attr('aria-hidden','false');
+            $(this).attr('aria-expanded','true');
         }
     });
-    
-    // Calcular tarifa
+
+    // No cerramos dropdown con click fuera: el requerimiento fue dejarlo abierto hasta que se presione otra vez.
+
+    // Botón calcular tarifa (abre modal)
     $('#btn-calc-tarifa').on('click', function(e) {
         e.preventDefault();
         openTarifaModal();
     });
-    
-    $('#btn-calcular').on('click', calcularTarifa);
-    
-    // Enter en el campo de horas también calcula
+
+    $('#btn-calcular').on('click', function(e) {
+        e.preventDefault();
+        calcularTarifa();
+    });
+
     $('#horas-estadia').on('keypress', function(e) {
-        if (e.which === 13) {
-            calcularTarifa();
+        if (e.which === 13) { e.preventDefault(); calcularTarifa(); }
+    });
+
+    // Enter en campos de modales o cierre por escape (mejor experiencia)
+    $(document).on('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeModal();
+            closeTarifaModal();
         }
     });
-    
-    // Mostrar mensaje al intentar hacer clic en zonas restringidas
-    $('.lugar.discapacitado, .lugar.preferente, .lugar.motos, .lugar.camiones').on('click', function() {
-        const tipoLugar = $(this).data('tipo');
-        let mensaje = '';
-        
-        switch(tipoLugar) {
-            case 'discapacitado':
-                mensaje = 'Esta zona es exclusiva para personas con discapacidad. Como invitado no puedes reservar aquí.';
-                break;
-            case 'preferente':
-                mensaje = 'Esta zona es exclusiva para clientes preferentes (proveedores/empleados). Como invitado no puedes reservar aquí.';
-                break;
-            case 'motos':
-                mensaje = 'Esta zona es exclusiva para motocicletas. Como invitado no puedes reservar aquí.';
-                break;
-            case 'camion_carga':
-                mensaje = 'Esta zona es exclusiva para camiones de carga. Como invitado no puedes reservar aquí.';
-                break;
-            default:
-                mensaje = 'Como invitado, solo puedes reservar en la Zona General.';
-        }
-        
-        showAlert(mensaje);
-    });
+
 });
 </script>
 </body>

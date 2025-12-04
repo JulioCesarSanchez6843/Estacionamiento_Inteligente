@@ -533,9 +533,6 @@ def obtener_reserva_activa_cliente(id_cliente):
         cursor.close()
         conexion.close()
 
-# Las demás funciones permanecen igual (dashboard_preferente, dashboard_discapacitado, etc.)
-# Solo cambiaremos las funciones que tienen el mismo patrón
-
 @dashboards_bp.route('/dashboard_preferente')
 def dashboard_preferente():
     """Dashboard para clientes preferentes"""
@@ -560,16 +557,126 @@ def dashboard_preferente():
         info_cliente.setdefault('placa', 'No registrada')
         info_cliente.setdefault('tipo_vehiculo', 'Auto')
     
-    # Cargar lugares por zona (mismo proceso que dashboard_cliente)
+    # Cargar lugares por zona
     lugares_por_zona = cargar_lugares_por_zona()
     
-    # Si no hay lugares, usar datos de ejemplo (similar a dashboard_cliente)
+    # Si no hay lugares en la BD, crear datos de ejemplo
     if not lugares_por_zona:
-        # ... (crear datos de ejemplo como en dashboard_cliente)
-        pass
+        lugares_por_zona = {
+            'General': [],
+            'Discapacitados': [],
+            'Motos': [],
+            'Preferente': [],
+            'Camiones Carga': []
+        }
+        
+        # Crear 70 lugares GENERALES
+        for i in range(1, 71):
+            estado = 'libre' if i % 7 != 0 else 'ocupado'
+            lugares_por_zona['General'].append({
+                'numero': f'{i}',
+                'estado': estado,
+                'tipo': 'general',
+                'zona': 'General',
+                'tarifa': 25.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 10 lugares DISCAPACITADOS
+        for i in range(1, 11):
+            estado = 'libre' if i % 3 != 0 else 'ocupado'
+            lugares_por_zona['Discapacitados'].append({
+                'numero': f'{i+100}',
+                'estado': estado,
+                'tipo': 'discapacitado',
+                'zona': 'Discapacitados',
+                'tarifa': 0.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 12 lugares MOTOS
+        for i in range(1, 13):
+            estado = 'libre' if i % 4 != 0 else 'ocupado'
+            lugares_por_zona['Motos'].append({
+                'numero': f'{i+200}',
+                'estado': estado,
+                'tipo': 'motos',
+                'zona': 'Motos',
+                'tarifa': 15.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 20 lugares PREFERENTES
+        for i in range(1, 21):
+            estado = 'libre' if i % 5 != 0 else 'ocupado'
+            lugares_por_zona['Preferente'].append({
+                'numero': f'{i+300}',
+                'estado': estado,
+                'tipo': 'preferente',
+                'zona': 'Preferente',
+                'tarifa': 10.00,
+                'reservado_para': 'Reservado para proveedores/empleados'
+            })
+        
+        # Crear 5 lugares CAMIONES
+        for i in range(1, 6):
+            estado = 'libre' if i != 2 else 'ocupado'
+            lugares_por_zona['Camiones Carga'].append({
+                'numero': f'{i+400}',
+                'estado': estado,
+                'tipo': 'camion_carga',
+                'zona': 'Camiones Carga',
+                'tarifa': 0.00,
+                'reservado_para': 'Reservado para camiones de carga'
+            })
     
-    # Preparar datos para el template (similar a dashboard_cliente)
-    # ...
+    # Preparar datos para cada zona
+    datos_generales = []
+    datos_discapacitados = []
+    datos_motos = []
+    datos_preferentes = []
+    datos_camiones = []
+    
+    # Verificar si el cliente tiene reserva activa
+    reserva_activa = obtener_reserva_activa_cliente(id_cliente)
+    lugar_reservado = reserva_activa['numero_lugar'] if reserva_activa else None
+    
+    # Función para formatear lugar
+    def formatear_lugar(lugar_dict, es_mi_reserva=False):
+        return {
+            'numero': lugar_dict['numero'],
+            'estado': lugar_dict['estado'],
+            'tipo': lugar_dict['tipo'],
+            'zona': lugar_dict['zona'],
+            'tarifa': lugar_dict['tarifa'],
+            'es_mi_reserva': es_mi_reserva,
+            'tiempo_restante': 15 if es_mi_reserva else 0
+        }
+    
+    # Procesar lugares preferentes (prioridad para clientes preferentes)
+    if 'Preferente' in lugares_por_zona:
+        for lugar in lugares_por_zona['Preferente']:
+            es_mi_reserva = (lugar['numero'] == lugar_reservado)
+            datos_preferentes.append(formatear_lugar(lugar, es_mi_reserva))
+    
+    # Procesar lugares generales (también disponibles para preferentes)
+    if 'General' in lugares_por_zona:
+        for lugar in lugares_por_zona['General']:
+            es_mi_reserva = (lugar['numero'] == lugar_reservado)
+            datos_generales.append(formatear_lugar(lugar, es_mi_reserva))
+    
+    # Procesar otras zonas (solo para mostrar)
+    if 'Discapacitados' in lugares_por_zona:
+        for lugar in lugares_por_zona['Discapacitados']:
+            datos_discapacitados.append(formatear_lugar(lugar))
+    
+    if 'Motos' in lugares_por_zona:
+        for lugar in lugares_por_zona['Motos']:
+            datos_motos.append(formatear_lugar(lugar))
+    
+    if 'Camiones Carga' in lugares_por_zona:
+        for lugar in lugares_por_zona['Camiones Carga']:
+            datos_camiones.append(formatear_lugar(lugar))
     
     # Verificar horario
     horario_abierto = verificar_horario_apertura()
@@ -578,8 +685,12 @@ def dashboard_preferente():
         'dashboard_preferente.html',
         nombre=nombre_cliente,
         cliente_info=info_cliente,
+        datos_generales=datos_generales,
+        datos_discapacitados=datos_discapacitados,
+        datos_motos=datos_motos,
+        datos_preferentes=datos_preferentes,
+        datos_camiones=datos_camiones,
         horario_abierto=horario_abierto
-        # ... otros parámetros
     )
 
 @dashboards_bp.route('/dashboard_discapacitado')
@@ -606,8 +717,126 @@ def dashboard_discapacitado():
         info_cliente.setdefault('placa', 'No registrada')
         info_cliente.setdefault('tipo_vehiculo', 'Auto')
     
-    # Cargar lugares por zona (mismo proceso)
-    # ...
+    # Cargar lugares por zona
+    lugares_por_zona = cargar_lugares_por_zona()
+    
+    # Si no hay lugares en la BD, crear datos de ejemplo
+    if not lugares_por_zona:
+        lugares_por_zona = {
+            'General': [],
+            'Discapacitados': [],
+            'Motos': [],
+            'Preferente': [],
+            'Camiones Carga': []
+        }
+        
+        # Crear 70 lugares GENERALES
+        for i in range(1, 71):
+            estado = 'libre' if i % 7 != 0 else 'ocupado'
+            lugares_por_zona['General'].append({
+                'numero': f'{i}',
+                'estado': estado,
+                'tipo': 'general',
+                'zona': 'General',
+                'tarifa': 25.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 10 lugares DISCAPACITADOS
+        for i in range(1, 11):
+            estado = 'libre' if i % 3 != 0 else 'ocupado'
+            lugares_por_zona['Discapacitados'].append({
+                'numero': f'{i+100}',
+                'estado': estado,
+                'tipo': 'discapacitado',
+                'zona': 'Discapacitados',
+                'tarifa': 0.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 12 lugares MOTOS
+        for i in range(1, 13):
+            estado = 'libre' if i % 4 != 0 else 'ocupado'
+            lugares_por_zona['Motos'].append({
+                'numero': f'{i+200}',
+                'estado': estado,
+                'tipo': 'motos',
+                'zona': 'Motos',
+                'tarifa': 15.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 20 lugares PREFERENTES
+        for i in range(1, 21):
+            estado = 'libre' if i % 5 != 0 else 'ocupado'
+            lugares_por_zona['Preferente'].append({
+                'numero': f'{i+300}',
+                'estado': estado,
+                'tipo': 'preferente',
+                'zona': 'Preferente',
+                'tarifa': 10.00,
+                'reservado_para': 'Reservado para proveedores/empleados'
+            })
+        
+        # Crear 5 lugares CAMIONES
+        for i in range(1, 6):
+            estado = 'libre' if i != 2 else 'ocupado'
+            lugares_por_zona['Camiones Carga'].append({
+                'numero': f'{i+400}',
+                'estado': estado,
+                'tipo': 'camion_carga',
+                'zona': 'Camiones Carga',
+                'tarifa': 0.00,
+                'reservado_para': 'Reservado para camiones de carga'
+            })
+    
+    # Preparar datos para cada zona
+    datos_generales = []
+    datos_discapacitados = []
+    datos_motos = []
+    datos_preferentes = []
+    datos_camiones = []
+    
+    # Verificar si el cliente tiene reserva activa
+    reserva_activa = obtener_reserva_activa_cliente(id_cliente)
+    lugar_reservado = reserva_activa['numero_lugar'] if reserva_activa else None
+    
+    # Función para formatear lugar
+    def formatear_lugar(lugar_dict, es_mi_reserva=False):
+        return {
+            'numero': lugar_dict['numero'],
+            'estado': lugar_dict['estado'],
+            'tipo': lugar_dict['tipo'],
+            'zona': lugar_dict['zona'],
+            'tarifa': lugar_dict['tarifa'],
+            'es_mi_reserva': es_mi_reserva,
+            'tiempo_restante': 15 if es_mi_reserva else 0
+        }
+    
+    # Procesar lugares discapacitados (prioridad)
+    if 'Discapacitados' in lugares_por_zona:
+        for lugar in lugares_por_zona['Discapacitados']:
+            es_mi_reserva = (lugar['numero'] == lugar_reservado)
+            datos_discapacitados.append(formatear_lugar(lugar, es_mi_reserva))
+    
+    # Procesar lugares generales (también disponibles)
+    if 'General' in lugares_por_zona:
+        for lugar in lugares_por_zona['General']:
+            es_mi_reserva = (lugar['numero'] == lugar_reservado)
+            datos_generales.append(formatear_lugar(lugar, es_mi_reserva))
+    
+    # Procesar otras zonas (solo para mostrar)
+    if 'Motos' in lugares_por_zona:
+        for lugar in lugares_por_zona['Motos']:
+            datos_motos.append(formatear_lugar(lugar))
+    
+    if 'Preferente' in lugares_por_zona:
+        for lugar in lugares_por_zona['Preferente']:
+            datos_preferentes.append(formatear_lugar(lugar))
+    
+    if 'Camiones Carga' in lugares_por_zona:
+        for lugar in lugares_por_zona['Camiones Carga']:
+            datos_camiones.append(formatear_lugar(lugar))
     
     # Verificar horario
     horario_abierto = verificar_horario_apertura()
@@ -616,11 +845,461 @@ def dashboard_discapacitado():
         'dashboard_discapacitado.html',
         nombre=nombre_cliente,
         cliente_info=info_cliente,
+        datos_generales=datos_generales,
+        datos_discapacitados=datos_discapacitados,
+        datos_motos=datos_motos,
+        datos_preferentes=datos_preferentes,
+        datos_camiones=datos_camiones,
         horario_abierto=horario_abierto
-        # ... otros parámetros
     )
 
-# Funciones de API (mantener igual)
+@dashboards_bp.route('/dashboard_invitado')
+def dashboard_invitado():
+    """Dashboard para invitados temporales"""
+    if 'rol' not in session or session['rol'] != 'invitado':
+        flash('Acceso denegado. Solo invitados pueden acceder.', 'danger')
+        return redirect(url_for('auth.inicio'))
+    
+    # Obtener información del invitado
+    nombre_invitado = session.get('nombre', 'Invitado')
+    correo_invitado = session.get('correo', 'No especificado')
+    
+    # Cargar lugares por zona
+    lugares_por_zona = cargar_lugares_por_zona()
+    
+    # Si no hay lugares en la BD, crear datos de ejemplo
+    if not lugares_por_zona:
+        lugares_por_zona = {
+            'General': [],
+            'Discapacitados': [],
+            'Motos': [],
+            'Preferente': [],
+            'Camiones Carga': []
+        }
+        
+        # Crear 70 lugares GENERALES
+        for i in range(1, 71):
+            estado = 'libre' if i % 7 != 0 else 'ocupado'
+            lugares_por_zona['General'].append({
+                'numero': f'{i}',
+                'estado': estado,
+                'tipo': 'general',
+                'zona': 'General',
+                'tarifa': 25.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 10 lugares DISCAPACITADOS
+        for i in range(1, 11):
+            estado = 'libre' if i % 3 != 0 else 'ocupado'
+            lugares_por_zona['Discapacitados'].append({
+                'numero': f'{i+100}',
+                'estado': estado,
+                'tipo': 'discapacitado',
+                'zona': 'Discapacitados',
+                'tarifa': 0.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 12 lugares MOTOS
+        for i in range(1, 13):
+            estado = 'libre' if i % 4 != 0 else 'ocupado'
+            lugares_por_zona['Motos'].append({
+                'numero': f'{i+200}',
+                'estado': estado,
+                'tipo': 'motos',
+                'zona': 'Motos',
+                'tarifa': 15.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 20 lugares PREFERENTES
+        for i in range(1, 21):
+            estado = 'libre' if i % 5 != 0 else 'ocupado'
+            lugares_por_zona['Preferente'].append({
+                'numero': f'{i+300}',
+                'estado': estado,
+                'tipo': 'preferente',
+                'zona': 'Preferente',
+                'tarifa': 10.00,
+                'reservado_para': 'Reservado para proveedores/empleados'
+            })
+        
+        # Crear 5 lugares CAMIONES
+        for i in range(1, 6):
+            estado = 'libre' if i != 2 else 'ocupado'
+            lugares_por_zona['Camiones Carga'].append({
+                'numero': f'{i+400}',
+                'estado': estado,
+                'tipo': 'camion_carga',
+                'zona': 'Camiones Carga',
+                'tarifa': 0.00,
+                'reservado_para': 'Reservado para camiones de carga'
+            })
+    
+    # Preparar datos para cada zona
+    datos_generales = []
+    datos_discapacitados = []
+    datos_motos = []
+    datos_preferentes = []
+    datos_camiones = []
+    
+    # Función para formatear lugar
+    def formatear_lugar(lugar_dict):
+        return {
+            'numero': lugar_dict['numero'],
+            'estado': lugar_dict['estado'],
+            'tipo': lugar_dict['tipo'],
+            'zona': lugar_dict['zona'],
+            'tarifa': lugar_dict['tarifa'],
+            'es_mi_reserva': False,  # Invitados no pueden tener reservas
+            'tiempo_restante': 0
+        }
+    
+    # Procesar todas las zonas (invitados pueden ver todas pero solo reservar en general)
+    if 'General' in lugares_por_zona:
+        for lugar in lugares_por_zona['General']:
+            datos_generales.append(formatear_lugar(lugar))
+    
+    if 'Discapacitados' in lugares_por_zona:
+        for lugar in lugares_por_zona['Discapacitados']:
+            datos_discapacitados.append(formatear_lugar(lugar))
+    
+    if 'Motos' in lugares_por_zona:
+        for lugar in lugares_por_zona['Motos']:
+            datos_motos.append(formatear_lugar(lugar))
+    
+    if 'Preferente' in lugares_por_zona:
+        for lugar in lugares_por_zona['Preferente']:
+            datos_preferentes.append(formatear_lugar(lugar))
+    
+    if 'Camiones Carga' in lugares_por_zona:
+        for lugar in lugares_por_zona['Camiones Carga']:
+            datos_camiones.append(formatear_lugar(lugar))
+    
+    # Verificar horario
+    horario_abierto = verificar_horario_apertura()
+    
+    return render_template(
+        'dashboard_invitado.html',
+        nombre=nombre_invitado,
+        correo=correo_invitado,
+        datos_generales=datos_generales,
+        datos_discapacitados=datos_discapacitados,
+        datos_motos=datos_motos,
+        datos_preferentes=datos_preferentes,
+        datos_camiones=datos_camiones,
+        horario_abierto=horario_abierto
+    )
+
+@dashboards_bp.route('/dashboard_motos')
+def dashboard_motos():
+    """Dashboard para motos"""
+    if 'rol' not in session or session['rol'] != 'motos':
+        flash('Acceso denegado. Solo motos pueden acceder.', 'danger')
+        return redirect(url_for('auth.inicio'))
+    
+    # Obtener información del cliente
+    id_cliente = session.get('id_cliente')
+    nombre_cliente = session.get('nombre', 'Cliente Moto')
+    info_cliente = obtener_info_cliente(id_cliente)
+    
+    # Verificar si la información del cliente existe
+    if not info_cliente:
+        info_cliente = {
+            'tipo_cliente': 'motos',
+            'placa': 'No registrada',
+            'tipo_vehiculo': 'Moto'
+        }
+    else:
+        info_cliente.setdefault('tipo_cliente', 'motos')
+        info_cliente.setdefault('placa', 'No registrada')
+        info_cliente.setdefault('tipo_vehiculo', 'Moto')
+    
+    # Cargar lugares por zona
+    lugares_por_zona = cargar_lugares_por_zona()
+    
+    # Si no hay lugares en la BD, crear datos de ejemplo
+    if not lugares_por_zona:
+        lugares_por_zona = {
+            'General': [],
+            'Discapacitados': [],
+            'Motos': [],
+            'Preferente': [],
+            'Camiones Carga': []
+        }
+        
+        # Crear 70 lugares GENERALES
+        for i in range(1, 71):
+            estado = 'libre' if i % 7 != 0 else 'ocupado'
+            lugares_por_zona['General'].append({
+                'numero': f'{i}',
+                'estado': estado,
+                'tipo': 'general',
+                'zona': 'General',
+                'tarifa': 25.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 10 lugares DISCAPACITADOS
+        for i in range(1, 11):
+            estado = 'libre' if i % 3 != 0 else 'ocupado'
+            lugares_por_zona['Discapacitados'].append({
+                'numero': f'{i+100}',
+                'estado': estado,
+                'tipo': 'discapacitado',
+                'zona': 'Discapacitados',
+                'tarifa': 0.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 12 lugares MOTOS
+        for i in range(1, 13):
+            estado = 'libre' if i % 4 != 0 else 'ocupado'
+            lugares_por_zona['Motos'].append({
+                'numero': f'{i+200}',
+                'estado': estado,
+                'tipo': 'motos',
+                'zona': 'Motos',
+                'tarifa': 15.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 20 lugares PREFERENTES
+        for i in range(1, 21):
+            estado = 'libre' if i % 5 != 0 else 'ocupado'
+            lugares_por_zona['Preferente'].append({
+                'numero': f'{i+300}',
+                'estado': estado,
+                'tipo': 'preferente',
+                'zona': 'Preferente',
+                'tarifa': 10.00,
+                'reservado_para': 'Reservado para proveedores/empleados'
+            })
+        
+        # Crear 5 lugares CAMIONES
+        for i in range(1, 6):
+            estado = 'libre' if i != 2 else 'ocupado'
+            lugares_por_zona['Camiones Carga'].append({
+                'numero': f'{i+400}',
+                'estado': estado,
+                'tipo': 'camion_carga',
+                'zona': 'Camiones Carga',
+                'tarifa': 0.00,
+                'reservado_para': 'Reservado para camiones de carga'
+            })
+    
+    # Preparar datos para cada zona
+    datos_generales = []
+    datos_discapacitados = []
+    datos_motos = []
+    datos_preferentes = []
+    datos_camiones = []
+    
+    # Verificar si el cliente tiene reserva activa
+    reserva_activa = obtener_reserva_activa_cliente(id_cliente)
+    lugar_reservado = reserva_activa['numero_lugar'] if reserva_activa else None
+    
+    # Función para formatear lugar
+    def formatear_lugar(lugar_dict, es_mi_reserva=False):
+        return {
+            'numero': lugar_dict['numero'],
+            'estado': lugar_dict['estado'],
+            'tipo': lugar_dict['tipo'],
+            'zona': lugar_dict['zona'],
+            'tarifa': lugar_dict['tarifa'],
+            'es_mi_reserva': es_mi_reserva,
+            'tiempo_restante': 15 if es_mi_reserva else 0
+        }
+    
+    # Procesar lugares motos (prioridad)
+    if 'Motos' in lugares_por_zona:
+        for lugar in lugares_por_zona['Motos']:
+            es_mi_reserva = (lugar['numero'] == lugar_reservado)
+            datos_motos.append(formatear_lugar(lugar, es_mi_reserva))
+    
+    # Procesar lugares generales (también disponibles)
+    if 'General' in lugares_por_zona:
+        for lugar in lugares_por_zona['General']:
+            es_mi_reserva = (lugar['numero'] == lugar_reservado)
+            datos_generales.append(formatear_lugar(lugar, es_mi_reserva))
+    
+    # Procesar otras zonas (solo para mostrar)
+    if 'Discapacitados' in lugares_por_zona:
+        for lugar in lugares_por_zona['Discapacitados']:
+            datos_discapacitados.append(formatear_lugar(lugar))
+    
+    if 'Preferente' in lugares_por_zona:
+        for lugar in lugares_por_zona['Preferente']:
+            datos_preferentes.append(formatear_lugar(lugar))
+    
+    if 'Camiones Carga' in lugares_por_zona:
+        for lugar in lugares_por_zona['Camiones Carga']:
+            datos_camiones.append(formatear_lugar(lugar))
+    
+    # Verificar horario
+    horario_abierto = verificar_horario_apertura()
+    
+    return render_template(
+        'dashboard_motos.html',
+        nombre=nombre_cliente,
+        cliente_info=info_cliente,
+        datos_generales=datos_generales,
+        datos_discapacitados=datos_discapacitados,
+        datos_motos=datos_motos,
+        datos_preferentes=datos_preferentes,
+        datos_camiones=datos_camiones,
+        horario_abierto=horario_abierto
+    )
+
+@dashboards_bp.route('/dashboard_camiones')
+def dashboard_camiones():
+    """Dashboard para camiones de carga"""
+    if 'rol' not in session or session['rol'] != 'camiones':
+        flash('Acceso denegado. Solo camiones pueden acceder.', 'danger')
+        return redirect(url_for('auth.inicio'))
+    
+    # Obtener información del conductor
+    nombre_conductor = session.get('nombre', 'Conductor')
+    empresa = session.get('empresa', 'No especificada')
+    
+    # Crear info_cliente para el template
+    info_conductor = {
+        'tipo_cliente': 'camiones',
+        'placa': session.get('placa', 'No registrada'),
+        'tipo_vehiculo': 'Camión',
+        'empresa': empresa
+    }
+    
+    # Cargar lugares por zona
+    lugares_por_zona = cargar_lugares_por_zona()
+    
+    # Si no hay lugares en la BD, crear datos de ejemplo
+    if not lugares_por_zona:
+        lugares_por_zona = {
+            'General': [],
+            'Discapacitados': [],
+            'Motos': [],
+            'Preferente': [],
+            'Camiones Carga': []
+        }
+        
+        # Crear 70 lugares GENERALES
+        for i in range(1, 71):
+            estado = 'libre' if i % 7 != 0 else 'ocupado'
+            lugares_por_zona['General'].append({
+                'numero': f'{i}',
+                'estado': estado,
+                'tipo': 'general',
+                'zona': 'General',
+                'tarifa': 25.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 10 lugares DISCAPACITADOS
+        for i in range(1, 11):
+            estado = 'libre' if i % 3 != 0 else 'ocupado'
+            lugares_por_zona['Discapacitados'].append({
+                'numero': f'{i+100}',
+                'estado': estado,
+                'tipo': 'discapacitado',
+                'zona': 'Discapacitados',
+                'tarifa': 0.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 12 lugares MOTOS
+        for i in range(1, 13):
+            estado = 'libre' if i % 4 != 0 else 'ocupado'
+            lugares_por_zona['Motos'].append({
+                'numero': f'{i+200}',
+                'estado': estado,
+                'tipo': 'motos',
+                'zona': 'Motos',
+                'tarifa': 15.00,
+                'reservado_para': ''
+            })
+        
+        # Crear 20 lugares PREFERENTES
+        for i in range(1, 21):
+            estado = 'libre' if i % 5 != 0 else 'ocupado'
+            lugares_por_zona['Preferente'].append({
+                'numero': f'{i+300}',
+                'estado': estado,
+                'tipo': 'preferente',
+                'zona': 'Preferente',
+                'tarifa': 10.00,
+                'reservado_para': 'Reservado para proveedores/empleados'
+            })
+        
+        # Crear 5 lugares CAMIONES
+        for i in range(1, 6):
+            estado = 'libre' if i != 2 else 'ocupado'
+            lugares_por_zona['Camiones Carga'].append({
+                'numero': f'{i+400}',
+                'estado': estado,
+                'tipo': 'camion_carga',
+                'zona': 'Camiones Carga',
+                'tarifa': 0.00,
+                'reservado_para': 'Reservado para camiones de carga'
+            })
+    
+    # Preparar datos para cada zona
+    datos_generales = []
+    datos_discapacitados = []
+    datos_motos = []
+    datos_preferentes = []
+    datos_camiones = []
+    
+    # Función para formatear lugar
+    def formatear_lugar(lugar_dict):
+        return {
+            'numero': lugar_dict['numero'],
+            'estado': lugar_dict['estado'],
+            'tipo': lugar_dict['tipo'],
+            'zona': lugar_dict['zona'],
+            'tarifa': lugar_dict['tarifa'],
+            'es_mi_reserva': False,
+            'tiempo_restante': 0
+        }
+    
+    # Procesar todas las zonas
+    if 'General' in lugares_por_zona:
+        for lugar in lugares_por_zona['General']:
+            datos_generales.append(formatear_lugar(lugar))
+    
+    if 'Discapacitados' in lugares_por_zona:
+        for lugar in lugares_por_zona['Discapacitados']:
+            datos_discapacitados.append(formatear_lugar(lugar))
+    
+    if 'Motos' in lugares_por_zona:
+        for lugar in lugares_por_zona['Motos']:
+            datos_motos.append(formatear_lugar(lugar))
+    
+    if 'Preferente' in lugares_por_zona:
+        for lugar in lugares_por_zona['Preferente']:
+            datos_preferentes.append(formatear_lugar(lugar))
+    
+    if 'Camiones Carga' in lugares_por_zona:
+        for lugar in lugares_por_zona['Camiones Carga']:
+            datos_camiones.append(formatear_lugar(lugar))
+    
+    # Verificar horario
+    horario_abierto = verificar_horario_apertura()
+    
+    return render_template(
+        'dashboard_camiones.html',
+        nombre=nombre_conductor,
+        empresa=empresa,
+        cliente_info=info_conductor,
+        datos_generales=datos_generales,
+        datos_discapacitados=datos_discapacitados,
+        datos_motos=datos_motos,
+        datos_preferentes=datos_preferentes,
+        datos_camiones=datos_camiones,
+        horario_abierto=horario_abierto
+    )
+
 @dashboards_bp.route('/actualizar_estado_lugar/<numero_lugar>/<estado>')
 def actualizar_estado_lugar(numero_lugar, estado):
     """Endpoint para actualizar el estado de un lugar (solo administradores)"""

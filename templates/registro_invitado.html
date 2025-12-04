@@ -1,334 +1,302 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <meta charset="UTF-8">
     <title>Estacionamiento - Plaza Mayor - Acceso de Invitado</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Iconos y estilos base -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+
     <style>
-        body.login-body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-            justify-content: center;
-            align-items: center;
+        :root {
+            --blue-700: #1a4b8c;
+            --blue-600: #2c6ab1;
+            --white: #ffffff;
         }
 
+        /* reset mínimo */
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; font-family: 'Roboto', Arial, sans-serif; }
+
+        /* Header extendido (barra azul superior) */
+        header.site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 72px;
+            background: linear-gradient(180deg, var(--blue-700), var(--blue-600));
+            border-bottom: 3px solid rgba(44,106,177,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        header.site-header h1 {
+            margin: 0;
+            color: var(--white);
+            font-size: 20px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+        }
+
+        /* Footer extendido (barra azul inferior) */
+        footer.site-footer {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 84px;
+            background: linear-gradient(180deg, var(--blue-600), var(--blue-700));
+            border-top: 3px solid rgba(44,106,177,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            z-index: 1000;
+            padding: 12px 20px;
+            text-align: center;
+        }
+        footer.site-footer .footer-inner { max-width: 1100px; width: 100%; }
+        footer.site-footer p { margin: 4px 0; font-size: 14px; color: rgba(255,255,255,0.95); }
+
+        /* Contenido: dar espacio para header/footer fijos */
+        main.page {
+            min-height: calc(100vh - 72px - 84px);
+            padding-top: calc(72px + 28px);
+            padding-bottom: calc(84px + 20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f4f6f8;
+        }
+
+        /* Card centrada */
         .login-wrapper {
             width: 100%;
-            max-width: 450px;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
-            padding: 40px;
-            margin: 20px;
-        }
-
-        .login-logos {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            margin-bottom: 30px;
-        }
-
-        .login-logos img {
-            height: 80px;
-            width: auto;
-            object-fit: contain;
+            max-width: 520px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(38,54,80,0.08);
+            padding: 28px;
+            border: 1px solid rgba(26,75,140,0.04);
         }
 
         .login-header-text {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 18px;
         }
-
         .login-header-text h1 {
-            font-size: 1.8em;
-            color: #333;
-            margin-bottom: 10px;
-            font-weight: 600;
+            margin: 0;
+            font-size: 20px;
+            color: #0f3550;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
         }
-
         .sistema-subtitulo {
-            font-size: 1.2em;
-            color: #666;
-            margin-bottom: 20px;
+            margin: 6px 0 0 0;
+            color: #475569;
+            font-size: 14px;
         }
 
-        .login-flash-success {
-            background-color: #e8f5e9;
-            color: #2e7d32;
-            padding: 12px 20px;
+        .info-box {
+            background-color: #e9f5ff;
+            border-left: 4px solid #2196f3;
+            padding: 14px;
+            margin-bottom: 18px;
             border-radius: 8px;
-            margin-bottom: 20px;
-            border-left: 4px solid #2e7d32;
             font-size: 0.95em;
+            color: #133b63;
         }
+        .info-box h3 { margin: 0 0 8px 0; font-size: 1.05em; color: #0f5aa8; }
+        .info-box ul { margin: 0; padding-left: 18px; }
+        .info-box li { margin-bottom: 6px; }
 
-        .login-flash-danger {
-            background-color: #ffebee;
-            color: #c62828;
-            padding: 12px 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border-left: 4px solid #c62828;
-            font-size: 0.95em;
-        }
-
-        .login-error {
-            background-color: #ffebee;
-            color: #c62828;
-            padding: 12px 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border-left: 4px solid #c62828;
-            font-size: 0.95em;
-        }
-
-        .login-form {
-            margin-bottom: 30px;
-        }
-
+        /* Formularios */
         .login-form label {
             display: block;
-            margin-bottom: 8px;
-            color: #555;
-            font-weight: 500;
-            font-size: 0.95em;
+            margin-bottom: 6px;
+            color: #233447;
+            font-weight: 600;
+            font-size: 0.95rem;
         }
 
         .login-form input {
             width: 100%;
-            padding: 12px 15px;
-            margin-bottom: 20px;
-            border: 2px solid #e0e0e0;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            border: 1px solid #d1dbe6;
             border-radius: 8px;
-            font-size: 16px;
-            transition: border 0.3s ease;
+            font-size: 15px;
+            transition: border 0.18s ease, box-shadow 0.18s ease;
             box-sizing: border-box;
         }
 
         .login-form input:focus {
             outline: none;
-            border-color: #764ba2;
-            box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.1);
+            border-color: #2c6ab1;
+            box-shadow: 0 6px 18px rgba(44,106,177,0.08);
         }
 
         .login-form button {
             width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            padding: 12px 14px;
+            background: linear-gradient(180deg,#2c6ab1,#1a4b8c);
+            color: #fff;
             border: none;
             border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
+            font-size: 15px;
+            font-weight: 700;
             cursor: pointer;
-            transition: all 0.3s ease;
-            margin-bottom: 15px;
         }
-
         .login-form button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 7px 14px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 10px 26px rgba(26,75,140,0.14);
         }
 
         .registro-text {
             text-align: center;
             color: #666;
-            margin-top: 20px;
-            padding-top: 20px;
+            margin-top: 16px;
+            padding-top: 18px;
             border-top: 1px solid #eee;
+            font-size: 0.95em;
         }
 
         .registro-link {
-            color: #764ba2;
+            color: #1a4b8c;
+            font-weight: 700;
             text-decoration: none;
-            font-weight: 600;
         }
+        .registro-link:hover { text-decoration: underline; }
 
-        .registro-link:hover {
-            text-decoration: underline;
-        }
-
-        .info-box {
-            background-color: #e3f2fd;
-            border-left: 4px solid #2196f3;
-            padding: 15px;
-            margin-bottom: 25px;
+        .login-flash-success, .login-flash-danger, .login-error {
+            padding: 12px 14px;
             border-radius: 8px;
-            font-size: 0.9em;
+            margin-bottom: 14px;
+            font-size: 0.95em;
         }
+        .login-flash-success { background-color: #e8f5e9; color: #2e7d32; border-left: 4px solid #2e7d32; }
+        .login-flash-danger, .login-error { background-color: #fff0f0; color: #7a1919; border-left: 4px solid #c62828; }
 
-        .info-box h3 {
-            margin-top: 0;
-            color: #1565c0;
-            font-size: 1.1em;
-            margin-bottom: 10px;
-        }
-
-        .info-box ul {
-            margin: 0;
-            padding-left: 20px;
-        }
-
-        .info-box li {
-            margin-bottom: 5px;
-            color: #333;
-        }
-
-        .login-footer {
-            text-align: center;
-            color: white;
-            margin-top: 30px;
-            padding: 20px;
-            font-size: 0.9em;
-        }
-
-        .footer-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .footer-text {
-            margin-bottom: 10px;
-            font-weight: 500;
-        }
-
-        .aviso-privacidad {
-            color: white;
-            text-decoration: none;
-            transition: opacity 0.3s ease;
-        }
-
-        .aviso-privacidad:hover {
-            opacity: 0.8;
-            text-decoration: underline;
-        }
-
-        @media (max-width: 480px) {
-            .login-wrapper {
-                padding: 25px;
-                margin: 15px;
-            }
-
-            .login-logos img {
-                height: 60px;
-            }
-
-            .login-header-text h1 {
-                font-size: 1.5em;
-            }
-
-            .sistema-subtitulo {
-                font-size: 1em;
-            }
+        @media (max-width: 600px) {
+            header.site-header { height: 64px; }
+            footer.site-footer { height: 100px; padding: 10px; }
+            main.page { padding-top: calc(64px + 18px); padding-bottom: calc(100px + 18px); }
+            .login-wrapper { padding: 18px; margin: 12px; }
         }
     </style>
 </head>
-<body class="login-body">
+<body>
 
-<div class="login-wrapper">
-    <div class="login-logos">
-        <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" alt="UAEMex" class="logo-uaemex">
-        <img src="{{ url_for('static', filename='imagenes/fi.png') }}" alt="FI" class="logo-fi">
-    </div>
+    <!-- HEADER extendido arriba -->
+    <header class="site-header" role="banner">
+        <h1>Centro Comercial Plaza Mayor - Sistema de Estacionamiento</h1>
+    </header>
 
-    <div class="login-container">
-        <div class="login-header-text">
-            <h1>Solicitar Acceso Temporal</h1>
-            <p class="sistema-subtitulo">Estacionamiento Plaza Mayor</p>
-        </div>
+    <!-- MAIN: contenido centrado entre header y footer -->
+    <main class="page" role="main" aria-labelledby="tituloInvitado">
+        <div class="login-wrapper" role="region" aria-label="Acceso temporal invitado">
+            <div class="login-header-text">
+                <h1 id="tituloInvitado">Solicitar Acceso Temporal</h1>
+                <p class="sistema-subtitulo">Estacionamiento Plaza Mayor</p>
+            </div>
 
-        <div class="info-box">
-            <h3>Información importante:</h3>
-            <ul>
-                <li>Recibirás un enlace de acceso en tu correo electrónico</li>
-                <li>El enlace tendrá una validez de 30 minutos</li>
-                <li>Acceso limitado a funcionalidades básicas</li>
-                <li>No se requiere registro permanente</li>
-            </ul>
-        </div>
+            <div class="info-box" aria-hidden="false">
+                <h3>Información importante:</h3>
+                <ul>
+                    <li>Recibirás un enlace de acceso en tu correo electrónico</li>
+                    <li>El enlace tendrá una validez de 30 minutos</li>
+                    <li>Acceso limitado a funcionalidades básicas</li>
+                    <li>No se requiere registro permanente</li>
+                </ul>
+            </div>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="login-flash-{{ category }}">{{ message }}</div>
-                {% endfor %}
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="login-flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% if error %}
+                <div class="login-error" role="alert">{{ error }}</div>
             {% endif %}
-        {% endwith %}
 
-        {% if error %}
-        <div class="login-error">{{ error }}</div>
-        {% endif %}
+            <form action="{{ url_for('auth.registrar_invitado') }}" method="post" class="login-form" novalidate>
+                <label for="nombre">Nombre completo:</label>
+                <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan Pérez López" required>
 
-        <form action="{{ url_for('auth.registrar_invitado') }}" method="post" class="login-form">
-            <label for="nombre">Nombre completo:</label>
-            <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan Pérez López" required>
+                <label for="correo">Correo electrónico:</label>
+                <input type="email" id="correo" name="correo" placeholder="ejemplo@correo.com" required>
 
-            <label for="correo">Correo electrónico:</label>
-            <input type="email" id="correo" name="correo" placeholder="ejemplo@correo.com" required>
-            
-            <button type="submit">
-                <i class="fas fa-paper-plane" style="margin-right: 8px;"></i>
-                Enviar enlace de acceso
-            </button>
-        </form>
+                <button type="submit">
+                    <i class="fas fa-paper-plane" style="margin-right: 8px;"></i>
+                    Enviar enlace de acceso
+                </button>
+            </form>
 
-        <p class="registro-text">
-            ¿Ya tienes una cuenta? 
-            <a href="{{ url_for('auth.inicio') }}" class="registro-link">Inicia sesión aquí</a>
-            <br>
-            ¿Eres cliente frecuente? 
-            <a href="{{ url_for('auth.registro') }}" class="registro-link">Regístrate permanentemente</a>
-        </p>
-    </div>
-</div>
+            <p class="registro-text">
+                ¿Ya tienes una cuenta?
+                <a href="{{ url_for('auth.inicio') }}" class="registro-link">Inicia sesión aquí</a>
+                <br>
+                ¿Eres cliente frecuente?
+                <a href="{{ url_for('auth.registro') }}" class="registro-link">Regístrate permanentemente</a>
+            </p>
+        </div>
+    </main>
 
-<footer class="login-footer">
-    <div class="footer-content">
-        <p class="footer-text">Patria, Ciencia y Trabajo.</p>
-        <a href="https://www.uaemex.mx/avisos/Aviso_Privacidad.pdf" target="_blank" class="aviso-privacidad">
-            Aviso de privacidad.
-        </a>
-    </div>
-</footer>
+    <!-- FOOTER extendido abajo -->
+    <footer class="site-footer" role="contentinfo">
+        <div class="footer-inner">
+            <p>Patria, Ciencia y Trabajo.</p>
+            <p><a href="https://www.uaemex.mx/avisos/Aviso_Privacidad.pdf" target="_blank" style="color:rgba(255,255,255,0.95); text-decoration:underline;">Aviso de privacidad</a></p>
+            <p style="margin-top:6px;">© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente.</p>
+        </div>
+    </footer>
 
-<script>
-// Validación básica del formulario
-document.querySelector('.login-form').addEventListener('submit', function(event) {
-    const nombre = document.getElementById('nombre').value.trim();
-    const correo = document.getElementById('correo').value.trim();
-    
-    if (nombre.length < 3) {
-        alert('Por favor, ingresa tu nombre completo (mínimo 3 caracteres).');
-        event.preventDefault();
-        return;
-    }
-    
-    if (!correo.includes('@') || !correo.includes('.')) {
-        alert('Por favor, ingresa un correo electrónico válido.');
-        event.preventDefault();
-        return;
-    }
-    
-    // Opcional: Mostrar mensaje de "enviando"
-    const button = document.querySelector('.login-form button');
-    const originalText = button.innerHTML;
-    button.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right: 8px;"></i> Enviando...';
-    button.disabled = true;
-    
-    // Restaurar después de 5 segundos por si falla
-    setTimeout(() => {
-        button.innerHTML = originalText;
-        button.disabled = false;
-    }, 5000);
-});
-</script>
+    <script>
+    // Validación básica del formulario (misma lógica que tenías, sin cambios)
+    (function () {
+        'use strict';
 
+        var form = document.querySelector('.login-form');
+        if (form) {
+            form.addEventListener('submit', function(event) {
+                var nombre = document.getElementById('nombre').value.trim();
+                var correo = document.getElementById('correo').value.trim();
+
+                if (nombre.length < 3) {
+                    alert('Por favor, ingresa tu nombre completo (mínimo 3 caracteres).');
+                    event.preventDefault();
+                    return;
+                }
+
+                if (!correo.includes('@') || !correo.includes('.')) {
+                    alert('Por favor, ingresa un correo electrónico válido.');
+                    event.preventDefault();
+                    return;
+                }
+
+                // Mostrar mensaje de "enviando"
+                var button = form.querySelector('button[type="submit"]');
+                if (button) {
+                    var originalText = button.innerHTML;
+                    button.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right: 8px;"></i> Enviando...';
+                    button.disabled = true;
+
+                    // Restaurar después de 5 segundos por si falla
+                    setTimeout(function() {
+                        button.innerHTML = originalText;
+                        button.disabled = false;
+                    }, 5000);
+                }
+            });
+        }
+    }());
+    </script>
 </body>
 </html>

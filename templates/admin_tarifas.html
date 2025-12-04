@@ -10,11 +10,74 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
 
     <style>
-        /* Layout que fuerza footer abajo */
-        html, body {
-            height: 100%;
-            margin: 0;
+        /* --- Encabezado tipo Admin (copiado y aplicado) --- */
+        header {
+            background-color: #1a4b8c !important;
+            border-bottom: 3px solid #2c6ab1 !important;
+            display: flex;
+            align-items: center;
+            padding: 15px 30px;
         }
+        .header-left { width: 200px; }
+        .logo { display: none; }
+        header h1 {
+            flex: 1;
+            text-align: center;
+            color: white !important;
+            margin: 0;
+            font-size: 24px;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .usuario-sesion {
+            width: 260px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+        }
+        .usuario-info { margin-right: 8px; text-align: right; }
+        .bienvenida { color: white; margin: 0; font-size: 14px; }
+        .logout-btn, .dropbtn {
+            background-color: #f1c40f !important; /* amarillo */
+            border: 1px solid #f39c12 !important;
+            color: #1a1a1a;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .logout-btn:hover, .dropbtn:hover {
+            background-color: #f39c12 !important;
+            color: #fff;
+        }
+        .dropdown { position: relative; display: inline-block; }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: white;
+            min-width: 220px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.18);
+            z-index: 1000;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            overflow: hidden;
+        }
+        .dropdown-content.show { display: block; }
+        .dropdown-content a {
+            color: #333;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            border-bottom: 1px solid #f2f4f7;
+            font-size: 14px;
+        }
+        .dropdown-content a:hover { background-color: #f7fbff; color: #1a4b8c; }
+        .dropdown-content a:last-child { border-bottom: none; }
+
+        /* Layout que fuerza footer abajo */
+        html, body { height: 100%; margin: 0; }
         body {
             display: flex;
             flex-direction: column;
@@ -24,25 +87,9 @@
             color: #2c3e50;
         }
 
-        header {
-            background-color: #1a4b8c;
-            border-bottom: 3px solid #2c6ab1;
-            padding: 15px 24px;
-            display: flex;
-            align-items: center;
-        }
-        header h1 {
-            margin: 0;
-            font-family: 'Montserrat', sans-serif;
-            color: #fff;
-            font-size: 20px;
-            text-align: center;
+        /* Contenedor principal */
+        main.container {
             flex: 1;
-        }
-
-        /* Contenedor principal flexible */
-        .container {
-            flex: 1;                 /* empuja el footer hacia abajo */
             max-width: 1150px;
             margin: 18px auto;
             background: white;
@@ -51,6 +98,7 @@
             box-shadow: 0 6px 14px rgba(0,0,0,0.06);
         }
 
+        /* Toolbar */
         .toolbar {
             display:flex;
             justify-content: space-between;
@@ -59,28 +107,50 @@
             flex-wrap:wrap;
             margin-bottom:14px;
         }
-        .toolbar h2 { margin:0; color:#004d40; }
+        .toolbar h2 { margin:0; color:#004d40; font-size:1.1rem; }
 
+        /* BOTONES AMARILLOS (solicitados) */
         .btn-agregar {
             display:inline-flex;
             gap:8px;
             align-items:center;
-            background:#00796b;
-            color:white;
+            background: linear-gradient(180deg,#f1c40f,#f39c12);
+            color:#1a1a1a;
             padding:8px 12px;
             border-radius:8px;
             text-decoration:none;
-            font-weight:600;
+            font-weight:700;
             border:none;
             cursor:pointer;
+            box-shadow: 0 6px 14px rgba(243,156,18,0.18);
         }
-        .btn-refrescar { background:#004d40; }
+        .btn-agregar i { color: rgba(0,0,0,0.6); }
+        .btn-agregar:hover { transform: translateY(-2px); opacity: 0.95; }
 
+        .btn-refrescar {
+            display:inline-flex;
+            gap:8px;
+            align-items:center;
+            background: linear-gradient(180deg,#f7d08a,#f1c40f);
+            color:#1a1a1a;
+            padding:8px 12px;
+            border-radius:8px;
+            text-decoration:none;
+            font-weight:700;
+            border:none;
+            cursor:pointer;
+            box-shadow: 0 6px 14px rgba(241,196,15,0.12);
+            margin-left:8px;
+        }
+        .btn-refrescar:hover { transform: translateY(-2px); opacity: 0.95; }
+
+        /* Flash area */
         .flash-area { margin:10px 0; }
         .flash { padding:10px; border-radius:8px; margin-bottom:8px; font-weight:600; }
         .flash.success { background:#d4edda; color:#155724; border:1px solid #c3e6cb; }
         .flash.danger  { background:#f8d7da; color:#721c24; border:1px solid #f5c6cb; }
 
+        /* Tabla */
         .tabla-tarifas { width:100%; border-collapse:collapse; margin-top:8px; }
         .tabla-tarifas thead th {
             background:#004d40; color:white; text-transform:uppercase; padding:10px; font-size:0.82rem; text-align:center;
@@ -94,7 +164,7 @@
         .acciones { display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; }
         .acciones a, .acciones button {
             display:inline-flex; align-items:center; gap:8px;
-            padding:6px 10px; border-radius:6px; text-decoration:none; color:white; font-weight:600; cursor:pointer; border:none;
+            padding:6px 10px; border-radius:6px; text-decoration:none; color:white; font-weight:700; cursor:pointer; border:none;
         }
         .btn-editar { background:#2980b9; }
         .btn-eliminar { background:#c0392b; }
@@ -126,7 +196,7 @@
             margin-top:12px; width:100%; background:#00796b; color:white; padding:10px; border-radius:8px; border:none; font-weight:700; cursor:pointer;
         }
 
-        /* Footer (forzado abajo con margin-top:auto en su contenedor natural) */
+        /* Footer estilo admin */
         footer {
             margin-top: auto;
             background-color: #1a4b8c;
@@ -140,21 +210,49 @@
         @media (max-width:720px) {
             .acciones { flex-direction:column; }
             .modal-contenido { padding:12px; }
+            .usuario-sesion { width: 100%; justify-content: center; }
+            header { flex-direction: column; gap:10px; text-align:center; padding:14px; }
         }
     </style>
 </head>
 <body>
 
+    <!-- ========== HEADER (igual al admin) ========== -->
     <header>
+        <div class="header-left">
+            <!-- Logo (oculto según tu preferencia) -->
+        </div>
+
         <h1>Centro Comercial Plaza Mayor - Gestión de Tarifas</h1>
+
+        <div class="usuario-sesion">
+            <div class="usuario-info">
+                <p class="bienvenida">Bienvenido, <strong>{{ nombre_admin }}</strong>.</p>
+            </div>
+
+            <div class="dropdown">
+                <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
+                <div class="dropdown-content" id="dropdown-content">
+                    <a href="{{ url_for('dashboards.dashboard_admin') }}">Dashboard</a>
+                    <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
+                    <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
+                    <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
+                    <a href="{{ url_for('admin.tabla_administradores') }}">Administradores</a>
+                    <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
+                    <a href="{{ url_for('admin.admin_tarifas') }}">Tarifas</a>
+                    <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+                </div>
+            </div>
+        </div>
     </header>
+    <!-- ================================================ -->
 
     <main class="container" role="main">
         <div class="toolbar">
             <h2>Listado de Tarifas</h2>
             <div>
                 <button class="btn-agregar" id="btnAbrirModal"><i class="fa fa-plus"></i> Nueva tarifa</button>
-                <a class="btn-agregar btn-refrescar" href="{{ url_for('admin.admin_tarifas') }}"><i class="fa fa-refresh"></i> Refrescar</a>
+                <a class="btn-refrescar" href="{{ url_for('admin.admin_tarifas') }}"><i class="fa fa-refresh"></i> Refrescar</a>
             </div>
         </div>
 
@@ -195,6 +293,7 @@
                         {% set pct = tarifa.get('porcentaje_descuento_tienda') or tarifa.get('porcentaje_descuento') or 0 %}
                         {% set vd = tarifa.get('vigente_desde') %}
                         {% set vh = tarifa.get('vigente_hasta') %}
+                        {% set activo_val = tarifa.get('activo') %}
                         <tr>
                             <td>{{ id }}</td>
                             <td class="txt-left">{{ tipo }}</td>
@@ -204,7 +303,7 @@
                             <td>{{ (pct is not none) and ((pct*100)|round(0) ~ '%') or '0%' }}</td>
                             <td>{{ vd or 'N/A' }}</td>
                             <td>{{ vh or 'N/A' }}</td>
-                            <td>{{ (tarifa.get('activo') == 'S') and 'Sí' or 'No' }}</td>
+                            <td>{{ (activo_val == 'S') and 'Sí' or 'No' }}</td>
                             <td class="acciones">
                                 <button class="btn-editar" type="button"
                                    data-id="{{ id }}"
@@ -215,7 +314,8 @@
                                    data-pct="{{ pct if pct is not none else 0 }}"
                                    data-vd="{{ vd if vd is not none else '' }}"
                                    data-vh="{{ vh if vh is not none else '' }}"
-                                   onclick="editarDesdeData(this)">
+                                   data-act="{{ activo_val if activo_val is not none else 'S' }}"
+                                   onclick="abrirEditarPorId(this.dataset.id, this)">
                                    <i class="fas fa-edit"></i> Editar
                                 </button>
 
@@ -292,14 +392,43 @@
     const eliminarBase = "{{ url_for('admin.eliminar_tarifa', id=0) }}";  // /admin_tarifas/eliminar/0
     const nuevoBase = "{{ url_for('admin.nuevo_tarifa') }}";              // /admin_tarifas/nuevo
 
+    // Dropdown header (comportamiento persistente hasta volver a presionar)
+    let dropdownAbierto = false;
+    document.addEventListener('DOMContentLoaded', function() {
+        const dropdownBtn = document.getElementById('dropdown-btn');
+        const dropdownContent = document.getElementById('dropdown-content');
+
+        if (dropdownBtn) {
+            dropdownBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (dropdownAbierto) {
+                    dropdownContent.classList.remove('show');
+                    dropdownAbierto = false;
+                } else {
+                    dropdownContent.classList.add('show');
+                    dropdownAbierto = true;
+                }
+            });
+        }
+
+        // Cerrar dropdown solo si se hace click fuera (pero si está abierto se mantiene hasta toggle)
+        document.addEventListener('click', function(event) {
+            if (!dropdownContent || !dropdownBtn) return;
+            if (!dropdownContent.contains(event.target) && !dropdownBtn.contains(event.target)) {
+                dropdownContent.classList.remove('show');
+                dropdownAbierto = false;
+            }
+        });
+    });
+
+    // Modal y formulario (sin cambios lógicos)
     const modal = document.getElementById('modalTarifa');
     const abrirBtn = document.getElementById('btnAbrirModal');
     const cerrarBtn = document.getElementById('cerrarModal');
     const form = document.getElementById('formTarifa');
 
-    // Abrir modal nuevo
-    abrirBtn.addEventListener('click', mostrarModalNuevo);
-    cerrarBtn.addEventListener('click', cerrarModal);
+    if (abrirBtn) abrirBtn.addEventListener('click', mostrarModalNuevo);
+    if (cerrarBtn) cerrarBtn.addEventListener('click', cerrarModal);
     window.addEventListener('click', (e)=> { if(e.target === modal) cerrarModal(); });
 
     function mostrarModalNuevo() {
@@ -323,8 +452,40 @@
         modal.setAttribute('aria-hidden','true');
     }
 
-    // Cargar datos al editar (desde data-* del botón)
-    function editarDesdeData(btn) {
+    async function abrirEditarPorId(id, btnFallback=null) {
+        if (!id) {
+            if (btnFallback) return editarDesdeDataset(btnFallback);
+            return;
+        }
+
+        const url = editarBase.replace('/0', '/' + id);
+        try {
+            const resp = await fetch(url, {
+                method: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            });
+
+            if (resp.ok) {
+                const data = await resp.json().catch(()=>null);
+                if (data && data.success && data.tarifa) {
+                    const t = data.tarifa;
+                    abrirModalYSetCampos(t);
+                    form.setAttribute('data-action','editar');
+                    return;
+                }
+            }
+
+            if (btnFallback) return editarDesdeDataset(btnFallback);
+
+            alert('No se pudieron cargar los datos de la tarifa. Intenta recargar la página.');
+        } catch (err) {
+            if (btnFallback) return editarDesdeDataset(btnFallback);
+            alert('Error de red al obtener tarifa: ' + err.message);
+        }
+    }
+
+    function editarDesdeDataset(btn) {
         modal.style.display = 'flex';
         modal.setAttribute('aria-hidden','false');
         document.getElementById('modalTitulo').textContent = 'Editar Tarifa';
@@ -341,7 +502,22 @@
         form.setAttribute('data-action', 'editar');
     }
 
-    // Confirmar eliminación -> navegamos (esto usa la ruta existente del backend)
+    function abrirModalYSetCampos(t) {
+        modal.style.display = 'flex';
+        modal.setAttribute('aria-hidden','false');
+        document.getElementById('modalTitulo').textContent = 'Editar Tarifa';
+        document.getElementById('id_tarifa').value = t.id_tarifa || t.id || '';
+        document.getElementById('descripcion').value = t.tipo_vehiculo || t.descripcion || '';
+        document.getElementById('primera_hora').value = (t.primera_hora !== undefined && t.primera_hora !== null) ? t.primera_hora : '';
+        document.getElementById('horas_siguientes').value = (t.horas_siguientes !== undefined && t.horas_siguientes !== null) ? t.horas_siguientes : '';
+        document.getElementById('maximo_diario').value = (t.maximo_diario !== undefined && t.maximo_diario !== null) ? t.maximo_diario : '';
+        document.getElementById('porcentaje_descuento').value = (t.porcentaje_descuento_tienda !== undefined && t.porcentaje_descuento_tienda !== null) ? t.porcentaje_descuento_tienda : (t.porcentaje_descuento || 0);
+        document.getElementById('vigente_desde').value = t.vigente_desde || '';
+        document.getElementById('vigente_hasta').value = t.vigente_hasta || '';
+        document.getElementById('activo').value = t.activo || 'S';
+        form.setAttribute('data-action', 'editar');
+    }
+
     function confirmarEliminar(id) {
         if (!confirm('¿Eliminar esta tarifa? Esta acción es irreversible.')) return false;
         const url = eliminarBase.replace('/0', '/' + id);
@@ -349,35 +525,29 @@
         return false;
     }
 
-    // Envío por AJAX para evitar renderizar plantillas de edición que no existen
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
         const id = document.getElementById('id_tarifa').value;
         const isEdit = (id && id !== '');
         const url = isEdit ? editarBase.replace('/0', '/' + id) : nuevoBase;
 
-        // Construir formdata con los campos actuales
         const fd = new FormData(form);
-        // Si es edición, aseguramos que el campo 'id' está presente (varía según tu backend)
         if (isEdit) fd.set('id', id);
 
         try {
             const resp = await fetch(url, {
                 method: 'POST',
                 body: fd,
-                credentials: 'same-origin' // mantiene cookies/session
+                credentials: 'same-origin'
             });
 
-            // Si el servidor devuelve redirect (302), fetch normalmente lo sigue.
-            // Para simplificar, recargamos la página para mostrar cambios / mensajes flash.
             if (resp.ok) {
-                // cerrar modal y recargar para ver mensaje flash
                 cerrarModal();
                 window.location.href = "{{ url_for('admin.admin_tarifas') }}";
             } else {
-                // intentar mostrar texto de error
-                const txt = await resp.text();
-                alert('Error al guardar tarifa. Respuesta del servidor:\n\n' + (txt || resp.status));
+                let txt = '';
+                try { txt = await resp.text(); } catch(e) { txt = resp.status; }
+                alert('Error al guardar tarifa. Respuesta del servidor:\n\n' + txt);
             }
         } catch (err) {
             alert('Error de red al guardar: ' + err.message);

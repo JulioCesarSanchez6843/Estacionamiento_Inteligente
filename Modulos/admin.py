@@ -1072,15 +1072,20 @@ def nuevo_tarifa():
     return redirect(url_for('admin.admin_tarifas'))
 
 
-# Editar tarifa (GET -> formulario, POST -> actualizar)
+# Editar tarifa (GET -> formulario o JSON para modal, POST -> actualizar)
 @admin_bp.route('/admin_tarifas/editar/<int:id>', methods=['GET', 'POST'])
 def editar_tarifa(id):
     if 'rol' not in session or session['rol'] != 'administrador':
+        # Para AJAX devolvemos JSON, para navegador normal redirigimos
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
+            return jsonify({'success': False, 'message': 'Acceso denegado.'}), 403
         flash('Acceso denegado.', 'danger')
         return redirect(url_for('auth.inicio'))
 
     conexion = obtener_conexion()
     if not conexion:
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
+            return jsonify({'success': False, 'message': 'Error de conexión a BD.'}), 500
         flash('Error de conexión a la base de datos', 'danger')
         return redirect(url_for('admin.admin_tarifas'))
 
@@ -1095,23 +1100,34 @@ def editar_tarifa(id):
             """, {'id': id})
             fila = cursor.fetchone()
             if not fila:
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
+                    return jsonify({'success': False, 'message': 'Tarifa no encontrada'}), 404
                 flash('Tarifa no encontrada', 'danger')
                 return redirect(url_for('admin.admin_tarifas'))
 
+            # preparar objeto tarifa
             tarifa = {
                 'id_tarifa': fila[0],
                 'tipo_vehiculo': fila[1],
-                'primera_hora': fila[2],
-                'horas_siguientes': fila[3],
-                'maximo_diario': fila[4],
+                'primera_hora': float(fila[2]) if fila[2] is not None else None,
+                'horas_siguientes': float(fila[3]) if fila[3] is not None else None,
+                'maximo_diario': float(fila[4]) if fila[4] is not None else None,
                 'porcentaje_descuento_tienda': float(fila[5]) if fila[5] is not None else 0.0,
-                'vigente_desde': fila[6].strftime('%Y-%m-%d') if fila[6] else '',
-                'vigente_hasta': fila[7].strftime('%Y-%m-%d') if fila[7] else '',
+                # fechas en formato ISO (YYYY-MM-DD) para inputs type="date"
+                'vigente_desde': fila[6].strftime('%Y-%m-%d') if fila[6] else None,
+                'vigente_hasta': fila[7].strftime('%Y-%m-%d') if fila[7] else None,
                 'activo': fila[8]
             }
+
+            # Si la petición es AJAX devolvemos JSON para rellenar modal
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
+                return jsonify({'success': True, 'tarifa': tarifa})
+
+            # Si no es AJAX, renderizamos plantilla (compatibilidad)
             return render_template('admin_tarifa_editar.html', tarifa=tarifa)
 
-        # POST: actualizar
+        # ---------------- POST: actualizar ----------------
+        # Tomamos datos desde form (modal envia FormData)
         tipo_vehiculo = request.form.get('tipo_vehiculo')
         primera_hora = request.form.get('primera_hora')
         horas_siguientes = request.form.get('horas_siguientes')
@@ -1122,6 +1138,8 @@ def editar_tarifa(id):
         activo = request.form.get('activo') or 'S'
 
         if not tipo_vehiculo or not primera_hora or not horas_siguientes or not vigente_desde:
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
+                return jsonify({'success': False, 'message': 'Faltan campos obligatorios.'}), 400
             flash('Tipo de vehículo, primera hora, horas siguientes y fecha vigente desde son obligatorios', 'danger')
             return redirect(url_for('admin.editar_tarifa', id=id))
 
@@ -1135,41 +1153,52 @@ def editar_tarifa(id):
             if vigente_hasta:
                 vh = datetime.strptime(vigente_hasta, '%Y-%m-%d').date()
         except ValueError:
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
+                return jsonify({'success': False, 'message': 'Valores numéricos o fechas inválidas.'}), 400
             flash('Valores numéricos o fechas inválidas', 'danger')
             return redirect(url_for('admin.editar_tarifa', id=id))
 
-        cursor.execute("""
-            UPDATE tarifas
-            SET tipo_vehiculo = :tipo,
-                primera_hora = :p1,
-                horas_siguientes = :ps,
-                maximo_diario = :maxd,
-                porcentaje_descuento_tienda = :pct,
-                vigente_desde = :vd,
-                vigente_hasta = :vh,
-                activo = :act
-            WHERE id_tarifa = :id
-        """, {
-            'tipo': tipo_vehiculo,
-            'p1': primera_hora_val,
-            'ps': horas_siguientes_val,
-            'maxd': maximo_diario_val,
-            'pct': porcentaje_val,
-            'vd': vd,
-            'vh': vh,
-            'act': activo,
-            'id': id
-        })
-        conexion.commit()
-        flash('Tarifa actualizada correctamente', 'success')
-    except oracledb.Error as e:
-        flash(f'Error al actualizar tarifa: {e}', 'danger')
-        conexion.rollback()
+        try:
+            cursor.execute("""
+                UPDATE tarifas
+                SET tipo_vehiculo = :tipo,
+                    primera_hora = :p1,
+                    horas_siguientes = :ps,
+                    maximo_diario = :maxd,
+                    porcentaje_descuento_tienda = :pct,
+                    vigente_desde = :vd,
+                    vigente_hasta = :vh,
+                    activo = :act
+                WHERE id_tarifa = :id
+            """, {
+                'tipo': tipo_vehiculo,
+                'p1': primera_hora_val,
+                'ps': horas_siguientes_val,
+                'maxd': maximo_diario_val,
+                'pct': porcentaje_val,
+                'vd': vd,
+                'vh': vh,
+                'act': activo,
+                'id': id
+            })
+            conexion.commit()
+
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
+                return jsonify({'success': True, 'message': 'Tarifa actualizada correctamente.'})
+
+            flash('Tarifa actualizada correctamente', 'success')
+            return redirect(url_for('admin.admin_tarifas'))
+
+        except oracledb.Error as e:
+            conexion.rollback()
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
+                return jsonify({'success': False, 'message': str(e)}), 500
+            flash(f'Error al actualizar tarifa: {e}', 'danger')
+            return redirect(url_for('admin.editar_tarifa', id=id))
+
     finally:
         cursor.close()
         conexion.close()
-
-    return redirect(url_for('admin.admin_tarifas'))
 
 
 # Eliminar tarifa

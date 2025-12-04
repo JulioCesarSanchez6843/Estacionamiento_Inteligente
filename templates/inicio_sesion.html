@@ -1,364 +1,316 @@
-<!-- =============================================================== -->
-<!-- Proyecto - Proyecto Integral de Comunicación de Datos. -->
-<!-- Sistema de estacionamiento (FI - UAEMex). -->
-<!-- Alumnos: Kevin González Gutiérrez y Julio César Sánchez Méndez. -->
-<!-- Fecha: 09/12/25. -->
-<!-- =============================================================== -->
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plaza Mayor - Inicio de sesión</title>
+
+    <!-- Fuentes e iconos -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <meta charset="UTF-8">
-    <title>Estacionamiento - Plaza Mayor - Inicio de sesión</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+
     <style>
-        body.login-body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            margin: 0;
-            padding: 0;
+        /* ----------------------------------------------------
+           Header y Footer: barras AZULES extendidas arriba/abajo
+           ---------------------------------------------------- */
+        :root{
+            --blue-700: #1a4b8c;
+            --blue-600: #2c6ab1;
+            --white: #ffffff;
+        }
+
+        /* Reseteo mínimo */
+        * { box-sizing: border-box; }
+        body, html { height: 100%; margin: 0; }
+
+        /* Barra superior fija, ocupa 100% ancho */
+        header.site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 72px;
+            background: linear-gradient(180deg, var(--blue-700), var(--blue-600));
+            border-bottom: 3px solid rgba(44,106,177,0.9);
             display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-            justify-content: center;
             align-items: center;
-        }
-
-        .login-wrapper {
-            width: 100%;
-            max-width: 450px;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
-            padding: 40px;
-            margin: 20px;
-        }
-
-        .login-logos {
-            display: flex;
             justify-content: center;
-            gap: 30px;
-            margin-bottom: 30px;
+            z-index: 1000;
         }
 
-        .login-logos img {
-            height: 80px;
-            width: auto;
-            object-fit: contain;
+        header.site-header h1 {
+            margin: 0;
+            color: var(--white);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
         }
 
-        .login-header-text {
+        /* Barra inferior fija */
+        footer.site-footer {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 84px;
+            background: linear-gradient(180deg, var(--blue-600), var(--blue-700));
+            border-top: 3px solid rgba(44,106,177,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            z-index: 1000;
+            padding: 12px 20px;
             text-align: center;
-            margin-bottom: 30px;
+            font-family: 'Roboto', sans-serif;
         }
 
-        .login-header-text h1 {
-            font-size: 1.8em;
-            color: #333;
-            margin-bottom: 10px;
-            font-weight: 600;
-        }
-
-        .sistema-subtitulo {
-            font-size: 1.2em;
-            color: #666;
-            margin-bottom: 20px;
-        }
-
-        .login-error {
-            background-color: #ffebee;
-            color: #c62828;
-            padding: 12px 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border-left: 4px solid #c62828;
-            font-size: 0.95em;
-        }
-
-        .mensaje-success {
-            background-color: #e8f5e9;
-            color: #2e7d32;
-            padding: 12px 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border-left: 4px solid #2e7d32;
-            font-size: 0.95em;
-        }
-
-        .mensaje-danger {
-            background-color: #ffebee;
-            color: #c62828;
-            padding: 12px 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border-left: 4px solid #c62828;
-            font-size: 0.95em;
-        }
-
-        .login-form {
-            margin-bottom: 30px;
-        }
-
-        .login-form label {
-            display: block;
-            margin-bottom: 8px;
-            color: #555;
-            font-weight: 500;
-            font-size: 0.95em;
-        }
-
-        .login-form input {
+        footer.site-footer .footer-inner {
+            max-width: 1100px;
             width: 100%;
-            padding: 12px 15px;
-            margin-bottom: 20px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 16px;
-            transition: border 0.3s ease;
-            box-sizing: border-box;
         }
 
-        .login-form input:focus {
-            outline: none;
-            border-color: #764ba2;
-            box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.1);
+        footer.site-footer p { margin: 4px 0; font-size: 14px; color: rgba(255,255,255,0.95); }
+
+        /* ----------------------------------------------------
+           Contenido: debe separarse del header y footer fijos
+           ---------------------------------------------------- */
+        main.page {
+            min-height: calc(100vh - 72px - 84px); /* altura entre header y footer */
+            padding-top: calc(72px + 28px);        /* separación para que no tape el header */
+            padding-bottom: calc(84px + 20px);     /* espacio para que no tape el footer */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f4f6f8;
+            font-family: 'Roboto', Arial, sans-serif;
         }
 
-        .input-container {
-            position: relative;
-            margin-bottom: 20px;
+        /* ----------------------------------------------------
+           Tarjeta de login (centrada)
+           ---------------------------------------------------- */
+        .card {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(38,54,80,0.08);
+            padding: 28px;
+            border: 1px solid rgba(26,75,140,0.04);
         }
 
-        .input-container input {
-            padding-right: 45px;
-            margin-bottom: 0;
+        .card h2 {
+            margin: 0 0 6px 0;
+            text-align: center;
+            font-size: 20px;
+            color: #0f3550;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
         }
+
+        .card p.lead {
+            margin: 0 0 18px 0;
+            text-align:center;
+            color:#475569;
+            font-size:14px;
+        }
+
+        /* Formularios y controles */
+        label {
+            display:block;
+            margin-bottom:6px;
+            color:#233447;
+            font-weight:600;
+            font-size:0.92rem;
+        }
+
+        input[type="text"], input[type="password"], input[type="email"] {
+            width:100%;
+            padding:12px 14px;
+            border:1px solid #d1dbe6;
+            border-radius:8px;
+            font-size:15px;
+            color:#213241;
+            margin-bottom:12px;
+        }
+
+        input:focus {
+            outline:none;
+            border-color:#2c6ab1;
+            box-shadow: 0 6px 18px rgba(44,106,177,0.08);
+        }
+
+        .input-container { position:relative; margin-bottom:16px; }
 
         .toggle-password {
-            position: absolute;
-            right: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            cursor: pointer;
-            color: #666;
-            font-size: 18px;
+            position:absolute;
+            right:12px;
+            top:50%;
+            transform:translateY(-50%);
+            cursor:pointer;
+            color:#556b84;
+            font-size:16px;
         }
 
-        .toggle-password:hover {
-            color: #764ba2;
+        .btn-primary {
+            width:100%;
+            padding:12px 14px;
+            border-radius:8px;
+            border:none;
+            background: linear-gradient(180deg,#2c6ab1,#1a4b8c);
+            color:#fff;
+            font-weight:700;
+            font-size:15px;
+            cursor:pointer;
+            box-shadow: 0 6px 18px rgba(26,75,140,0.12);
+            transition: transform .12s ease, box-shadow .12s ease;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(26,75,140,0.14); }
+
+        .btn-ghost {
+            width:100%;
+            padding:12px 14px;
+            border-radius:8px;
+            border:1px solid #d1dbe6;
+            background: transparent;
+            color:#23415a;
+            font-weight:700;
+            font-size:15px;
+            cursor:pointer;
+            margin-top:10px;
         }
 
-        .login-btn {
-            width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
+        .links-row { display:flex; justify-content:space-between; align-items:center; margin-top:14px; gap:8px; flex-wrap:wrap; }
+        .links-row a { color:#1a4b8c; text-decoration:none; font-weight:600; font-size:0.95rem; }
+        .links-row a:hover { text-decoration:underline; }
+
+        .muted { color:#6b7a8b; font-size:0.92rem; text-align:center; margin-top:12px; }
+
+        .alert-inline {
+            border-left: 4px solid rgba(0,0,0,0.06);
+            padding: 12px 14px;
             border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-bottom: 15px;
+            margin-bottom: 14px;
+            font-size: 0.95em;
         }
+        .alert-inline.error { background: #fff0f0; color: #7a1919; border-left-color: #c62828; }
+        .alert-inline.success { background: #f2fff4; color: #1e5f2b; border-left-color: #2e7d32; }
 
-        .login-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 7px 14px rgba(102, 126, 234, 0.3);
-        }
-
-        .guest-btn {
-            display: block;
-            width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-            text-align: center;
-            text-decoration: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-bottom: 15px;
-        }
-
-        .guest-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 7px 14px rgba(245, 87, 108, 0.3);
-        }
-
-        .login-links {
-            text-align: center;
-            border-top: 1px solid #eee;
-            padding-top: 20px;
-        }
-
-        .registro-text {
-            color: #666;
-            margin-bottom: 15px;
-        }
-
-        .registro-link {
-            color: #764ba2;
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .registro-link:hover {
-            text-decoration: underline;
-        }
-
-        .reset-btn {
-            display: inline-block;
-            color: #666;
-            text-decoration: none;
-            font-size: 0.9em;
-            transition: color 0.3s ease;
-        }
-
-        .reset-btn:hover {
-            color: #764ba2;
-            text-decoration: underline;
-        }
-
-        .login-footer {
-            text-align: center;
-            color: white;
-            margin-top: 30px;
-            padding: 20px;
-            font-size: 0.9em;
-        }
-
-        .footer-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .footer-text {
-            margin-bottom: 10px;
-            font-weight: 500;
-        }
-
-        .aviso-privacidad {
-            color: white;
-            text-decoration: none;
-            transition: opacity 0.3s ease;
-        }
-
-        .aviso-privacidad:hover {
-            opacity: 0.8;
-            text-decoration: underline;
-        }
-
-        @media (max-width: 480px) {
-            .login-wrapper {
-                padding: 25px;
-                margin: 15px;
-            }
-
-            .login-logos img {
-                height: 60px;
-            }
-
-            .login-header-text h1 {
-                font-size: 1.5em;
-            }
-
-            .sistema-subtitulo {
-                font-size: 1em;
-            }
+        /* Responsive */
+        @media (max-width:600px) {
+            header.site-header { height:64px; }
+            footer.site-footer { height:100px; padding:10px; }
+            main.page { padding-top: calc(64px + 18px); padding-bottom: calc(100px + 18px); }
+            .card { padding:18px; }
         }
     </style>
 </head>
-<body class="login-body">
+<body>
 
-<div class="login-wrapper">
-    <div class="login-logos">
-        <img src="{{ url_for('static', filename='imagenes/uaemex.png') }}" alt="UAEMex" class="logo-uaemex">
-        <img src="{{ url_for('static', filename='imagenes/fi.png') }}" alt="FI" class="logo-fi">
-    </div>
+    <!-- HEADER: barra azul extendida arriba -->
+    <header class="site-header" role="banner">
+        <h1>Centro Comercial Plaza Mayor - Sistema de Estacionamiento</h1>
+    </header>
 
-    <div class="login-container">
-        <div class="login-header-text">
-            <h1>Estacionamiento Plaza Mayor</h1>
-            <p class="sistema-subtitulo">Sistema de gestión de estacionamiento</p>
-        </div>
+    <!-- MAIN: contenido centrado entre header y footer -->
+    <main class="page" role="main" aria-labelledby="tituloLogin">
+        <div class="card" role="region" aria-label="Formulario de inicio de sesión">
+            <h2 id="tituloLogin">Iniciar sesión</h2>
+            <p class="lead">Accede con tu cuenta para administrar o usar el sistema</p>
 
-        {% if error %}
-        <div class="login-error">{{ error }}</div>
-        {% endif %}
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="mensaje-{{ category }}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
+            {% if error %}
+                <div class="alert-inline error" role="alert">{{ error }}</div>
             {% endif %}
-        {% endwith %}
-        
-        <form action="{{ url_for('auth.login') }}" method="post" class="login-form">
-            <label for="usuario">Correo electrónico o usuario:</label>
-            <input type="text" id="usuario" name="usuario" placeholder="ejemplo@correo.com" required>
 
-            <label for="contraseña">Contraseña:</label>
-            <div class="input-container">
-                <input type="password" id="unip" name="contraseña" placeholder="Ingresa tu contraseña" required>
-                <i class="toggle-password fa-regular fa-eye" onclick="togglePassword('unip')" aria-label="Mostrar u ocultar contraseña"></i>
-            </div>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert-inline {% if category == 'success' %}success{% else %}error{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
 
-            <button type="submit" class="login-btn">Iniciar sesión</button>
+            <form action="{{ url_for('auth.login') }}" method="post" class="login-form" novalidate>
+                <label for="usuario">Correo electrónico o usuario</label>
+                <input id="usuario" name="usuario" type="text" placeholder="ejemplo@correo.com" required>
 
-            <a href="{{ url_for('auth.invitado') }}" class="guest-btn">Solicitar acceso como invitado</a>
-        </form>
+                <label for="unip">Contraseña</label>
+                <div class="input-container">
+                    <input id="unip" name="contraseña" type="password" placeholder="Ingresa tu contraseña" required aria-describedby="mostrarContrasena">
+                    <i id="mostrarContrasena" class="toggle-password fa-regular fa-eye" role="button" aria-label="Mostrar u ocultar contraseña"></i>
+                </div>
 
-        <div class="login-links">
-            <p class="registro-text">
-                ¿No tienes una cuenta?
-                <a href="{{ url_for('auth.registro') }}" class="registro-link">Regístrate aquí</a>
-            </p>
-            <a href="{{ url_for('auth.restablecer_contrasena') }}" class="reset-btn">¿Olvidaste tu contraseña?</a>
+                <button type="submit" class="btn-primary" aria-label="Iniciar sesión">Iniciar sesión</button>
+
+                <button type="button" class="btn-ghost" id="btn-invitado" data-href="{{ url_for('auth.invitado') }}">
+                    Solicitar acceso como invitado
+                </button>
+
+                <div class="links-row" role="navigation" aria-label="Enlaces de ayuda">
+                    <a href="{{ url_for('auth.registro') }}">Regístrate</a>
+                    <a href="{{ url_for('auth.restablecer_contrasena') }}">¿Olvidaste tu contraseña?</a>
+                </div>
+
+                <p class="muted">Bienvenido</p>
+            </form>
         </div>
-    </div>
-</div>
+    </main>
 
-<footer class="login-footer">
-    <div class="footer-content">
-        <p class="footer-text">Patria, Ciencia y Trabajo.</p>
-        <a href="https://www.uaemex.mx/avisos/Aviso_Privacidad.pdf" target="_blank" class="aviso-privacidad">
-            Aviso de privacidad.
-        </a>
-    </div>
-</footer>
+    <!-- FOOTER: barra azul extendida abajo -->
+    <footer class="site-footer" role="contentinfo">
+        <div class="footer-inner">
+            <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
+            <p>Desarrollado para el curso de Tecnologías de la Información II — Julio César Sánchez Méndez & Jesús Elian Peralta Chávez</p>
+        </div>
+    </footer>
 
-<script>
-function togglePassword(inputId) {
-    const input = document.getElementById(inputId);
-    const icon = input.nextElementSibling;
+    <script>
+        (function () {
+            'use strict';
 
-    if (input.type === "password") {
-        input.type = "text";
-        icon.classList.remove('fa-eye');
-        icon.classList.add('fa-eye-slash');
-    } else {
-        input.type = "password";
-        icon.classList.remove('fa-eye-slash');
-        icon.classList.add('fa-eye');
-    }
-}
+            // Toggle mostrar/ocultar contraseña
+            var icon = document.getElementById('mostrarContrasena');
+            var input = document.getElementById('unip');
 
-// Agregar placeholder dinámico para campo de usuario
-document.getElementById('usuario').addEventListener('focus', function() {
-    this.placeholder = "Correo (cliente) o usuario (admin)";
-});
+            if (icon && input) {
+                icon.addEventListener('click', function () {
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    } else {
+                        input.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
+                });
+            }
 
-document.getElementById('usuario').addEventListener('blur', function() {
-    this.placeholder = "ejemplo@correo.com";
-});
-</script>
+            // Placeholder dinámico para el campo usuario
+            var usuarioInput = document.getElementById('usuario');
+            if (usuarioInput) {
+                usuarioInput.addEventListener('focus', function () {
+                    this.placeholder = 'Correo (cliente) o usuario (admin)';
+                });
+                usuarioInput.addEventListener('blur', function () {
+                    this.placeholder = 'ejemplo@correo.com';
+                });
+            }
 
+            // Redirección para botón invitado (usa data-href)
+            var btnInvitado = document.getElementById('btn-invitado');
+            if (btnInvitado) {
+                btnInvitado.addEventListener('click', function () {
+                    var url = this.getAttribute('data-href');
+                    if (url) {
+                        window.location.href = url;
+                    }
+                });
+            }
+        }());
+    </script>
 </body>
 </html>
