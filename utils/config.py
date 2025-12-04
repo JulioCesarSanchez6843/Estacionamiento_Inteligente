@@ -6,7 +6,7 @@ class Config:
     SECRET_KEY = 'clave_super_secreta_centro_comercial'
     
     # Email - CREDENCIALES PARA CENTRO COMERCIAL
-    EMAIL_USER = "centrocomercial.plazamayor@gmail.com"  # Cambiar si es necesario
+    EMAIL_USER = "estacionamiento.fiuaemex@gmail.com"  # Cambiar si es necesario
     EMAIL_PASS = "tksbhellvgrhvkjn"  # Contraseña de aplicación de Google
     SMTP_SERVER = "smtp.gmail.com"
     SMTP_PORT = 587

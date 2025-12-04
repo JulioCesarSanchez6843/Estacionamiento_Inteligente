@@ -9,7 +9,125 @@
     <title>Panel Cliente - Centro Comercial Plaza Mayor</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <style>
+        /* =======================
+           Header/Footer (copiado del dashboard admin)
+           ======================= */
+        header {
+            background-color: #1a4b8c !important;
+            border-bottom: 3px solid #2c6ab1 !important;
+            display: flex;
+            align-items: center;
+            padding: 15px 30px;
+        }
+
+        .header-left {
+            width: 200px;
+        }
+
+        .logo {
+            display: none;
+        }
+
+        header h1 {
+            flex: 1;
+            text-align: center;
+            color: white !important;
+            margin: 0;
+            font-size: 24px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .usuario-sesion {
+            width: 200px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .usuario-info {
+            margin-right: 15px;
+            text-align: right;
+        }
+
+        .bienvenida {
+            color: white;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .logout-btn, .dropbtn {
+            background-color: #2c6ab1 !important;
+            border: 1px solid #4a8ed9 !important;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover, .dropbtn:hover {
+            background-color: #4a8ed9 !important;
+        }
+
+        /* DROPDOWN */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            z-index: 1000;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .dropdown-content.show {
+            display: block;
+        }
+
+        .dropdown-content a {
+            color: #333;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #e6f0fa;
+            color: #1a4b8c;
+        }
+
+        .dropdown-content a:last-child {
+            border-bottom: none;
+        }
+
+        /* FOOTER AZUL (copiado del dashboard admin) */
+        .footer {
+            background-color: #1a4b8c !important;
+            color: white !important;
+            border-top: 3px solid #2c6ab1 !important;
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        .footer-bottom {
+            padding: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* =======================
+           Estilos originales del archivo cliente (mapa, lugares, etc.)
+           ======================= */
         /* Estilos específicos para el dashboard de cliente */
         .info-cliente {
             background: white;
@@ -231,7 +349,7 @@
         </div>
 
         <div class="dropdown">
-            <button class="logout-btn dropbtn">Opciones ▼</button>
+            <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
             <div class="dropdown-content" id="dropdown-content">
                 <a href="{{ url_for('dashboards.dashboard_cliente') }}">Dashboard</a>
                 <a href="{{ url_for('tarifas.mostrar_tarifas') }}">Tarifas</a>
@@ -530,31 +648,15 @@ Estado: {{ lugar.estado|upper }}
     </div>
 </div>
 
+<!-- ========== FOOTER (copiado del admin) ========== -->
 <footer class="footer">
-    <div class="footer-container">
-        <div class="footer-section">
-            <h4>Centro Comercial Plaza Mayor</h4>
-            <p>Av. Principal #123, Zona Comercial<br>
-            Toluca, Estado de México, C.P. 50100</p>
-        </div>
-        <div class="footer-section">
-            <h4>Horarios</h4>
-            <p>Lunes a Viernes: 8:00 - 22:00<br>
-            Sábados y Domingos: 9:00 - 23:00<br>
-            Estacionamiento: 24/7</p>
-        </div>
-        <div class="footer-section">
-            <h4>Contacto</h4>
-            <p>Teléfono: 722 123 4567<br>
-            Email: info@plazamayor.com.mx<br>
-            Soporte: soporte@plazamayor.com.mx</p>
-        </div>
-    </div>
     <div class="footer-bottom">
-        <p>© 2024 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
+        <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
         <p>Desarrollado para el curso de Tecnologías de la Información II</p>
+        <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
     </div>
 </footer>
+<!-- ================================================ -->
 
 <script>
 // Variables globales
@@ -760,6 +862,16 @@ function calcularTarifa() {
     });
 }
 
+// ================= Dropdown (comportamiento: solo toggle con el botón)
+function toggleDropdown() {
+    const dropdown = document.getElementById('dropdown-content');
+    if (!dropdown) return;
+    dropdown.classList.toggle('show');
+}
+
+// NOTA: no hay listener que cierre el dropdown al hacer clic fuera; permanecerá abierto hasta
+// que el usuario presione el botón de nuevo (según tu solicitud).
+
 // Inicialización
 $(document).ready(function() {
     // Verificar reserva al cargar
@@ -844,18 +956,17 @@ $(document).ready(function() {
         });
     });
     
-    // Configurar menú dropdown
-    $('.dropbtn').on('click', function(e) {
-        e.preventDefault();
-        $('#dropdown-content').toggle();
-    });
+    // Conectar botón del dropdown para que haga toggle (solo el botón abre/cierra)
+    const dropdownBtn = document.getElementById('dropdown-btn');
+    if (dropdownBtn) {
+        dropdownBtn.addEventListener('click', function(e) {
+            e.stopPropagation(); // evita que eventos padres lo intercepten
+            toggleDropdown();
+        });
+    }
     
-    // Cerrar dropdown al hacer clic fuera
-    $(document).on('click', function(e) {
-        if (!$(e.target).closest('.dropdown').length) {
-            $('#dropdown-content').hide();
-        }
-    });
+    // NOTA: no se cierra el dropdown al hacer clic en enlaces; si deseas que se cierre al seleccionar una opción,
+    // dime y lo ajusto. Actualmente permanecerá abierto hasta que se presione el botón nuevamente.
     
     // Calcular tarifa
     $('#btn-calc-tarifa').on('click', function(e) {
