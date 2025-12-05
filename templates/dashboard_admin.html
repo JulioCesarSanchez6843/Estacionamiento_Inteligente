@@ -1,9 +1,3 @@
-    <!-- =============================================================== -->
-    <!-- Sistema de Estacionamiento - Centro Comercial "Plaza Mayor" -->
-    <!-- Dashboard Administrador - Vista del Estacionamiento por Zonas -->
-    <!-- Fecha: 09/12/25 -->
-    <!-- =============================================================== -->
-
     <!DOCTYPE html>
     <html lang="es">
     <head>
@@ -74,7 +68,6 @@
                 background-color: #4a8ed9 !important;
             }
             
-            /* DROPDOWN */
             .dropdown {
                 position: relative;
                 display: inline-block;
@@ -114,7 +107,6 @@
                 border-bottom: none;
             }
             
-            /* ESTILOS DE ESTADÍSTICAS */
             .estadisticas-rapidas {
                 display: flex;
                 justify-content: space-between;
@@ -214,7 +206,6 @@
                 flex-wrap: wrap;
             }
             
-            /* LUGARES - ESTILO MEJORADO */
             .lugar {
                 width: 60px;
                 height: 40px;
@@ -265,7 +256,7 @@
                 color: #2c3e50;
             }
             
-            /* COLORES DE ESTADO (SOLO INTERIOR) */
+            /* COLORES DE ESTADO */
             .lugar.libre::before {
                 content: '';
                 position: absolute;
@@ -308,7 +299,6 @@
                 z-index: 10;
             }
             
-            /* PASILLOS */
             .pasillo {
                 height: 8px;
                 background: repeating-linear-gradient(
@@ -322,7 +312,6 @@
                 border-radius: 2px;
             }
             
-            /* LEYENDA MEJORADA */
             .leyenda-lugares {
                 display: flex;
                 justify-content: center;
@@ -509,7 +498,6 @@
 
     <header>
         <div class="header-left">
-            <!-- Logo removido según solicitud -->
         </div>
 
         <h1>Centro Comercial Plaza Mayor - Panel Administrativo</h1>
@@ -564,7 +552,6 @@
             </div>
         </div>
 
-        <!-- Leyenda de colores mejorada -->
         <div class="leyenda-lugares">
             <div class="grupo-leyenda">
                 <h4>Estados</h4>
@@ -676,7 +663,6 @@
     </footer>
 
     <script>
-    // Variables globales
     let dropdownAbierto = false;
 
     // Función para toggle del dropdown

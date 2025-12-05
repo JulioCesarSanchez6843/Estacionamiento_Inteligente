@@ -1,10 +1,3 @@
-# ===============================================================
-# Proyecto - Proyecto Integral de Comunicación de Datos.
-# Sistema de estacionamiento (FI - UAEMex).
-# Alumnos: Kevin González Gutiérrez y Julio César Sánchez Méndez.
-# Fecha: 09/12/25.
-# ===============================================================
-
 import oracledb
 
 # --- Configuración de la conexión ---

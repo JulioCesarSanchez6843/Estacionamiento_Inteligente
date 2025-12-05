@@ -1,5 +1,5 @@
-# Modulos/api_simulacion.py - VERSIÓN CENTRO COMERCIAL
-from flask import Blueprint, jsonify, session, request  # Añadir request aquí
+# Modulos/api_simulacion.py
+from flask import Blueprint, jsonify, session, request  
 from database.conexion import obtener_conexion
 import oracledb
 

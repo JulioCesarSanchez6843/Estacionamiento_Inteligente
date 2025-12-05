@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
 
     <style>
-        /* --- Encabezado tipo Admin (copiado y aplicado) --- */
         header {
             background-color: #1a4b8c !important;
             border-bottom: 3px solid #2c6ab1 !important;
@@ -38,7 +37,7 @@
         .usuario-info { margin-right: 8px; text-align: right; }
         .bienvenida { color: white; margin: 0; font-size: 14px; }
         .logout-btn, .dropbtn {
-            background-color: #f1c40f !important; /* amarillo */
+            background-color: #f1c40f !important; 
             border: 1px solid #f39c12 !important;
             color: #1a1a1a;
             padding: 8px 14px;
@@ -76,7 +75,6 @@
         .dropdown-content a:hover { background-color: #f7fbff; color: #1a4b8c; }
         .dropdown-content a:last-child { border-bottom: none; }
 
-        /* Layout que fuerza footer abajo */
         html, body { height: 100%; margin: 0; }
         body {
             display: flex;
@@ -87,7 +85,6 @@
             color: #2c3e50;
         }
 
-        /* Contenedor principal */
         main.container {
             flex: 1;
             max-width: 1150px;
@@ -98,7 +95,6 @@
             box-shadow: 0 6px 14px rgba(0,0,0,0.06);
         }
 
-        /* Toolbar */
         .toolbar {
             display:flex;
             justify-content: space-between;
@@ -109,7 +105,6 @@
         }
         .toolbar h2 { margin:0; color:#004d40; font-size:1.1rem; }
 
-        /* BOTONES AMARILLOS (solicitados) */
         .btn-agregar {
             display:inline-flex;
             gap:8px;
@@ -144,13 +139,11 @@
         }
         .btn-refrescar:hover { transform: translateY(-2px); opacity: 0.95; }
 
-        /* Flash area */
         .flash-area { margin:10px 0; }
         .flash { padding:10px; border-radius:8px; margin-bottom:8px; font-weight:600; }
         .flash.success { background:#d4edda; color:#155724; border:1px solid #c3e6cb; }
         .flash.danger  { background:#f8d7da; color:#721c24; border:1px solid #f5c6cb; }
 
-        /* Tabla */
         .tabla-tarifas { width:100%; border-collapse:collapse; margin-top:8px; }
         .tabla-tarifas thead th {
             background:#004d40; color:white; text-transform:uppercase; padding:10px; font-size:0.82rem; text-align:center;
@@ -173,7 +166,6 @@
 
         .nota { margin-top:12px; color:#666; font-size:0.9rem; }
 
-        /* Modal */
         .modal {
             display:none;
             position:fixed;
@@ -196,7 +188,6 @@
             margin-top:12px; width:100%; background:#00796b; color:white; padding:10px; border-radius:8px; border:none; font-weight:700; cursor:pointer;
         }
 
-        /* Footer estilo admin */
         footer {
             margin-top: auto;
             background-color: #1a4b8c;
@@ -217,10 +208,9 @@
 </head>
 <body>
 
-    <!-- ========== HEADER (igual al admin) ========== -->
+    <!-- ========== HEADER  -->
     <header>
         <div class="header-left">
-            <!-- Logo (oculto según tu preferencia) -->
         </div>
 
         <h1>Centro Comercial Plaza Mayor - Gestión de Tarifas</h1>
@@ -245,7 +235,6 @@
             </div>
         </div>
     </header>
-    <!-- ================================================ -->
 
     <main class="container" role="main">
         <div class="toolbar">
@@ -336,14 +325,12 @@
         <p class="nota">Nota: Las operaciones crean/actualizan registros en la tabla <code>tarifas</code>. Si tu backend usa claves diferentes, revisa la ruta <code>admin.admin_tarifas</code>.</p>
     </main>
 
-    <!-- Modal edición/creación -->
     <div class="modal" id="modalTarifa" aria-hidden="true" role="dialog">
         <div class="modal-contenido" role="document">
             <span class="cerrar" id="cerrarModal" aria-label="Cerrar">&times;</span>
             <h3 id="modalTitulo">Agregar Tarifa</h3>
 
             <form id="formTarifa" method="POST">
-                <!-- name 'id' es lo que tu backend espera en admin.editar_tarifa (según tu admin.py) -->
                 <input type="hidden" id="id_tarifa" name="id" value="">
 
                 <label>Tipo vehículo / Descripción</label>
@@ -387,12 +374,11 @@
     </footer>
 
 <script>
-    // Endpoints (se usan reemplazando la parte /0 por el id real)
+    // Endpoints 
     const editarBase = "{{ url_for('admin.editar_tarifa', id=0) }}";      // /admin_tarifas/editar/0
     const eliminarBase = "{{ url_for('admin.eliminar_tarifa', id=0) }}";  // /admin_tarifas/eliminar/0
     const nuevoBase = "{{ url_for('admin.nuevo_tarifa') }}";              // /admin_tarifas/nuevo
 
-    // Dropdown header (comportamiento persistente hasta volver a presionar)
     let dropdownAbierto = false;
     document.addEventListener('DOMContentLoaded', function() {
         const dropdownBtn = document.getElementById('dropdown-btn');
@@ -411,7 +397,7 @@
             });
         }
 
-        // Cerrar dropdown solo si se hace click fuera (pero si está abierto se mantiene hasta toggle)
+        // Cerrar dropdown solo si se hace click fuera 
         document.addEventListener('click', function(event) {
             if (!dropdownContent || !dropdownBtn) return;
             if (!dropdownContent.contains(event.target) && !dropdownBtn.contains(event.target)) {

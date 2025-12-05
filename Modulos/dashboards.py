@@ -1,4 +1,4 @@
-# Modulos/dashboards.py - VERSIÓN COMPLETA CORREGIDA (ORGANIZADO POR ZONAS)
+# Modulos/dashboards.py 
 from flask import Blueprint, render_template, session, redirect, url_for, flash, jsonify, request
 from database.conexion import obtener_conexion
 from utils.helpers import obtener_estadisticas_rapidas, obtener_info_cliente, verificar_horario_apertura
@@ -126,7 +126,6 @@ def dashboard_admin():
     if 'ingresos_hoy' not in estadisticas:
         estadisticas['ingresos_hoy'] = 0.0
     else:
-        # Convertir a float si es None o string
         if estadisticas['ingresos_hoy'] is None:
             estadisticas['ingresos_hoy'] = 0.0
         elif isinstance(estadisticas['ingresos_hoy'], str):

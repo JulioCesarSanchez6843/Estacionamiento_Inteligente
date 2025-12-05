@@ -1,4 +1,4 @@
-# Modulos/reservas.py - CON EXPIRACIÓN AUTOMÁTICA USANDO LOS NUEVOS CAMPOS
+# Modulos/reservas.py 
 from flask import Blueprint, request, jsonify, session
 from database.conexion import obtener_conexion
 import oracledb
@@ -8,7 +8,7 @@ import time
 
 reservas_bp = Blueprint('reservas', __name__)
 
-# ============= HILO DE EXPIRACIÓN AUTOMÁTICA =============
+# HILO DE EXPIRACIÓN AUTOMÁTICA 
 def expirar_reservas_automaticamente():
     """Hilo que expira reservas automáticamente cada 30 segundos usando los nuevos campos"""
     while True:
@@ -110,7 +110,7 @@ try:
 except Exception as e:
     print(f"[ERROR] No se pudo iniciar el hilo de expiración: {e}")
 
-# ============= FUNCIONES AUXILIARES =============
+# FUNCIONES AUXILIARES 
 def obtener_id_cliente_sesion():
     """Obtener el ID del cliente desde la sesión"""
     if 'id_cliente' in session:
@@ -138,7 +138,7 @@ def obtener_id_cliente_sesion():
                     conexion.close()
         return None
 
-# ============= RUTAS DE RESERVAS =============
+# RUTAS DE RESERVAS 
 @reservas_bp.route('/reservar_lugar', methods=['POST'])
 def reservar_lugar():
     """Reservar un lugar con expiración automática usando los nuevos campos"""

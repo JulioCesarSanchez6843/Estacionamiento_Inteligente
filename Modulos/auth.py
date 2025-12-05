@@ -1,4 +1,4 @@
-# Modulos/auth.py - VERSIÓN CENTRO COMERCIAL "PLAZA MAYOR" - CORREGIDO
+# Modulos/auth.py 
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from database.conexion import obtener_conexion
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -29,9 +29,7 @@ def login():
 
         cursor = conexion.cursor()
         
-        # =============================================
-        # 1. PRIMERO BUSCAR EN ADMINISTRADORES POR CORREO
-        # =============================================
+        # PRIMERO BUSCAR EN ADMINISTRADORES POR CORREO
         cursor.execute("""
             SELECT id_administrador, nombre, usuario, password_hash, 'administrador' as tipo
             FROM administradores 
@@ -58,9 +56,7 @@ def login():
                 return render_template('inicio_sesion.html', 
                                      error='Contraseña incorrecta para administrador.')
         
-        # =============================================
-        # 2. Si no es administrador, buscar en CLIENTES por correo
-        # =============================================
+        # Si no es administrador, buscar en CLIENTES por correo
         cursor.execute("""
             SELECT id_cliente, nombre, correo_electronico, contrasena, tipo_cliente
             FROM clientes 
@@ -102,9 +98,7 @@ def login():
         cursor.close()
         conexion.close()
         
-        # =============================================
         # 3. Si no coincide nada
-        # =============================================
         return render_template(
             'inicio_sesion.html',
             error='Correo electrónico o contraseña incorrectos.'
@@ -132,7 +126,7 @@ def registro():
             flash('Las contraseñas no coinciden', 'danger')
             return render_template('registro.html')
         
-        # Validar formato de correo (centro comercial acepta cualquier correo)
+        # Validar formato de correo 
         if not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', correo):
             flash('Ingresa un correo electrónico válido', 'danger')
             return render_template('registro.html')
@@ -172,7 +166,7 @@ def registro():
                 flash('Este correo ya está registrado como administrador', 'danger')
                 return render_template('registro.html')
             
-            # Insertar nuevo cliente (tipo 'regular' por defecto)
+            # Insertar nuevo cliente 
             hashed_password = generate_password_hash(contrasena)
             cursor.execute("""
                 INSERT INTO clientes (
@@ -203,7 +197,6 @@ def registro():
             
             conexion.commit()
             
-            # Enviar correo de bienvenida
             try:
                 from utils.email_utils import enviar_correo_cliente
                 enviar_correo_cliente(

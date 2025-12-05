@@ -1,4 +1,4 @@
-# Modulos/admin.py - VERSIÓN CENTRO COMERCIAL (con sección TARIFAS añadida y corregida)
+# Modulos/admin.py 
 from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file, jsonify, session, current_app
 from database.conexion import obtener_conexion
 from utils.helpers import formatear_fecha, obtener_id_cliente_sesion
@@ -14,9 +14,6 @@ from datetime import datetime
 
 admin_bp = Blueprint('admin', __name__)
 
-# ============================
-# (A) RUTAS EXISTENTES (tu código original)
-# ============================
 # --- Tabla registros
 @admin_bp.route('/tabla_registros')
 def tabla_registros():
@@ -608,7 +605,7 @@ def eliminar_lugar(id):
     return redirect(url_for('admin.tabla_lugares'))
 
 
-# --- Exportar DOCX / PDF / XLSX (como ya lo tenías). Mantengo las mismas funciones
+# --- Exportar DOCX / PDF / XLSX
 @admin_bp.route('/exportar_docx')
 def exportar_docx():
     if 'rol' not in session or session['rol'] != 'administrador':
@@ -941,10 +938,6 @@ def estadisticas():
         conexion.close()
 
 
-# ============================
-# (B) NUEVA SECCIÓN: TARIFAS (listado, CRUD y API)
-# ============================
-
 # Listar tarifas (GET)
 @admin_bp.route('/admin_tarifas')
 def admin_tarifas():
@@ -997,7 +990,7 @@ def admin_tarifas():
         conexion.close()
 
 
-# Crear tarifa (GET -> formulario, POST -> guardar)
+# Crear tarifa 
 @admin_bp.route('/admin_tarifas/nuevo', methods=['GET', 'POST'])
 def nuevo_tarifa():
     if 'rol' not in session or session['rol'] != 'administrador':
@@ -1013,9 +1006,9 @@ def nuevo_tarifa():
     primera_hora = request.form.get('primera_hora')
     horas_siguientes = request.form.get('horas_siguientes')
     maximo_diario = request.form.get('maximo_diario')
-    porcentaje_descuento = request.form.get('porcentaje_descuento')  # en decimal 0.50
-    vigente_desde = request.form.get('vigente_desde')  # yyyy-mm-dd
-    vigente_hasta = request.form.get('vigente_hasta')  # yyyy-mm-dd or empty
+    porcentaje_descuento = request.form.get('porcentaje_descuento')  
+    vigente_desde = request.form.get('vigente_desde')  
+    vigente_hasta = request.form.get('vigente_hasta')  
     activo = request.form.get('activo') or 'S'
 
     # validaciones básicas
@@ -1072,7 +1065,7 @@ def nuevo_tarifa():
     return redirect(url_for('admin.admin_tarifas'))
 
 
-# Editar tarifa (GET -> formulario o JSON para modal, POST -> actualizar)
+# Editar tarifa
 @admin_bp.route('/admin_tarifas/editar/<int:id>', methods=['GET', 'POST'])
 def editar_tarifa(id):
     if 'rol' not in session or session['rol'] != 'administrador':
@@ -1126,7 +1119,6 @@ def editar_tarifa(id):
             # Si no es AJAX, renderizamos plantilla (compatibilidad)
             return render_template('admin_tarifa_editar.html', tarifa=tarifa)
 
-        # ---------------- POST: actualizar ----------------
         # Tomamos datos desde form (modal envia FormData)
         tipo_vehiculo = request.form.get('tipo_vehiculo')
         primera_hora = request.form.get('primera_hora')
@@ -1228,7 +1220,7 @@ def eliminar_tarifa(id):
     return redirect(url_for('admin.admin_tarifas'))
 
 
-# Activar/Inactivar tarifa (toggle)
+# Activar/Inactivar tarifa 
 @admin_bp.route('/admin_tarifas/toggle/<int:id>')
 def toggle_tarifa(id):
     if 'rol' not in session or session['rol'] != 'administrador':
@@ -1257,7 +1249,6 @@ def toggle_tarifa(id):
         conexion.close()
 
 
-# API: obtener tarifas en JSON (útil para front AJAX)
 @admin_bp.route('/api/tarifas')
 def api_tarifas():
     if 'rol' not in session or session['rol'] != 'administrador':
@@ -1296,16 +1287,3 @@ def api_tarifas():
         cursor.close()
         conexion.close()
 
-
-# ============================
-# (C) FIN DEL ARCHIVO
-# ============================
-# Si necesitas que las rutas usen exactamente url_for('tarifas.admin_tarifas')
-# dime y agregó un alias/redirect para mantener compatibilidad con plantillas antiguas.
-#
-# Ejemplo simple si quieres mantener compatibilidad:
-# app.add_url_rule('/tarifas', endpoint='tarifas.admin_tarifas', view_func=admin_bp.view_functions['admin.admin_tarifas'])
-#
-# Lo dejo pendiente para confirmar contigo si prefieres:
-#  - actualizar templates a url_for('admin.admin_tarifas')  (recomendado), o
-#  - crear alias para 'tarifas' (rápido, pero "menos limpio").

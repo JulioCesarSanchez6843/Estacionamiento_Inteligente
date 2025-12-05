@@ -229,7 +229,7 @@ def actualizar_tarifa():
                 'id': tarifa_id
             })
         else:  # Crear nueva tarifa
-            # Primero, desactivar tarifas anteriores del mismo tipo
+            # Desactivar tarifas anteriores del mismo tipo
             cursor.execute("""
                 UPDATE tarifas 
                 SET activo = 'N', 
