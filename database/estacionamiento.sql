@@ -79,7 +79,7 @@ CREATE TABLE tarifas (
     primera_hora NUMBER(8,2) NOT NULL,
     horas_siguientes NUMBER(8,2) NOT NULL,
     maximo_diario NUMBER(8,2),
-    porcentaje_descuento_tienda NUMBER(3,2) DEFAULT 0.50,
+    porcentaje_descuento_tienda NUMBER(3,2) DEFAULT 0.20,
     vigente_desde DATE NOT NULL,
     vigente_hasta DATE,
     activo CHAR(1) DEFAULT 'S' CHECK (activo IN ('S', 'N'))
@@ -183,14 +183,14 @@ END;
 -- 8.- INSERTAR TARIFAS INICIALES
 -- =============================================================
 -- Tarifa para autos: $25 primera hora, $20 horas siguientes, $120 máximo diario
+-- DESCUENTO: 20% (0.20) por compra en tienda
 INSERT INTO tarifas (tipo_vehiculo, primera_hora, horas_siguientes, maximo_diario, porcentaje_descuento_tienda, vigente_desde, activo)
-VALUES ('auto', 25.00, 20.00, 120.00, 0.50, SYSDATE, 'S');
+VALUES ('auto', 25.00, 20.00, 120.00, 0.20, SYSDATE, 'S');
 
 -- Tarifa para motos: $15 primera hora, $10 horas siguientes, $60 máximo diario
+-- DESCUENTO: 20% (0.20) por compra en tienda
 INSERT INTO tarifas (tipo_vehiculo, primera_hora, horas_siguientes, maximo_diario, porcentaje_descuento_tienda, vigente_desde, activo)
-VALUES ('moto', 15.00, 10.00, 60.00, 0.50, SYSDATE, 'S');
-
-COMMIT;
+VALUES ('moto', 15.00, 10.00, 60.00, 0.20, SYSDATE, 'S');
 
 -- =============================================================
 -- 9.- INSERTAR ADMINISTRADORES (CON HASHES REALES)
@@ -278,7 +278,7 @@ VALUES (1, 15, 'ABC123', 'auto',
         65.00,
         32.50,
         32.50,
-        'app', 'Supermercado Mega', 0.50,
+        'app', 'Supermercado Mega', 0.20,
         'finalizado', 'Pagó con app - 50% descuento por tienda');
 
 -- Registro 3: Preferente (proveedor) - Tarifa especial - ACTIVO - Método pago: exento

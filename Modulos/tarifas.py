@@ -17,50 +17,41 @@ def mostrar_tarifas():
     try:
         # Obtener tarifas vigentes
         cursor.execute("""
-            SELECT id_tarifa, tipo_vehiculo, primera_hora, horas_siguientes, 
-                   maximo_diario, porcentaje_descuento_tienda, 
-                   TO_CHAR(vigente_desde, 'DD/MM/YYYY') as vigente_desde,
-                   TO_CHAR(vigente_hasta, 'DD/MM/YYYY') as vigente_hasta,
-                   activo
+            SELECT tipo_vehiculo, primera_hora, horas_siguientes, 
+                   maximo_diario, porcentaje_descuento_tienda
             FROM tarifas
             WHERE activo = 'S'
+            AND vigente_desde <= SYSDATE
+            AND (vigente_hasta IS NULL OR vigente_hasta >= SYSDATE)
             ORDER BY tipo_vehiculo
         """)
         
-        tarifas = []
-        for row in cursor:
-            tarifa = {
-                'id': row[0],
-                'tipo_vehiculo': row[1],
-                'primera_hora': row[2],
-                'horas_siguientes': row[3],
-                'maximo_diario': row[4],
-                'descuento_tienda': row[5],
-                'vigente_desde': row[6],
-                'vigente_hasta': row[7],
-                'activo': row[8]
-            }
-            tarifas.append(tarifa)
+        # Crear diccionario con valores por defecto (actualizados a 20%)
+        tarifas_dict = {
+            'auto': {'primera_hora': '25.00', 'horas_siguientes': '20.00', 'maximo_diario': '120.00', 'descuento_tienda': '20'},
+            'moto': {'primera_hora': '15.00', 'horas_siguientes': '10.00', 'maximo_diario': '60.00', 'descuento_tienda': '20'},
+            # Camión no está en tabla tarifas, mantenemos valores por defecto con 20%
+            'camion': {'primera_hora': '40.00', 'horas_siguientes': '30.00', 'maximo_diario': '200.00', 'descuento_tienda': '20'}
+        }
         
-        # Obtener estadísticas de tipos de vehículos
-        cursor.execute("""
-            SELECT tipo_vehiculo, COUNT(*) as total
-            FROM clientes
-            WHERE tipo_vehiculo IS NOT NULL
-            GROUP BY tipo_vehiculo
-        """)
-        
-        estadisticas_vehiculos = {}
+        # Actualizar con valores de la base de datos
         for row in cursor:
-            estadisticas_vehiculos[row[0]] = row[1]
+            tipo = row[0].lower() if row[0] else ''
+            if tipo in tarifas_dict:
+                tarifas_dict[tipo]['primera_hora'] = f"{row[1]:.2f}" if row[1] else tarifas_dict[tipo]['primera_hora']
+                tarifas_dict[tipo]['horas_siguientes'] = f"{row[2]:.2f}" if row[2] else tarifas_dict[tipo]['horas_siguientes']
+                tarifas_dict[tipo]['maximo_diario'] = f"{row[3]:.2f}" if row[3] else tarifas_dict[tipo]['maximo_diario']
+                if row[4]:
+                    # Convertir 0.20 a 20%
+                    descuento_porcentaje = row[4] * 100
+                    tarifas_dict[tipo]['descuento_tienda'] = f"{descuento_porcentaje:.0f}"
         
         cursor.close()
         conexion.close()
         
         return render_template(
             'tarifas.html',
-            tarifas=tarifas,
-            estadisticas_vehiculos=estadisticas_vehiculos,
+            tarifas=tarifas_dict,
             nombre=session.get('nombre', 'Usuario')
         )
         
@@ -68,6 +59,7 @@ def mostrar_tarifas():
         print(f"[ERROR TARIFAS] {e}")
         return jsonify({'success': False, 'message': f'Error: {e}'}), 500
 
+# EL RESTO DEL CÓDIGO CON CORRECCIONES PARA 20%
 @tarifas_bp.route('/calcular_tarifa', methods=['POST'])
 def calcular_tarifa():
     """Calcular tarifa basada en tiempo y tipo de vehículo"""
@@ -95,9 +87,15 @@ def calcular_tarifa():
         tarifa_data = cursor.fetchone()
         
         if not tarifa_data:
-            return jsonify({'success': False, 'message': 'No hay tarifa definida para este tipo de vehículo.'}), 404
-        
-        primera_hora, horas_siguientes, maximo_diario, descuento_tienda = tarifa_data
+            # Si no hay tarifa en BD (ej: camión), usar valores por defecto con 20% descuento
+            if tipo_vehiculo == 'auto':
+                primera_hora, horas_siguientes, maximo_diario, descuento_tienda = 25.00, 20.00, 120.00, 0.20
+            elif tipo_vehiculo == 'moto':
+                primera_hora, horas_siguientes, maximo_diario, descuento_tienda = 15.00, 10.00, 60.00, 0.20
+            else:  # camion o otros
+                primera_hora, horas_siguientes, maximo_diario, descuento_tienda = 40.00, 30.00, 200.00, 0.20
+        else:
+            primera_hora, horas_siguientes, maximo_diario, descuento_tienda = tarifa_data
         
         # Calcular monto
         if horas <= 1:
@@ -109,10 +107,10 @@ def calcular_tarifa():
         if maximo_diario and monto_total > maximo_diario:
             monto_total = maximo_diario
         
-        # Aplicar descuento por tienda si corresponde
+        # Aplicar descuento por tienda si corresponde (20% = 0.20)
         monto_descuento = 0
         if tiene_descuento_tienda and descuento_tienda:
-            monto_descuento = monto_total * descuento_tienda
+            monto_descuento = monto_total * descuento_tienda  # 0.20 = 20%
             monto_final = monto_total - monto_descuento
         else:
             monto_final = monto_total
@@ -130,7 +128,8 @@ def calcular_tarifa():
             'monto_total': round(monto_total, 2),
             'descuento_tienda': round(monto_descuento, 2) if tiene_descuento_tienda else 0,
             'monto_final': round(monto_final, 2),
-            'tiene_descuento_tienda': tiene_descuento_tienda
+            'tiene_descuento_tienda': tiene_descuento_tienda,
+            'porcentaje_descuento': descuento_tienda * 100  # Para mostrar 20% en frontend
         })
         
     except Exception as e:
@@ -169,7 +168,8 @@ def admin_tarifas():
                 'primera_hora': row[2],
                 'horas_siguientes': row[3],
                 'maximo_diario': row[4],
-                'descuento_tienda': row[5],
+                'descuento_tienda': row[5] * 100 if row[5] else 0,  # Convertir 0.20 a 20 para mostrar
+                'descuento_tienda_db': row[5],  # Mantener valor original 0.20
                 'vigente_desde': row[6],
                 'vigente_hasta': row[7],
                 'activo': row[8]
@@ -202,7 +202,10 @@ def actualizar_tarifa():
         primera_hora = float(data.get('primera_hora'))
         horas_siguientes = float(data.get('horas_siguientes'))
         maximo_diario = float(data.get('maximo_diario')) if data.get('maximo_diario') else None
-        descuento_tienda = float(data.get('descuento_tienda'))
+        
+        # Convertir porcentaje de descuento a decimal (20 → 0.20)
+        descuento_tienda_porcentaje = float(data.get('descuento_tienda', 20))
+        descuento_tienda = descuento_tienda_porcentaje / 100.0  # Convertir a decimal
         
         conexion = obtener_conexion()
         if not conexion:
@@ -225,7 +228,7 @@ def actualizar_tarifa():
                 'ph': primera_hora,
                 'hs': horas_siguientes,
                 'max': maximo_diario,
-                'desc': descuento_tienda,
+                'desc': descuento_tienda,  # Ya convertido a decimal (0.20)
                 'id': tarifa_id
             })
         else:  # Crear nueva tarifa
@@ -249,7 +252,7 @@ def actualizar_tarifa():
                 'ph': primera_hora,
                 'hs': horas_siguientes,
                 'max': maximo_diario,
-                'desc': descuento_tienda
+                'desc': descuento_tienda  # Ya convertido a decimal (0.20)
             })
         
         conexion.commit()
@@ -295,13 +298,15 @@ def historico_tarifas():
         
         historico = []
         for row in cursor:
+            descuento_db = row[5] if row[5] else 0
             item = {
                 'id': row[0],
                 'tipo_vehiculo': row[1],
                 'primera_hora': row[2],
                 'horas_siguientes': row[3],
                 'maximo_diario': row[4],
-                'descuento_tienda': row[5],
+                'descuento_tienda': descuento_db * 100,  # Convertir 0.20 a 20 para mostrar
+                'descuento_tienda_db': descuento_db,  # Mantener 0.20
                 'vigente_desde': row[6],
                 'vigente_hasta': row[7],
                 'activo': row[8],

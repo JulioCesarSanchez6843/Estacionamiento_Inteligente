@@ -1,353 +1,114 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Cliente - Centro Comercial Plaza Mayor</title>
+
+    <!-- Fuentes / Iconos / Estilos base -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
     <style>
-
+        /* header / layout básico (copiado y simplificado) */
         header {
-            background-color: #1a4b8c !important;
-            border-bottom: 3px solid #2c6ab1 !important;
+            background-color: #1a4b8c;
+            border-bottom: 3px solid #2c6ab1;
             display: flex;
             align-items: center;
-            padding: 15px 30px;
+            padding: 15px 24px;
         }
-
-        .header-left {
-            width: 200px;
-        }
-
-        .logo {
-            display: none;
-        }
-
-        header h1 {
-            flex: 1;
-            text-align: center;
-            color: white !important;
-            margin: 0;
-            font-size: 24px;
-            font-family: 'Montserrat', sans-serif;
-        }
-
-        .usuario-sesion {
-            width: 200px;
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-        }
-
-        .usuario-info {
-            margin-right: 15px;
-            text-align: right;
-        }
-
-        .bienvenida {
-            color: white;
-            margin: 0;
-            font-size: 14px;
-        }
+        .header-left { width: 200px; }
+        .logo { display: none; }
+        header h1 { flex: 1; text-align: center; color: #fff; margin:0; font-family: 'Montserrat'; font-size: 20px; }
+        .usuario-sesion { width: 200px; display:flex; justify-content:flex-end; align-items:center; gap:10px; }
+        .bienvenida { color: #fff; margin:0; font-size:14px; }
 
         .logout-btn, .dropbtn {
-            background-color: #2c6ab1 !important;
-            border: 1px solid #4a8ed9 !important;
-            color: white;
-            padding: 8px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 14px;
+            background-color: #2c6ab1; border:1px solid #4a8ed9; color:#fff; padding:8px 12px; border-radius:6px; cursor:pointer;
         }
 
-        .logout-btn:hover, .dropbtn:hover {
-            background-color: #4a8ed9 !important;
-        }
-
-        .dropdown {
-            position: relative;
-            display: inline-block;
-        }
-
+        .dropdown { position: relative; }
         .dropdown-content {
             display: none;
             position: absolute;
             right: 0;
-            background-color: white;
+            background: #fff;
             min-width: 200px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
             z-index: 1000;
-            border-radius: 5px;
-            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            border:1px solid #e6eef8;
         }
+        .dropdown-content.show { display:block; }
+        .dropdown-content a { display:block; padding:10px 14px; color:#233447; text-decoration:none; }
+        .dropdown-content a:hover { background:#f2f6fa; color:#1a4b8c; }
 
-        .dropdown-content.show {
-            display: block;
-        }
+        .footer { background:#1a4b8c; color:#fff; border-top:3px solid #2c6ab1; padding:20px 0; text-align:center; margin-top:30px; }
 
-        .dropdown-content a {
-            color: #333;
-            padding: 12px 16px;
-            text-decoration: none;
-            display: block;
-            border-bottom: 1px solid #eee;
-            font-size: 14px;
-        }
+        /* contenido */
+        main.main-container { max-width:1200px; margin: 18px auto; padding: 0 16px 40px; box-sizing:border-box; font-family: 'Roboto', Arial, sans-serif; color:#213241; }
+        .info-cliente { background:#fff; border-radius:10px; padding:18px; box-shadow:0 6px 18px rgba(38,54,80,0.04); border-left:6px solid #3498db; margin-bottom:18px; }
+        .datos-cliente { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:10px; }
+        .dato-item { background:#f8f9fa; padding:10px; border-radius:8px; }
+        .dato-item strong { display:block; color:#7f8c8d; font-size:12px; margin-bottom:6px; }
+        .dato-item span { font-weight:700; color:#2c3e50; }
 
-        .dropdown-content a:hover {
-            background-color: #e6f0fa;
-            color: #1a4b8c;
-        }
+        .leyenda-lugares { display:flex; gap:12px; flex-wrap:wrap; background:#ecf6ff; padding:10px; border-radius:8px; margin-bottom:16px; justify-content:center; }
+        .item-leyenda { display:flex; gap:8px; align-items:center; font-size:14px; color:#334155; }
+        .cuadro-leyenda { width:18px; height:18px; border-radius:4px; }
+        .cuadro-libre { background:#27ae60; } .cuadro-ocupado{ background:#e74c3c; } .cuadro-reservado{ background:#f39c12; }
 
-        .dropdown-content a:last-child {
-            border-bottom: none;
-        }
+        .mapa-estacionamiento { background:#fff; border-radius:10px; padding:14px; box-shadow:0 6px 18px rgba(38,54,80,0.04); border:1px solid rgba(26,75,140,0.04); }
+        .titulo-bloque { display:flex; justify-content:space-between; align-items:center; gap:12px; background:#12365a; color:#fff; padding:8px 12px; border-radius:6px; margin-bottom:12px; }
+        .zona-contenedor { margin-bottom:14px; background:#fff; border-radius:8px; padding:12px; border:1px solid #eef3f7; }
+        .zona-titulo { font-weight:700; color:#12365a; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+        .zona-subtitulo { font-size:13px; color:#7f8c8d; font-weight:600; }
 
-        /* FOOTER AZUL (copiado del dashboard admin) */
-        .footer {
-            background-color: #1a4b8c !important;
-            color: white !important;
-            border-top: 3px solid #2c6ab1 !important;
-            padding: 20px 0;
-            text-align: center;
-        }
+        .fila-lugares { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+        .lugar { display:inline-flex; align-items:center; justify-content:center; width:64px; height:44px; border-radius:8px; font-weight:700; cursor:pointer; transition: transform .12s ease, box-shadow .12s ease; font-size:14px; color:#fff; position:relative; }
+        .lugar.general { border:3px solid rgba(127,140,141,0.12); background:#27ae60; } /* libre by default green */
+        .lugar.motos { border:3px solid rgba(22,160,133,0.12); background:#16a085; }
 
-        .footer-bottom {
-            padding: 15px;
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-        }
+        /* estados */
+        .lugar.libre { opacity:1; }
+        .lugar.ocupado { background:#e74c3c; cursor:not-allowed; opacity:0.85; }
+        .lugar.reservado { background:#f39c12; }
 
-        /* =======================
-           Estilos originales del archivo cliente (mapa, lugares, etc.)
-           ======================= */
-        /* Estilos específicos para el dashboard de cliente */
-        .info-cliente {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            margin: 20px 0;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            border-left: 5px solid #3498db;
-        }
-        
-        .info-cliente h3 {
-            margin-top: 0;
-            color: #2c3e50;
-            border-bottom: 2px solid #ecf0f1;
-            padding-bottom: 10px;
-        }
-        
-        .datos-cliente {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 15px;
-        }
-        
-        .dato-item {
-            padding: 10px;
-            background: #f8f9fa;
-            border-radius: 5px;
-        }
-        
-        .dato-item strong {
-            display: block;
-            color: #7f8c8d;
-            font-size: 12px;
-            margin-bottom: 5px;
-        }
-        
-        .dato-item span {
-            font-size: 16px;
-            color: #2c3e50;
-            font-weight: 600;
-        }
-        
-        .mapa-estacionamiento {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 20px;
-            border: 2px solid #ddd;
-        }
-        
-        .titulo-bloque {
-            background: #2c3e50;
-            color: white;
-            padding: 10px 15px;
-            border-radius: 5px;
-            margin: -15px -15px 15px -15px;
-            font-size: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .titulo-bloque .subtitulo {
-            font-size: 12px;
-            opacity: 0.8;
-            font-weight: normal;
-        }
-        
-        .leyenda-lugares {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin: 20px 0;
-            padding: 10px;
-            background: #ecf0f1;
-            border-radius: 5px;
-            flex-wrap: wrap;
-        }
-        
-        .item-leyenda {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .cuadro-leyenda {
-            width: 20px;
-            height: 20px;
-            border-radius: 3px;
-        }
-        
-        .cuadro-libre { background-color: #27ae60; }
-        .cuadro-ocupado { background-color: #e74c3c; }
-        .cuadro-reservado { background-color: #f39c12; }
-        .cuadro-discapacitado { background-color: #3498db; }
-        .cuadro-preferente { background-color: #9b59b6; }
-        .cuadro-motos { background-color: #16a085; }
-        .cuadro-camiones { background-color: #8e44ad; }
-        
-        /* Estilos específicos para cada tipo de lugar */
-        .zona-contenedor {
-            margin-bottom: 25px;
-            padding: 15px;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        
-        .zona-titulo {
-            font-size: 18px;
-            color: #2c3e50;
-            margin: 0 0 15px 0;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #ecf0f1;
-            font-weight: bold;
-        }
-        
-        .zona-subtitulo {
-            font-size: 14px;
-            color: #7f8c8d;
-            margin-top: 5px;
-        }
-        
-        .lugar {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 60px;
-            height: 40px;
-            margin: 5px;
-            border-radius: 5px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-size: 12px;
-            color: white;
-            text-shadow: 1px 1px 1px rgba(0,0,0,0.3);
-            position: relative;
-        }
-        
-        /* Estados */
-        .lugar.libre { background-color: #27ae60; }
-        .lugar.ocupado { background-color: #e74c3c; cursor: not-allowed; opacity: 0.7; }
-        .lugar.reservado { background-color: #f39c12; }
-        
-        /* Tipos de lugar (bordes) */
-        .lugar.discapacitado { border: 3px solid #3498db; }
-        .lugar.preferente { border: 3px solid #9b59b6; }
-        .lugar.motos { border: 3px solid #16a085; }
-        .lugar.camiones { border: 3px solid #8e44ad; }
-        .lugar.general { border: 3px solid #7f8c8d; }
-        
-        .lugar.libre:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 10px rgba(0,0,0,0.3);
-            z-index: 10;
-        }
-        
-        .fila-lugares {
-            display: flex;
-            justify-content: flex-start;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-        
-        .separador-zona {
-            height: 20px;
-            width: 100%;
-        }
-        
-        /* Indicador de reserva personal */
+        .lugar.libre:hover { transform:translateY(-6px); box-shadow:0 12px 28px rgba(38,54,80,0.12); z-index:20; }
+
         .lugar.mi-reserva::after {
-            content: "★";
-            position: absolute;
-            top: -5px;
-            right: -5px;
-            background: #f39c12;
-            color: white;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            font-size: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            content:"★"; position:absolute; top:-8px; right:-8px; background:#f39c12; color:#fff; width:22px; height:22px; display:flex; align-items:center; justify-content:center; border-radius:50%; font-size:12px;
         }
-        
-        /* Ajustes responsive */
-        @media (max-width: 768px) {
-            .lugar {
-                width: 50px;
-                height: 35px;
-                font-size: 10px;
-            }
-            
-            .leyenda-lugares {
-                gap: 10px;
-            }
-            
-            .datos-cliente {
-                grid-template-columns: 1fr;
-            }
+
+        /* modal simple */
+        .modal { position:fixed; left:0; right:0; top:0; bottom:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.45); z-index:2000; }
+        .modal-content { background:#fff; padding:18px; border-radius:10px; width:360px; max-width:90%; box-shadow:0 8px 30px rgba(0,0,0,0.2); }
+        .close-btn { float:right; cursor:pointer; font-size:20px; color:#333; }
+
+        @media (max-width:768px) {
+            .lugar { width:52px; height:38px; font-size:12px; }
+            header h1 { font-size:18px; }
+            .usuario-sesion { display:none; }
         }
     </style>
 </head>
 <body class="usuario-body">
 
 <header>
-    <div class="header-left">
-        <img src="{{ url_for('static', filename='imagenes/plaza_mayor_logo.png') }}" alt="Plaza Mayor" class="logo">
-    </div>
-
+    <div class="header-left"></div>
     <h1>Centro Comercial Plaza Mayor - Panel Cliente</h1>
-
     <div class="usuario-sesion">
-        <div class="usuario-info">
-            <p class="bienvenida">Bienvenido, <strong>{{ nombre }}</strong>.</p>
-        </div>
+        <div class="usuario-info"><p class="bienvenida">Bienvenido, <strong>{{ nombre }}</strong></p></div>
 
-        <div class="dropdown">
-            <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
-            <div class="dropdown-content" id="dropdown-content">
+        <div class="dropdown" aria-haspopup="true" aria-expanded="false">
+            <button id="dropdown-btn" class="logout-btn dropbtn" aria-controls="dropdown-content" aria-expanded="false">Opciones ▾</button>
+            <div id="dropdown-content" class="dropdown-content" role="menu" aria-hidden="true">
                 <a href="{{ url_for('dashboards.dashboard_cliente') }}">Dashboard</a>
                 <a href="{{ url_for('tarifas.mostrar_tarifas') }}">Tarifas</a>
                 <a href="#" id="btn-calc-tarifa">Calcular Tarifa</a>
@@ -357,31 +118,32 @@
     </div>
 </header>
 
-<main class="main-container">
-
-    <!-- Información del cliente -->
-    <div class="info-cliente">
-        <h3>Tu Información</h3>
+<main class="main-container" role="main">
+    <!-- Info cliente -->
+    <div class="info-cliente" aria-labelledby="infoClienteTitle">
+        <h3 id="infoClienteTitle">Tu Información</h3>
         <div class="datos-cliente">
             <div class="dato-item">
                 <strong>Tipo de Cliente</strong>
-                <span>{{ cliente_info.tipo_cliente|title if cliente_info.tipo_cliente else 'Cliente General' }}</span>
+                <span>{{ cliente_info.tipo_cliente|default('Cliente General')|title }}</span>
             </div>
             <div class="dato-item">
-                <strong>Placa del Vehículo</strong>
-                <span>{{ cliente_info.placa if cliente_info.placa else 'No registrada' }}</span>
+                <strong>Placa</strong>
+                <span>{{ cliente_info.placa|default('No registrada') }}</span>
             </div>
             <div class="dato-item">
-                <strong>Tipo de Vehículo</strong>
-                <span>{{ cliente_info.tipo_vehiculo|title if cliente_info.tipo_vehiculo else 'No especificado' }}</span>
+                <strong>Tipo de vehículo</strong>
+                <span>{{ cliente_info.tipo_vehiculo|default('No especificado')|title }}</span>
             </div>
             <div class="dato-item">
-                <strong>Puedes estacionar en</strong>
+                <strong>Zonas permitidas</strong>
                 <span>
                     {% if cliente_info.tipo_cliente == 'preferente' %}
-                        Zonas: General y Preferente
+                        General, Preferente
                     {% elif cliente_info.tipo_cliente == 'discapacitado' %}
-                        Zonas: General y Discapacitados
+                        General, Discapacitados
+                    {% elif cliente_info.tipo_vehiculo and 'moto' in cliente_info.tipo_vehiculo|lower %}
+                        General, Motos
                     {% else %}
                         Zona General
                     {% endif %}
@@ -390,59 +152,30 @@
         </div>
     </div>
 
-    <!-- Leyenda de colores -->
-    <div class="leyenda-lugares">
-        <div class="item-leyenda">
-            <div class="cuadro-leyenda cuadro-libre"></div>
-            <span>Libre (puedes reservar)</span>
-        </div>
-        <div class="item-leyenda">
-            <div class="cuadro-leyenda cuadro-ocupado"></div>
-            <span>Ocupado</span>
-        </div>
-        <div class="item-leyenda">
-            <div class="cuadro-leyenda cuadro-reservado"></div>
-            <span>Reservado</span>
-        </div>
-        <div class="item-leyenda">
-            <div class="cuadro-leyenda cuadro-discapacitado"></div>
-            <span>Discapacitados</span>
-        </div>
-        <div class="item-leyenda">
-            <div class="cuadro-leyenda cuadro-preferente"></div>
-            <span>Preferente</span>
-        </div>
-        <div class="item-leyenda">
-            <div class="cuadro-leyenda cuadro-motos"></div>
-            <span>Motos</span>
-        </div>
-        <div class="item-leyenda">
-            <div class="cuadro-leyenda cuadro-camiones"></div>
-            <span>Camiones</span>
-        </div>
+    <!-- Leyenda: solo Libre / Ocupado / Reservado -->
+    <div class="leyenda-lugares" role="list" aria-label="Leyenda de estados">
+        <div class="item-leyenda"><div class="cuadro-leyenda cuadro-libre" aria-hidden="true"></div><span>Libre</span></div>
+        <div class="item-leyenda"><div class="cuadro-leyenda cuadro-ocupado" aria-hidden="true"></div><span>Ocupado</span></div>
+        <div class="item-leyenda"><div class="cuadro-leyenda cuadro-reservado" aria-hidden="true"></div><span>Reservado</span></div>
     </div>
 
-    <!-- Mapa del estacionamiento completo -->
-    <div class="mapa-estacionamiento">
-        <h3 class="titulo-bloque">
-            Mapa del Estacionamiento - Centro Comercial Plaza Mayor
-            <span class="subtitulo">Haz clic en un lugar libre para reservarlo</span>
-        </h3>
+    <!-- Mapa (solo General y Motos) -->
+    <div class="mapa-estacionamiento" aria-label="Mapa del estacionamiento">
+        <div class="titulo-bloque">
+            <div>Mapa del Estacionamiento - Plaza Mayor</div>
+            <div class="subtitulo">Haz clic en un lugar libre para reservarlo</div>
+        </div>
 
-        <!-- Zona General (70 lugares) -->
-        <div class="zona-contenedor">
+        <!-- Zona General -->
+        <div class="zona-contenedor" id="zona-general">
             <div class="zona-titulo">
-                Zona General
-                <span class="zona-subtitulo">70 lugares - $25.00 primera hora</span>
+                <span>Zona General</span>
+                <span class="zona-subtitulo">Tarifa: $25.00 primera hora</span>
             </div>
-            {% for fila in range(7) %}
-            <div class="fila-lugares">
-                {% for i in range(10) %}
-                {% set idx = fila * 10 + i %}
-                {% if idx < datos_generales|length %}
-                {% set lugar = datos_generales[idx] %}
-                <div class="lugar {{ lugar.estado }} general {% if lugar.es_mi_reserva %}mi-reserva{% endif %}" 
-                     data-lugar="{{ lugar.numero }}" 
+            <div class="fila-lugares" id="fila-general">
+                {% for lugar in datos_generales %}
+                <div class="lugar {{ lugar.estado }} general {% if lugar.es_mi_reserva %}mi-reserva{% endif %}"
+                     data-lugar="{{ lugar.numero }}"
                      data-tipo="{{ lugar.tipo }}"
                      data-zona="{{ lugar.zona }}"
                      title="Lugar {{ lugar.numero }} - General
@@ -451,60 +184,20 @@ Tarifa: ${{ lugar.tarifa }}/hora
 {% if lugar.es_mi_reserva %}TU RESERVA - Expira en {{ lugar.tiempo_restante }} min{% endif %}">
                     {{ lugar.numero }}
                 </div>
-                {% endif %}
-                {% endfor %}
-            </div>
-            {% endfor %}
-        </div>
-
-        <!-- Zona Discapacitados (10 lugares) - Solo visible si el cliente es discapacitado -->
-        {% if cliente_info.tipo_cliente == 'discapacitado' %}
-        <div class="zona-contenedor">
-            <div class="zona-titulo">
-                Zona Discapacitados
-                <span class="zona-subtitulo">10 lugares - Gratis</span>
-            </div>
-            <div class="fila-lugares">
-                {% for fila in range(2) %}
-                {% for i in range(5) %}
-                {% set idx = fila * 5 + i %}
-                {% if idx < datos_discapacitados|length %}
-                {% set lugar = datos_discapacitados[idx] %}
-                <div class="lugar {{ lugar.estado }} discapacitado {% if lugar.es_mi_reserva %}mi-reserva{% endif %}" 
-                     data-lugar="{{ lugar.numero }}" 
-                     data-tipo="{{ lugar.tipo }}"
-                     data-zona="{{ lugar.zona }}"
-                     title="Lugar {{ lugar.numero }} - Discapacitados
-Estado: {{ lugar.estado|upper }}
-Tarifa: Gratis
-{% if lugar.es_mi_reserva %}TU RESERVA - Expira en {{ lugar.tiempo_restante }} min{% endif %}">
-                    {{ lugar.numero }}
-                </div>
-                {% endif %}
-                {% endfor %}
-                {% if fila == 0 %}
-                <div class="separador-zona"></div>
-                {% endif %}
                 {% endfor %}
             </div>
         </div>
-        {% endif %}
 
-        <!-- Zona Motos (12 lugares) -->
-        {% if cliente_info.tipo_vehiculo and 'moto' in cliente_info.tipo_vehiculo|lower %}
-        <div class="zona-contenedor">
+        <!-- Zona Motos (siempre visible, reserva permitida solo para motos) -->
+        <div class="zona-contenedor" id="zona-motos">
             <div class="zona-titulo">
-                Zona Motos
-                <span class="zona-subtitulo">12 lugares - $15.00/hora</span>
+                <span>Zona Motos</span>
+                <span class="zona-subtitulo">Tarifa: $15.00/hora (solo motocicletas)</span>
             </div>
-            <div class="fila-lugares">
-                {% for fila in range(2) %}
-                {% for i in range(6) %}
-                {% set idx = fila * 6 + i %}
-                {% if idx < datos_motos|length %}
-                {% set lugar = datos_motos[idx] %}
-                <div class="lugar {{ lugar.estado }} motos {% if lugar.es_mi_reserva %}mi-reserva{% endif %}" 
-                     data-lugar="{{ lugar.numero }}" 
+            <div class="fila-lugares" id="fila-motos">
+                {% for lugar in datos_motos %}
+                <div class="lugar {{ lugar.estado }} motos {% if lugar.es_mi_reserva %}mi-reserva{% endif %}"
+                     data-lugar="{{ lugar.numero }}"
                      data-tipo="{{ lugar.tipo }}"
                      data-zona="{{ lugar.zona }}"
                      title="Lugar {{ lugar.numero }} - Motos
@@ -513,104 +206,33 @@ Tarifa: ${{ lugar.tarifa }}/hora
 {% if lugar.es_mi_reserva %}TU RESERVA - Expira en {{ lugar.tiempo_restante }} min{% endif %}">
                     {{ lugar.numero }}
                 </div>
-                {% endif %}
-                {% endfor %}
-                {% if fila == 0 %}
-                <div class="separador-zona"></div>
-                {% endif %}
                 {% endfor %}
             </div>
         </div>
-        {% endif %}
-
-        <!-- Zona Preferente (20 lugares) - Solo visible si el cliente es preferente -->
-        {% if cliente_info.tipo_cliente == 'preferente' %}
-        <div class="zona-contenedor">
-            <div class="zona-titulo">
-                Zona Preferente
-                <span class="zona-subtitulo">20 lugares - $10.00/hora - Proveedores/Empleados</span>
-            </div>
-            <div class="fila-lugares">
-                {% for fila in range(2) %}
-                {% for i in range(10) %}
-                {% set idx = fila * 10 + i %}
-                {% if idx < datos_preferentes|length %}
-                {% set lugar = datos_preferentes[idx] %}
-                <div class="lugar {{ lugar.estado }} preferente {% if lugar.es_mi_reserva %}mi-reserva{% endif %}" 
-                     data-lugar="{{ lugar.numero }}" 
-                     data-tipo="{{ lugar.tipo }}"
-                     data-zona="{{ lugar.zona }}"
-                     title="Lugar {{ lugar.numero }} - Preferente
-Estado: {{ lugar.estado|upper }}
-Tarifa: ${{ lugar.tarifa }}/hora
-{% if lugar.es_mi_reserva %}TU RESERVA - Expira en {{ lugar.tiempo_restante }} min{% endif %}">
-                    {{ lugar.numero }}
-                </div>
-                {% endif %}
-                {% endfor %}
-                {% if fila == 0 %}
-                <div class="separador-zona"></div>
-                {% endif %}
-                {% endfor %}
-            </div>
-        </div>
-        {% endif %}
-
-        <!-- Zona Camiones (5 lugares) -->
-        {% if cliente_info.tipo_vehiculo and ('camion' in cliente_info.tipo_vehiculo|lower or 'carga' in cliente_info.tipo_vehiculo|lower) %}
-        <div class="zona-contenedor">
-            <div class="zona-titulo">
-                Zona Camiones de Carga
-                <span class="zona-subtitulo">5 lugares - Reservado para carga</span>
-            </div>
-            <div class="fila-lugares">
-                {% for lugar in datos_camiones %}
-                <div class="lugar {{ lugar.estado }} camiones {% if lugar.es_mi_reserva %}mi-reserva{% endif %}" 
-                     data-lugar="{{ lugar.numero }}" 
-                     data-tipo="{{ lugar.tipo }}"
-                     data-zona="{{ lugar.zona }}"
-                     title="Lugar {{ lugar.numero }} - Camiones Carga
-Estado: {{ lugar.estado|upper }}
-{% if lugar.es_mi_reserva %}TU RESERVA - Expira en {{ lugar.tiempo_restante }} min{% endif %}">
-                    {{ lugar.numero }}
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-        {% endif %}
     </div>
-
 </main>
 
-<!-- Modal para reserva -->
+<!-- Modal Reserva -->
 <div id="reservaModal" class="modal" style="display:none;">
-    <div class="modal-content">
-        <span class="close-btn">&times;</span>
-        <h3>¡Reserva realizada!</h3>
-        
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="reservaTitle">
+        <span class="close-btn" aria-label="Cerrar">&times;</span>
+        <h3 id="reservaTitle">¡Reserva realizada!</h3>
         <div class="info-reserva">
             <p><strong>Lugar:</strong> <span id="modal-lugar"></span></p>
             <p><strong>Zona:</strong> <span id="modal-zona"></span></p>
             <p><strong>Tarifa:</strong> <span id="modal-tarifa"></span></p>
             <p><strong>Tiempo para ocupar:</strong> <span id="modal-tiempo"></span> minutos</p>
         </div>
-        
-        <p>Tu reserva está activa. Dirígete al lugar lo antes posible.</p>
         <p class="nota-modal">Si no ocupas el lugar en 15 minutos, la reserva se cancelará automáticamente.</p>
-        
-        <div id="contador-reserva">
-            <p>Tiempo restante:</p>
-            <h2 id="tiempo-restante">15:00</h2>
-        </div>
+        <div id="contador-reserva"><p>Tiempo restante:</p><h2 id="tiempo-restante">15:00</h2></div>
     </div>
 </div>
 
-<!-- Modal para calcular tarifa -->
+<!-- Modal Calcular Tarifa -->
 <div id="tarifaModal" class="modal" style="display:none;">
-    <div class="modal-content">
-        <span class="close-btn">&times;</span>
-        <h3>Calcular Tarifa</h3>
-        
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="tarifaTitle">
+        <span class="close-btn" aria-label="Cerrar">&times;</span>
+        <h3 id="tarifaTitle">Calcular Tarifa</h3>
         <div class="form-tarifa">
             <div class="form-group">
                 <label for="tipo-vehiculo">Tipo de Vehículo:</label>
@@ -620,22 +242,15 @@ Estado: {{ lugar.estado|upper }}
                     <option value="camion">Camión</option>
                 </select>
             </div>
-            
             <div class="form-group">
                 <label for="horas-estadia">Horas de estadía:</label>
                 <input type="number" id="horas-estadia" class="form-control" min="1" max="24" value="1">
             </div>
-            
             <div class="form-group">
-                <label>
-                    <input type="checkbox" id="descuento-tienda">
-                    ¿Tienes compra en tienda? (15% descuento)
-                </label>
+                <label><input type="checkbox" id="descuento-tienda"> ¿Tienes compra en tienda? (15% descuento)</label>
             </div>
-            
-            <button id="btn-calcular" class="logout-btn" style="background-color: #27ae60;">Calcular</button>
-            
-            <div id="resultado-tarifa" style="margin-top: 20px; display: none;">
+            <button id="btn-calcular" class="logout-btn" style="background-color:#27ae60; border:none;">Calcular</button>
+            <div id="resultado-tarifa" style="margin-top:16px; display:none;">
                 <h4>Resultado:</h4>
                 <p><strong>Costo total:</strong> $<span id="costo-total">0.00</span></p>
                 <p><strong>Descuento:</strong> $<span id="descuento">0.00</span></p>
@@ -645,78 +260,65 @@ Estado: {{ lugar.estado|upper }}
     </div>
 </div>
 
-<!-- ========== FOOTER (copiado del admin) ========== -->
-<footer class="footer">
+<!-- Footer -->
+<footer class="footer" role="contentinfo">
     <div class="footer-bottom">
         <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
         <p>Desarrollado para el curso de Tecnologías de la Información II</p>
-        <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
     </div>
 </footer>
-<!-- ================================================ -->
 
 <script>
-// Variables globales
+/* ====== Lógica JS (reservas / polling / UI) ====== */
+
+/* Variables */
 const modal = document.getElementById("reservaModal");
 const modalTarifa = document.getElementById("tarifaModal");
 const closeBtns = document.getElementsByClassName("close-btn");
-let countdownInterval;
-let pollingInterval;
+let countdownInterval = null;
+let pollingInterval = null;
 let lugarReservado = null;
-let tiempoReserva = 900; // 15 minutos en segundos
 let usuarioTieneReserva = false;
 
-// Funciones auxiliares
-function showAlert(message) {
-    alert(message);
+/* Helpers UI */
+function showAlert(msg) { alert(msg); }
+function openModal() { modal.style.display = "flex"; }
+function closeModal() {
+    modal.style.display = "none";
+    if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
 }
+function openTarifaModal() { modalTarifa.style.display = "flex"; }
+function closeTarifaModal() { modalTarifa.style.display = "none"; }
 
-function openModal() { 
-    modal.style.display = "block"; 
-}
-
-function closeModal() { 
-    modal.style.display = "none"; 
-    if (countdownInterval) clearInterval(countdownInterval);
-}
-
-function openTarifaModal() {
-    modalTarifa.style.display = "block";
-}
-
-function closeTarifaModal() {
-    modalTarifa.style.display = "none";
-}
-
-// Configurar cierre de modales
+/* cerrar modales por botones */
 for (let btn of closeBtns) {
     btn.onclick = function() {
-        if (this.closest('#reservaModal')) closeModal();
-        if (this.closest('#tarifaModal')) closeTarifaModal();
+        const parent = this.closest('.modal');
+        if (!parent) return;
+        if (parent.id === 'reservaModal') closeModal();
+        if (parent.id === 'tarifaModal') closeTarifaModal();
     };
 }
 
-window.onclick = function(event) {
-    if (event.target == modal) closeModal();
-    if (event.target == modalTarifa) closeTarifaModal();
-};
+/* cerrar con ESC */
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeModal();
+        closeTarifaModal();
+    }
+});
 
-// Contador de tiempo de reserva
+/* Contador */
 function startCountdown(duration) {
     let timer = duration;
     const display = document.getElementById('tiempo-restante');
-    
     if (countdownInterval) clearInterval(countdownInterval);
-
-    countdownInterval = setInterval(function() {
+    countdownInterval = setInterval(() => {
         let minutes = Math.floor(timer / 60);
         let seconds = timer % 60;
-
-        minutes = minutes < 10 ? "0" + minutes : minutes;
-        seconds = seconds < 10 ? "0" + seconds : seconds;
-
+        minutes = minutes < 10 ? "0"+minutes : minutes;
+        seconds = seconds < 10 ? "0"+seconds : seconds;
         display.textContent = minutes + ":" + seconds;
-
         if (--timer < 0) {
             clearInterval(countdownInterval);
             display.textContent = "00:00";
@@ -729,255 +331,189 @@ function startCountdown(duration) {
     }, 1000);
 }
 
-// Verificar si el usuario ya tiene una reserva
+/* Verificar reserva activa del usuario */
 function verificarReservaUsuario() {
-    $.get("{{ url_for('reservas.obtener_reserva_activa') }}", function(data) {
+    $.get("{{ url_for('reservas.obtener_reserva_activa') }}")
+    .done(function(data) {
         if (data.success && data.tiene_reserva) {
             lugarReservado = data.lugar_reservado;
             usuarioTieneReserva = true;
-            
-            // Mostrar modal con la reserva activa
             $('#modal-lugar').text(data.lugar_reservado);
             $('#modal-zona').text(data.zona || 'General');
             $('#modal-tarifa').text('$' + (data.tarifa || '25.00') + '/hora');
             $('#modal-tiempo').text(Math.floor(data.tiempo_restante / 60));
-            
             startCountdown(data.tiempo_restante);
             openModal();
             startPolling(data.lugar_reservado);
-            
-            // Marcar visualmente el lugar reservado
             $(`.lugar[data-lugar='${data.lugar_reservado}']`).addClass('mi-reserva');
         }
-    }).fail(function() {
-        console.error("Error al verificar reserva del usuario.");
-    });
+    })
+    .fail(function() { console.error("Error verificando reserva del usuario."); });
 }
 
-// Polling para verificar estado de la reserva
+/* Polling reserva */
 function startPolling(numLugar) {
     if (pollingInterval) clearInterval(pollingInterval);
-    
     pollingInterval = setInterval(function() {
-        $.get("{{ url_for('reservas.verificar_reserva', num_lugar=0) }}".replace('0', numLugar), function(data) {
-            if (data.success) {
-                const lugarDiv = $(`.lugar[data-lugar='${numLugar}']`);
-                
-                if (data.estado === 'ocupado') {
-                    clearInterval(pollingInterval);
-                    clearInterval(countdownInterval);
-                    lugarReservado = null;
-                    usuarioTieneReserva = false;
-                    closeModal();
-                    showAlert(`¡Lugar ${numLugar} ocupado con éxito!`);
-                    actualizarMapa();
-                } else if (data.estado === 'libre') {
-                    clearInterval(pollingInterval);
-                    clearInterval(countdownInterval);
-                    lugarReservado = null;
-                    usuarioTieneReserva = false;
-                    closeModal();
-                    showAlert(`Tu reserva en el lugar ${numLugar} ha expirado.`);
-                    actualizarMapa();
-                } else if (data.estado === 'reservado') {
-                    // Actualizar contador si hay cambios
-                    const currentTime = parseInt(document.getElementById('tiempo-restante').textContent.split(':')[0]) * 60 + 
-                                       parseInt(document.getElementById('tiempo-restante').textContent.split(':')[1]);
-                    if (Math.abs(currentTime - data.tiempo_restante) > 5) {
-                        startCountdown(data.tiempo_restante);
-                    }
+        $.get("{{ url_for('reservas.verificar_reserva', num_lugar=0) }}".replace('0', numLugar))
+        .done(function(data) {
+            if (!data.success) return;
+            if (data.estado === 'ocupado') {
+                clearInterval(pollingInterval); pollingInterval = null;
+                clearInterval(countdownInterval); countdownInterval = null;
+                lugarReservado = null; usuarioTieneReserva = false;
+                closeModal();
+                showAlert(`¡Lugar ${numLugar} ocupado con éxito!`);
+                actualizarMapa();
+            } else if (data.estado === 'libre') {
+                clearInterval(pollingInterval); pollingInterval = null;
+                clearInterval(countdownInterval); countdownInterval = null;
+                lugarReservado = null; usuarioTieneReserva = false;
+                closeModal();
+                showAlert(`Tu reserva en el lugar ${numLugar} ha expirado.`);
+                actualizarMapa();
+            } else if (data.estado === 'reservado') {
+                // sincronizar contador si hay diferencia > 5s
+                const current = document.getElementById('tiempo-restante').textContent.split(':');
+                const currentSec = parseInt(current[0]) * 60 + parseInt(current[1]);
+                if (Math.abs(currentSec - data.tiempo_restante) > 5) {
+                    startCountdown(data.tiempo_restante);
                 }
             }
-        });
-    }, 5000); // Verificar cada 5 segundos
+        })
+        .fail(function(){ console.error("Error en polling de reserva."); });
+    }, 5000);
 }
 
-// Actualizar mapa de lugares
+/* actualizar mapa con endpoint API */
 function actualizarMapa() {
-    $.get("{{ url_for('api.api_estacionamiento') }}", function(data) {
-        if (data && data.lugares) {
-            data.lugares.forEach(function(lugar) {
-                const elemento = $(`.lugar[data-lugar='${lugar.numero_lugar}']`);
-                if (elemento.length === 0) return;
-                
-                // Actualizar estado
-                elemento.removeClass('libre reservado ocupado');
-                elemento.addClass(lugar.estado);
-                
-                // Actualizar tooltip
-                let titulo = `Lugar ${lugar.numero_lugar} - ${lugar.tipo_lugar.charAt(0).toUpperCase() + lugar.tipo_lugar.slice(1)}\n`;
-                titulo += `Estado: ${lugar.estado.toUpperCase()}\n`;
-                titulo += `Tarifa: ${lugar.tarifa_hora > 0 ? '$' + lugar.tarifa_hora + '/hora' : 'Gratis'}`;
-                
-                if (lugar.reservado_para) {
-                    titulo += `\nReservado para: ${lugar.reservado_para}`;
-                }
-                
-                elemento.attr('title', titulo);
-                
-                // Si es la reserva del usuario actual
-                if (lugarReservado == lugar.numero_lugar) {
-                    elemento.addClass('mi-reserva');
-                } else {
-                    elemento.removeClass('mi-reserva');
-                }
-            });
-        }
-    }).fail(function() {
-        console.error("Error al obtener datos del estacionamiento.");
-    });
+    $.get("{{ url_for('api.api_estacionamiento') }}")
+    .done(function(data) {
+        if (!data || !data.lugares) return;
+        data.lugares.forEach(function(l) {
+            const el = $(`.lugar[data-lugar='${l.numero_lugar}']`);
+            if (el.length === 0) return;
+            el.removeClass('libre reservado ocupado');
+            el.addClass(l.estado);
+            // actualizar título
+            let titulo = `Lugar ${l.numero_lugar} - ${l.tipo_lugar}\nEstado: ${l.estado.toUpperCase()}\nTarifa: ${l.tarifa_hora > 0 ? '$' + l.tarifa_hora + '/hora' : 'Gratis'}`;
+            if (l.reservado_para) titulo += `\nReservado para: ${l.reservado_para}`;
+            el.attr('title', titulo);
+            if (lugarReservado == l.numero_lugar) el.addClass('mi-reserva');
+            else el.removeClass('mi-reserva');
+        });
+    })
+    .fail(function(){ console.error("Error al obtener datos del estacionamiento."); });
 }
 
-// Calcular tarifa
+/* Calcular tarifa (llamada backend) */
 function calcularTarifa() {
     const tipoVehiculo = $('#tipo-vehiculo').val();
-    const horas = $('#horas-estadia').val();
+    const horas = parseInt($('#horas-estadia').val()) || 1;
     const tieneDescuento = $('#descuento-tienda').is(':checked');
-    
+
     $.ajax({
         url: "{{ url_for('tarifas.calcular_tarifa') }}",
         type: 'POST',
         contentType: 'application/json',
-        data: JSON.stringify({
-            tipo_vehiculo: tipoVehiculo,
-            horas: horas,
-            tiene_descuento_tienda: tieneDescuento
-        }),
-        success: function(response) {
-            if (response.success) {
-                $('#costo-total').text(response.monto_total.toFixed(2));
-                $('#descuento').text(response.descuento_tienda.toFixed(2));
-                $('#a-pagar').text(response.monto_final.toFixed(2));
-                $('#resultado-tarifa').show();
-            } else {
-                showAlert('Error al calcular tarifa: ' + response.message);
-            }
-        },
-        error: function() {
-            showAlert('Error de conexión al calcular tarifa.');
+        data: JSON.stringify({ tipo_vehiculo: tipoVehiculo, horas: horas, tiene_descuento_tienda: tieneDescuento })
+    }).done(function(response) {
+        if (response.success) {
+            $('#costo-total').text((response.monto_total || 0).toFixed(2));
+            $('#descuento').text((response.descuento_tienda || 0).toFixed(2));
+            $('#a-pagar').text((response.monto_final || response.monto_total || 0).toFixed(2));
+            $('#resultado-tarifa').show();
+        } else {
+            showAlert('Error al calcular tarifa: ' + (response.message || ''));
         }
-    });
+    }).fail(function(){ showAlert('Error de conexión al calcular tarifa.'); });
 }
 
-// ================= Dropdown (comportamiento: solo toggle con el botón)
-function toggleDropdown() {
-    const dropdown = document.getElementById('dropdown-content');
-    if (!dropdown) return;
-    dropdown.classList.toggle('show');
-}
+/* ===== comportamiento dropdown: toggle solo con botón (no se cierra con click fuera) ===== */
+$('#dropdown-btn').on('click', function(e){
+    e.preventDefault();
+    const dd = $('#dropdown-content');
+    const isOpen = dd.hasClass('show');
+    if (isOpen) {
+        dd.removeClass('show').attr('aria-hidden','true');
+        $(this).attr('aria-expanded','false');
+    } else {
+        dd.addClass('show').attr('aria-hidden','false');
+        $(this).attr('aria-expanded','true');
+    }
+});
 
-// NOTA: no hay listener que cierre el dropdown al hacer clic fuera; permanecerá abierto hasta
-// que el usuario presione el botón de nuevo (según tu solicitud).
-
-// Inicialización
+/* Inicialización y eventos de click en lugares */
 $(document).ready(function() {
-    // Verificar reserva al cargar
+    // verificar reserva activa
     verificarReservaUsuario();
-    
-    // Actualizar mapa periódicamente
+
+    // actualizar mapa al cargar y cada 10s
     actualizarMapa();
     setInterval(actualizarMapa, 10000);
-    
-    // Configurar clic en lugares
-    $('.lugar.libre').on('click', function() {
+
+    // abrir modal tarifa
+    $('#btn-calc-tarifa').on('click', function(e){ e.preventDefault(); openTarifaModal(); });
+
+    // calcular tarifa
+    $('#btn-calcular').on('click', function(e){ e.preventDefault(); calcularTarifa(); });
+
+    // click en lugares (delegación para elementos dinámicos)
+    $(document).on('click', '.lugar.libre', function() {
         const lugarDiv = $(this);
         const numeroLugar = lugarDiv.data('lugar');
-        const tipoLugar = lugarDiv.data('tipo');
-        const zonaLugar = lugarDiv.data('zona');
-        
-        // Verificar si ya tiene reserva
+        const tipoLugar = (lugarDiv.data('tipo') || '').toString().toLowerCase();
+        const zonaLugar = lugarDiv.data('zona') || '';
+
+        // si ya tiene reserva
         if (usuarioTieneReserva) {
             showAlert(`Ya tienes una reserva activa en el lugar ${lugarReservado}. Solo puedes tener una reserva a la vez.`);
             return;
         }
-        
-        // Verificar permisos según tipo de lugar
-        const tipoCliente = "{{ cliente_info.tipo_cliente|lower }}";
+
+        // Determinar permisos desde la info del cliente (plantilla Jinja)
+        const tipoCliente = "{{ cliente_info.tipo_cliente|lower if cliente_info.tipo_cliente else '' }}";
         const tipoVehiculo = "{{ cliente_info.tipo_vehiculo|lower if cliente_info.tipo_vehiculo else '' }}";
-        
-        if (tipoLugar === 'preferente' && tipoCliente !== 'preferente') {
-            showAlert('Esta zona es exclusiva para clientes preferentes (proveedores/empleados).');
+
+        // Reglas:
+        // - motos: solo usuarios con vehículo tipo 'moto' pueden reservar lugares tipo 'motos'
+        if (tipoLugar === 'motos' && !(tipoVehiculo && tipoVehiculo.includes('moto'))) {
+            showAlert('Esta zona es exclusiva para motocicletas. Tu vehículo no está registrado como moto.');
             return;
         }
-        
-        if (tipoLugar === 'discapacitado' && tipoCliente !== 'discapacitado') {
-            showAlert('Esta zona es exclusiva para personas con discapacidad.');
-            return;
-        }
-        
-        if (tipoLugar === 'motos' && (!tipoVehiculo || !tipoVehiculo.includes('moto'))) {
-            showAlert('Esta zona es exclusiva para motocicletas.');
-            return;
-        }
-        
-        if (tipoLugar === 'camion_carga' && (!tipoVehiculo || (!tipoVehiculo.includes('camion') && !tipoVehiculo.includes('carga')))) {
-            showAlert('Esta zona es exclusiva para camiones de carga.');
-            return;
-        }
-        
-        // Solicitar reserva
+
+        // Enviar petición de reserva
         $.ajax({
             url: "{{ url_for('reservas.reservar_lugar') }}",
             type: 'POST',
             contentType: 'application/json',
-            data: JSON.stringify({ numero_lugar: numeroLugar }),
-            success: function(response) {
-                if (response.success) {
-                    lugarReservado = numeroLugar;
-                    usuarioTieneReserva = true;
-                    
-                    // Actualizar modal
-                    $('#modal-lugar').text(numeroLugar);
-                    $('#modal-zona').text(zonaLugar || 'General');
-                    $('#modal-tarifa').text('$' + (response.tarifa || '25.00') + '/hora');
-                    $('#modal-tiempo').text('15');
-                    
-                    startCountdown(900); // 15 minutos
-                    openModal();
-                    startPolling(numeroLugar);
-                    
-                    // Marcar lugar
-                    lugarDiv.addClass('mi-reserva');
-                    actualizarMapa();
-                } else {
-                    showAlert('Error al reservar: ' + response.message);
-                }
-            },
-            error: function(xhr) {
-                let message = 'Error en el servidor. Intenta de nuevo.';
-                if (xhr.responseJSON && xhr.responseJSON.message) {
-                    message = xhr.responseJSON.message;
-                }
-                showAlert('Error: ' + message);
+            data: JSON.stringify({ numero_lugar: numeroLugar })
+        }).done(function(response) {
+            if (response.success) {
+                lugarReservado = numeroLugar;
+                usuarioTieneReserva = true;
+                $('#modal-lugar').text(numeroLugar);
+                $('#modal-zona').text(zonaLugar || 'General');
+                $('#modal-tarifa').text('$' + (response.tarifa || '25.00') + '/hora');
+                $('#modal-tiempo').text('15');
+                startCountdown(900);
+                openModal();
+                startPolling(numeroLugar);
+                lugarDiv.addClass('mi-reserva');
+                actualizarMapa();
+            } else {
+                showAlert('Error al reservar: ' + (response.message || ''));
             }
+        }).fail(function(xhr) {
+            let message = 'Error en el servidor. Intenta de nuevo.';
+            if (xhr.responseJSON && xhr.responseJSON.message) message = xhr.responseJSON.message;
+            showAlert('Error: ' + message);
         });
     });
-    
-    // Conectar botón del dropdown para que haga toggle (solo el botón abre/cierra)
-    const dropdownBtn = document.getElementById('dropdown-btn');
-    if (dropdownBtn) {
-        dropdownBtn.addEventListener('click', function(e) {
-            e.stopPropagation(); // evita que eventos padres lo intercepten
-            toggleDropdown();
-        });
-    }
-    
-    // NOTA: no se cierra el dropdown al hacer clic en enlaces; si deseas que se cierre al seleccionar una opción,
-    // dime y lo ajusto. Actualmente permanecerá abierto hasta que se presione el botón nuevamente.
-    
-    // Calcular tarifa
-    $('#btn-calc-tarifa').on('click', function(e) {
-        e.preventDefault();
-        openTarifaModal();
-    });
-    
-    $('#btn-calcular').on('click', calcularTarifa);
-    
-    // Enter en el campo de horas también calcula
-    $('#horas-estadia').on('keypress', function(e) {
-        if (e.which === 13) {
-            calcularTarifa();
-        }
+
+    // Click en lugares no reservables informa al usuario
+    $(document).on('click', '.lugar.ocupado, .lugar.reservado', function(){
+        showAlert('El lugar no está disponible actualmente.');
     });
 });
 </script>
