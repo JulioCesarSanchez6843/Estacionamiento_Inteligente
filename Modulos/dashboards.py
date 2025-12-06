@@ -391,8 +391,9 @@ def dashboard_cliente():
 
     horario_abierto = verificar_horario_apertura()
 
+    # <-- Cambiado: ahora la plantilla está en templates/usuarios/
     return render_template(
-        'dashboard_cliente.html',
+        'usuarios/dashboard_cliente.html',
         nombre=nombre_cliente,
         cliente_info=info_cliente,
         datos_generales=datos_generales,
@@ -471,8 +472,9 @@ def dashboard_preferente():
 
     horario_abierto = verificar_horario_apertura()
 
+    # <-- Cambiado: plantilla en templates/usuarios/
     return render_template(
-        'dashboard_preferente.html',
+        'usuarios/dashboard_preferente.html',
         nombre=nombre_cliente,
         cliente_info=info_cliente,
         datos_generales=datos_generales,
@@ -538,8 +540,9 @@ def dashboard_invitado():
 
     horario_abierto = verificar_horario_apertura()
 
+    # <-- Cambiado: plantilla en templates/usuarios/
     return render_template(
-        'dashboard_invitado.html',
+        'usuarios/dashboard_invitado.html',
         nombre=nombre_invitado,
         correo=correo_invitado,
         datos_generales=datos_generales,
