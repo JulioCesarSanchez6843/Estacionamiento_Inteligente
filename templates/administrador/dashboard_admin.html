@@ -1,334 +1,346 @@
 {# templates/administrador/dashboard_admin.html #}
 {% extends 'administrador/layout_administrador.html' %}
 
-{# título (definido sólo una vez) #}
 {% block title %}Panel Administrativo - Centro Comercial Plaza Mayor{% endblock %}
 
-{# estilos específicos de esta página (se insertan en <head>) #}
 {% block head_extra %}
     <!-- fuentes opcionales usadas por esta página -->
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
 
     <style>
-        /* --- Estilos del dashboard (copiados de tu fichero original) --- */
+        /* --- Layout general: grid con main + sidebar --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 18px;
+            align-items: start;
+            margin-top: 18px;
+        }
+
+        /* Hacer que la sidebar quede "sticky" para siempre visible */
+        .sidebar {
+            position: sticky;
+            top: 20px;
+            align-self: start;
+            height: fit-content;
+        }
+
+        /* Estadísticas rápidas convertidas a bloque en la sidebar */
         .estadisticas-rapidas {
             display: flex;
-            justify-content: space-between;
-            margin: 20px 0;
-            flex-wrap: wrap;
-            gap: 15px;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 14px;
         }
 
         .tarjeta-estadistica {
             background: white;
             border-radius: 10px;
-            padding: 20px;
-            flex: 1;
-            min-width: 180px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            text-align: center;
+            padding: 14px 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.06);
+            text-align: left;
             border-left: 5px solid #3498db;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
         }
 
         .tarjeta-estadistica h4 {
-            margin: 0 0 10px 0;
+            margin: 0;
             color: #2c3e50;
-            font-size: 14px;
+            font-size: 13px;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.6px;
+        }
+
+        /* Etiqueta y valor en negro para mejor contraste (cambios solicitados) */
+        .tarjeta-estadistica .etiqueta {
+            color: #111111;
+            font-size: 12px;
         }
 
         .tarjeta-estadistica .valor {
-            font-size: 28px;
-            font-weight: bold;
-            color: #2980b9;
-            margin: 10px 0;
-        }
-
-        .tarjeta-estadistica .etiqueta {
-            font-size: 12px;
-            color: #7f8c8d;
-            margin-top: 5px;
+            font-size: 20px;
+            font-weight: 800;
+            color: #111111; /* negro */
         }
 
         .tarjeta-estadistica.ingresos { border-left-color: #27ae60; }
-        .tarjeta-estadistica.ingresos .valor { color: #27ae60; }
-
-        .tarjeta-estadistica.clientes { border-left-color: #9b59b6; }
-        .tarjeta-estadistica.clientes .valor { color: #9b59b6; }
-
+        .tarjeta-estadistica.ingresos .valor { color: #111111; }
         .tarjeta-estadistica.lugares { border-left-color: #e74c3c; }
-        .tarjeta-estadistica.lugares .valor { color: #e74c3c; }
 
-        .tarjeta-estadistica.registros { border-left-color: #f39c12; }
-        .tarjeta-estadistica.registros .valor { color: #f39c12; }
-
-        .contenedor-zonas {
-            display: flex;
+        /* Leyenda y grupos en sidebar */
+        .leyenda-lugares {
+            display:flex;
             flex-direction: column;
-            gap: 25px;
-            margin-top: 20px;
+            gap:10px;
+            padding:14px;
+            background:white;
+            border-radius:10px;
+            box-shadow:0 3px 6px rgba(0,0,0,0.06);
+            border:1px solid #e6e9ee;
+            margin-bottom: 14px;
         }
 
-        .zona-estacionamiento {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            border: 1px solid #e0e0e0;
+        .grupo-leyenda { display:flex; flex-direction:column; gap:8px; }
+        .grupo-leyenda h4 { margin:0 0 6px 0; color:#2c3e50; font-size:14px; text-align:left; border-bottom:1px solid #f0f2f5; padding-bottom:6px; }
+        .item-leyenda { display:flex; align-items:center; gap:10px; font-size:14px; color:#333; }
+
+        .cuadro-leyenda { width:20px; height:20px; border-radius:4px; border:2px solid #ddd; position:relative; }
+        .cuadro-leyenda.libre::before { content:''; position:absolute; inset:3px; background:#27ae60; border-radius:2px; }
+        .cuadro-leyenda.ocupado::before { content:''; position:absolute; inset:3px; background:#e74c3c; border-radius:2px; }
+        .cuadro-leyenda.reservado::before { content:''; position:absolute; inset:3px; background:#f39c12; border-radius:2px; }
+
+        /* --- Main: mapa de cajones --- */
+        .contenedor-zonas {
+            display:flex;
+            flex-direction:column;
+            gap:18px;
         }
+
+        /* zona-estacionamiento ahora tiene FONDO BLANCO y borde coloreado por zona */
+        .zona-estacionamiento {
+            background: white;                    /* <-- fondo blanco como pediste */
+            border-radius: 10px;
+            padding: 14px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+            border: 3px solid transparent;        /* borde visible según zona */
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        /* bordes coloreados por zona (solo el borde, fondo queda blanco) */
+        .zona-estacionamiento.zona-general { border-color: #7f8c8d; box-shadow: 0 6px 12px rgba(127,140,141,0.04); }
+        .zona-estacionamiento.zona-discapacitados { border-color: #3498db; box-shadow: 0 6px 12px rgba(52,152,219,0.04); }
+        .zona-estacionamiento.zona-motos { border-color: #16a085; box-shadow: 0 6px 12px rgba(22,160,133,0.04); }
+        .zona-estacionamiento.zona-preferente { border-color: #9b59b6; box-shadow: 0 6px 12px rgba(155,89,182,0.04); }
+        .zona-estacionamiento.zona-camiones-carga,
+        .zona-estacionamiento.zona-camiones { border-color: #8e44ad; box-shadow: 0 6px 12px rgba(142,68,173,0.04); }
 
         .titulo-zona {
-            font-size: 20px;
+            font-size: 16px;
             color: #1a4b8c;
-            margin: 0 0 20px 0;
-            padding-bottom: 10px;
-            border-bottom: 3px solid;
-            font-weight: bold;
-            text-align: center;
+            margin: 0 0 12px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid transparent;
+            font-weight: 800;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:8px;
         }
 
-        .titulo-zona.general { border-color: #7f8c8d; }
-        .titulo-zona.discapacitados { border-color: #3498db; }
-        .titulo-zona.motos { border-color: #16a085; }
-        .titulo-zona.preferente { border-color: #9b59b6; }
-        .titulo-zona.camiones { border-color: #8e44ad; }
+        .titulo-zona small { color:#6b7280; font-weight:600; }
 
-        .contenido-zona { display:flex; flex-direction:column; gap:15px; }
+        .contenido-zona { display:flex; flex-direction:column; gap:12px; }
 
-        .fila-lugares { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+        .fila-lugares { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 
+        /* cajón (lugar) compacto para densidad de información */
         .lugar {
-            width: 60px;
-            height: 40px;
+            width: 58px;
+            height: 42px;
             margin: 2px;
             border-radius: 6px;
-            font-weight: bold;
+            font-weight: 700;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 11px;
-            color: white;
-            text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            font-size: 12px;
+            color: #2c3e50;
+            transition: all 0.14s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
             position: relative;
             overflow: hidden;
+            background:white;
+            border:2px solid #d1d5db;
         }
 
-        .lugar.general { background-color: white; border: 2px solid #7f8c8d; color: #2c3e50; }
-        .lugar.discapacitado { background-color: white; border: 2px solid #3498db; color: #2c3e50; }
-        .lugar.preferente { background-color: white; border: 2px solid #9b59b6; color: #2c3e50; }
-        .lugar.motos { background-color: white; border: 2px solid #16a085; color: #2c3e50; }
-        .lugar.camion_carga { background-color: white; border: 2px solid #8e44ad; color: #2c3e50; }
-
-        .lugar.libre::before {
-            content: '';
-            position: absolute; top:2px; left:2px; right:2px; bottom:2px;
-            background-color: #27ae60; border-radius:4px; z-index:-1;
-        }
-        .lugar.ocupado::before {
-            content: '';
-            position: absolute; top:2px; left:2px; right:2px; bottom:2px;
-            background-color: #e74c3c; border-radius:4px; z-index:-1;
-        }
-        .lugar.reservado::before {
-            content: '';
-            position: absolute; top:2px; left:2px; right:2px; bottom:2px;
-            background-color: #f39c12; border-radius:4px; z-index:-1;
+        /* ---------- COLORES POR ESTADO (cajones) ---------- */
+        /* Libre: fondo VERDE sólido / degradado y texto blanco */
+        .lugar.libre {
+            border-color: #1e9b4a;
+            color: #ffffff;
+            background: linear-gradient(180deg,#34d058 0%, #27ae60 100%);
+            box-shadow: 0 3px 8px rgba(39,174,96,0.18);
         }
 
-        .lugar:hover { transform: translateY(-3px); box-shadow: 0 4px 8px rgba(0,0,0,0.2); z-index:10; }
-
-        .pasillo { height:8px; background: repeating-linear-gradient(90deg,#95a5a6,#95a5a6 10px,#bdc3c7 10px,#bdc3c7 20px); margin:5px 0; border-radius:2px; }
-
-        .leyenda-lugares {
-            display:flex; justify-content:center; gap:15px; margin:25px 0; padding:20px; background:white; border-radius:10px; flex-wrap:wrap; box-shadow:0 3px 6px rgba(0,0,0,0.1); border:1px solid #e0e0e0;
+        /* Ocupado: fondo ROJO suave (texto blanco) */
+        .lugar.ocupado {
+            border-color: #b91c1c;
+            color: #ffffff;
+            background: linear-gradient(180deg,#ff6b6b 0%, #e74c3c 100%);
+            box-shadow: 0 3px 8px rgba(231,76,60,0.12);
         }
 
-        .grupo-leyenda { display:flex; flex-direction:column; gap:10px; padding:10px; background:#f8fafc; border-radius:6px; min-width:180px; }
+        /* Reservado: fondo NARANJA suave (texto blanco) */
+        .lugar.reservado {
+            border-color: #b46b08;
+            color: #ffffff;
+            background: linear-gradient(180deg,#ffb86b 0%, #f39c12 100%);
+            box-shadow: 0 3px 8px rgba(243,156,18,0.12);
+        }
 
-        .grupo-leyenda h4 { margin:0 0 10px 0; color:#2c3e50; font-size:14px; text-align:center; border-bottom:1px solid #ddd; padding-bottom:5px; }
+        /* estilo por tipo (sutilezas visuales) */
+        .lugar.discapacitado { outline: 2px dashed rgba(52,152,219,0.06); }
+        .lugar.motos { outline: 2px dashed rgba(22,160,133,0.06); }
+        .lugar.preferente { outline: 2px dashed rgba(155,89,182,0.06); }
+        .lugar.camion_carga { outline: 2px dashed rgba(142,68,173,0.06); }
 
-        .item-leyenda { display:flex; align-items:center; gap:10px; padding:8px; background:white; border-radius:4px; border:1px solid #eee; }
+        .lugar:hover { transform: translateY(-4px); box-shadow: 0 6px 12px rgba(0,0,0,0.12); z-index:12; }
 
-        .cuadro-leyenda { width:22px; height:22px; border-radius:4px; border:2px solid; position:relative; overflow:hidden; }
-        .cuadro-leyenda.libre::before { content:''; position:absolute; top:2px; left:2px; right:2px; bottom:2px; background:#27ae60; border-radius:2px; }
-        .cuadro-leyenda.ocupado::before { content:''; position:absolute; top:2px; left:2px; right:2px; bottom:2px; background:#e74c3c; border-radius:2px; }
-        .cuadro-leyenda.reservado::before { content:''; position:absolute; top:2px; left:2px; right:2px; bottom:2px; background:#f39c12; border-radius:2px; }
+        .pasillo { height:8px; background: repeating-linear-gradient(90deg,#e6eef3,#e6eef3 10px,#f5f7f9 10px,#f5f7f9 20px); margin:8px 0; border-radius:2px; }
 
-        .info-zona { display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding:10px; background:#f8fafc; border-radius:6px; border:1px solid #e0e0e0; }
+        .info-zona {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-top:8px;
+            padding:8px;
+            background:#fbfdff;
+            border-radius:6px;
+            border:1px solid #eef3f6;
+            font-size:13px;
+            color:#374151;
+        }
 
-        .contador-zona { font-size:14px; color:#555; }
-        .contador-zona span { font-weight:bold; color:#1a4b8c; }
+        .contador-zona span { font-weight:800; color:#1a4b8c; }
 
-        /* responsive */
-        @media (max-width: 768px) {
-            .leyenda-lugares { flex-direction: column; }
-            .lugar { width:50px; height:35px; font-size:10px; }
-            .tarjeta-estadistica { min-width: calc(50% - 10px); }
-            header { flex-direction: column; text-align:center; padding:15px; }
-            .header-left, .usuario-sesion { width:100%; justify-content:center; margin:10px 0; }
-            .fila-lugares { gap:5px; }
+        /* small tweaks */
+        .zona-estacionamiento + .zona-estacionamiento { margin-top: 6px; }
+
+        /* responsive: convertir sidebar abajo en pantallas estrechas */
+        @media (max-width: 980px) {
+            .dashboard-grid { grid-template-columns: 1fr 320px; gap:12px; }
+            .lugar { width:54px; height:38px; font-size:11px; }
+        }
+
+        @media (max-width: 720px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .sidebar { position: relative; top: auto; }
+            .estadisticas-rapidas { flex-direction: row; flex-wrap: wrap; gap:8px; }
+            .tarjeta-estadistica { flex: 1 1 calc(50% - 8px); }
         }
     </style>
 {% endblock %}
 
-{# contenido principal (solo lo que va dentro del <main> del layout) #}
 {% block content %}
-    <!-- Estadísticas rápidas -->
-    <div class="estadisticas-rapidas">
-        <div class="tarjeta-estadistica ingresos">
-            <h4>Ingresos Hoy</h4>
-            <div class="valor">${{ estadisticas.ingresos_hoy|round(2) }}</div>
-            <div class="etiqueta">Total del día</div>
-        </div>
-
-        <div class="tarjeta-estadistica clientes">
-            <h4>Clientes</h4>
-            <div class="valor">{{ estadisticas.total_clientes }}</div>
-            <div class="etiqueta">Registrados</div>
-        </div>
-
-        <div class="tarjeta-estadistica lugares">
-            <h4>Lugares Libres</h4>
-            <div class="valor">{{ estadisticas.libres }}/{{ estadisticas.total_lugares }}</div>
-            <div class="etiqueta">{{ (estadisticas.libres/estadisticas.total_lugares*100)|round(1) }}% disponible</div>
-        </div>
-
-        <div class="tarjeta-estadistica registros">
-            <h4>Registros Activos</h4>
-            <div class="valor">{{ estadisticas.registros_activos }}</div>
-            <div class="etiqueta">En curso</div>
-        </div>
-    </div>
-
-    <div class="leyenda-lugares">
-        <div class="grupo-leyenda">
-            <h4>Estados</h4>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda libre"></div>
-                <span>Libre</span>
-            </div>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda ocupado"></div>
-                <span>Ocupado</span>
-            </div>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda reservado"></div>
-                <span>Reservado</span>
-            </div>
-        </div>
-
-        <div class="grupo-leyenda">
-            <h4>Zonas</h4>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda zona-general"></div>
-                <span>General (G-XXX)</span>
-            </div>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda zona-discapacitado"></div>
-                <span>Discapacitados (D-XXX)</span>
-            </div>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda zona-preferente"></div>
-                <span>Preferente (P-XXX)</span>
-            </div>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda zona-motos"></div>
-                <span>Motos (M-XXX)</span>
-            </div>
-            <div class="item-leyenda">
-                <div class="cuadro-leyenda zona-camiones"></div>
-                <span>Camiones (C-XXX)</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Mapa del estacionamiento ORGANIZADO POR ZONAS -->
-    <div class="contenedor-zonas">
-        {% for zona, filas_lugares in zonas_organizadas.items() %}
-        <div class="zona-estacionamiento">
-            <h3 class="titulo-zona {{ zona|lower|replace(' ', '-') }}">
-                {{ zona }}
-                {% if zona == 'General' %}
-                    (G-001 a G-070) - 70 lugares
-                {% elif zona == 'Discapacitados' %}
-                    (D-001 a D-010) - 10 lugares
-                {% elif zona == 'Motos' %}
-                    (M-001 a M-012) - 12 lugares
-                {% elif zona == 'Preferente' %}
-                    (P-001 a P-020) - 20 lugares
-                {% elif zona == 'Camiones Carga' %}
-                    (C-001 a C-005) - 5 lugares
-                {% endif %}
-            </h3>
-
-            <div class="contenido-zona">
-                {% for fila in filas_lugares %}
-                <div class="fila-lugares">
-                    {% for lugar in fila %}
-                    <div class="lugar {{ lugar.estado }} {{ lugar.tipo }}"
-                        data-lugar="{{ lugar.numero }}"
-                        data-tipo="{{ lugar.tipo }}"
-                        data-tarifa="{{ lugar.tarifa }}"
-                        data-zona="{{ lugar.zona }}"
-                        data-reservado="{{ lugar.reservado_para }}"
-                        title="Lugar: {{ lugar.numero }}
-Zona: {{ lugar.zona }}
-Estado: {{ lugar.estado|upper }}
-Tarifa: {% if lugar.tarifa > 0 %}${{ lugar.tarifa }}/hora{% else %}Gratis{% endif %}
-{% if lugar.reservado_para %}Reservado para: {{ lugar.reservado_para }}{% endif %}">
-                        {{ lugar.numero }}
+    <div class="dashboard-grid">
+        <!-- Main (mapa de cajones): columna izquierda -->
+        <div class="main-map">
+            <div class="contenedor-zonas">
+                {% for zona, filas_lugares in zonas_organizadas.items() %}
+                {# agrego clase de zona en el elemento contenedor para aplicar borde por zona #}
+                <div class="zona-estacionamiento zona-{{ zona|lower|replace(' ', '-') }}" aria-labelledby="zona-{{ loop.index }}-title">
+                    <div class="titulo-zona" id="zona-{{ loop.index }}-title">
+                        <span>{{ zona }}</span>
+                        <small>
+                            {% if estadisticas_zonas[zona] is defined %}
+                                {{ estadisticas_zonas[zona].libres }} libres • {{ estadisticas_zonas[zona].ocupados }} ocupados
+                            {% endif %}
+                        </small>
                     </div>
-                    {% endfor %}
+
+                    <div class="contenido-zona" role="group" aria-label="Lugares de {{ zona }}">
+                        {% for fila in filas_lugares %}
+                        <div class="fila-lugares" role="list">
+                            {% for lugar in fila %}
+                            <div class="lugar {{ lugar.estado }} {{ lugar.tipo }}"
+                                 role="listitem"
+                                 data-lugar="{{ lugar.numero }}"
+                                 data-tipo="{{ lugar.tipo }}"
+                                 data-tarifa="{{ lugar.tarifa }}"
+                                 data-zona="{{ lugar.zona }}"
+                                 data-reservado="{{ lugar.reservado_para|default('') }}"
+                                 title="Lugar: {{ lugar.numero }} | Zona: {{ lugar.zona }} | Estado: {{ lugar.estado|upper }}">
+                                {{ lugar.numero }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if not loop.last %}
+                        <div class="pasillo" aria-hidden="true"></div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="info-zona" aria-hidden="false">
+                        <div class="contador-zona">Total: <span>{{ estadisticas_zonas[zona].total }}</span></div>
+                        <div class="contador-zona">
+                            Libres: <span style="color:#27ae60;">{{ estadisticas_zonas[zona].libres }}</span> |
+                            Ocupados: <span style="color:#e74c3c;">{{ estadisticas_zonas[zona].ocupados }}</span> |
+                            Reservados: <span style="color:#f39c12;">{{ estadisticas_zonas[zona].reservados }}</span>
+                        </div>
+                    </div>
                 </div>
-                {% if not loop.last %}
-                <div class="pasillo"></div>
-                {% endif %}
                 {% endfor %}
             </div>
+        </div>
 
-            <div class="info-zona">
-                <div class="contador-zona">
-                    Total: <span>{{ estadisticas_zonas[zona].total }}</span> lugares
+        <!-- Sidebar (estadísticas + leyenda) -->
+        <aside class="sidebar" aria-labelledby="sidebar-title">
+            <div id="sidebar-title" style="display:none;">Panel lateral de información</div>
+
+            <!-- Estadísticas rápidas compactas -->
+            <div class="estadisticas-rapidas" role="region" aria-label="Estadísticas rápidas">
+                <div class="tarjeta-estadistica ingresos">
+                    <div>
+                        <h4>Ingresos Hoy</h4>
+                        <div class="etiqueta">Total del día</div>
+                    </div>
+                    <div class="valor">${{ estadisticas.ingresos_hoy|default(0)|round(2) }}</div>
                 </div>
-                <div class="contador-zona">
-                    Libres: <span style="color: #27ae60;">{{ estadisticas_zonas[zona].libres }}</span> |
-                    Ocupados: <span style="color: #e74c3c;">{{ estadisticas_zonas[zona].ocupados }}</span> |
-                    Reservados: <span style="color: #f39c12;">{{ estadisticas_zonas[zona].reservados }}</span>
+
+                <!-- tarjeta "Clientes" eliminada por solicitud -->
+
+                <div class="tarjeta-estadistica lugares">
+                    <div>
+                        <h4>Lugares</h4>
+                        <div class="etiqueta">Libres / Total</div>
+                    </div>
+                    <div class="valor">{{ estadisticas.libres|default(0) }}/{{ estadisticas.total_lugares|default(0) }}</div>
                 </div>
             </div>
-        </div>
-        {% endfor %}
+
+            <!-- Leyenda de estados y zonas -->
+            <div class="leyenda-lugares" role="region" aria-label="Leyenda de estados y zonas">
+                <div class="grupo-leyenda">
+                    <h4>Estados</h4>
+                    <div class="item-leyenda"><div class="cuadro-leyenda libre" aria-hidden="true"></div> Libre</div>
+                    <div class="item-leyenda"><div class="cuadro-leyenda ocupado" aria-hidden="true"></div> Ocupado</div>
+                    <div class="item-leyenda"><div class="cuadro-leyenda reservado" aria-hidden="true"></div> Reservado</div>
+                </div>
+
+                <div class="grupo-leyenda" style="margin-top:10px;">
+                    <h4>Zonas</h4>
+                    <!-- REORDENADO para coincidir con el mapa: General -> Discapacitados -> Motos -> Preferente -> Camiones -->
+                    <div class="item-leyenda"><div class="cuadro-leyenda" style="background:none; border-color:#7f8c8d;"></div> General (G-...)</div>
+                    <div class="item-leyenda"><div class="cuadro-leyenda" style="background:none; border-color:#3498db;"></div> Discapacitados (D-...)</div>
+                    <div class="item-leyenda"><div class="cuadro-leyenda" style="background:none; border-color:#16a085;"></div> Motos (M-...)</div>
+                    <div class="item-leyenda"><div class="cuadro-leyenda" style="background:none; border-color:#9b59b6;"></div> Preferente (P-...)</div>
+                    <div class="item-leyenda"><div class="cuadro-leyenda" style="background:none; border-color:#8e44ad;"></div> Camiones (C-...)</div>
+                </div>
+            </div>
+        </aside>
     </div>
 {% endblock %}
 
-{# scripts específicos de esta página (se insertan al final) #}
 {% block scripts %}
 <script>
-    // Manejo del dropdown (el layout ya implementa toggle global; esto es seguro y específico)
+    // Manejo del dropdown (el layout ya implementa toggle global; mantenemos coherencia)
     let dropdownAbierto = false;
-
     function toggleDropdown() {
         const dropdown = document.getElementById('dropdown-content');
         if (!dropdown) return;
-        if (dropdownAbierto) {
-            dropdown.classList.remove('show');
-            dropdownAbierto = false;
-        } else {
-            dropdown.classList.add('show');
-            dropdownAbierto = true;
-        }
+        dropdown.classList.toggle('show');
+        dropdownAbierto = dropdown.classList.contains('show');
     }
 
     // Cerrar dropdown al hacer clic fuera
     document.addEventListener('click', function(event) {
         const dropdown = document.getElementById('dropdown-content');
         const dropdownBtn = document.getElementById('dropdown-btn');
-
         if (dropdown && dropdownBtn) {
             if (!dropdown.contains(event.target) && !dropdownBtn.contains(event.target)) {
                 dropdown.classList.remove('show');
@@ -337,7 +349,7 @@ Tarifa: {% if lugar.tarifa > 0 %}${{ lugar.tarifa }}/hora{% else %}Gratis{% endi
         }
     });
 
-    // Mostrar info del lugar
+    // Mostrar info del lugar en un modal o alert (actual igual que antes)
     function mostrarInfoLugar(lugarData) {
         let mensaje = `Lugar: ${lugarData.numero}\n`;
         mensaje += `Zona: ${lugarData.zona}\n`;
@@ -348,7 +360,7 @@ Tarifa: {% if lugar.tarifa > 0 %}${{ lugar.tarifa }}/hora{% else %}Gratis{% endi
         alert(mensaje);
     }
 
-    // Inicialización al cargar (usa jQuery ya incluido en el layout)
+    // Inicialización (usa jQuery ya incluido en el layout)
     $(document).ready(function() {
         const dropdownBtn = document.getElementById('dropdown-btn');
         if (dropdownBtn) {
@@ -359,20 +371,21 @@ Tarifa: {% if lugar.tarifa > 0 %}${{ lugar.tarifa }}/hora{% else %}Gratis{% endi
         }
 
         $('.lugar').on('click', function() {
+            const $this = $(this);
             const lugarData = {
-                numero: $(this).data('lugar'),
-                tipo: $(this).data('tipo'),
-                estado: $(this).hasClass('libre') ? 'libre' :
-                       $(this).hasClass('ocupado') ? 'ocupado' :
-                       $(this).hasClass('reservado') ? 'reservado' : 'libre',
-                tarifa: $(this).data('tarifa'),
-                zona: $(this).data('zona'),
-                reservado: $(this).data('reservado')
+                numero: $this.data('lugar'),
+                tipo: $this.data('tipo'),
+                estado: $this.hasClass('libre') ? 'libre' :
+                       $this.hasClass('ocupado') ? 'ocupado' :
+                       $this.hasClass('reservado') ? 'reservado' : 'libre',
+                tarifa: $this.data('tarifa'),
+                zona: $this.data('zona'),
+                reservado: $this.data('reservado')
             };
             mostrarInfoLugar(lugarData);
         });
 
-        // Actualizar automáticamente cada 10 segundos (opcional)
+        // Recarga automática opcional (puedes comentar si no quieres reload)
         setInterval(function() {
             location.reload();
         }, 10000);
