@@ -1,27 +1,14 @@
-<!-- =============================================================== -->
-<!-- Proyecto - Proyecto Integral de Comunicación de Datos. -->
-<!-- Sistema de estacionamiento (FI - UAEMex). -->
-<!-- Alumnos: Kevin González Gutiérrez y Julio César Sánchez Méndez. -->
-<!-- Fecha: 09/12/25. -->
-<!-- =============================================================== -->
+{# templates/administrador/estadisticas.html #}
+{% extends 'administrador/layout_administrador.html' %}
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Panel Administrativo - Centro Comercial Plaza Mayor</title>
+{% block title %}Panel Administrativo - Centro Comercial Plaza Mayor{% endblock %}
 
-    <!-- Fuentes -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+{% block head_extra %}
+    <!-- Fuentes adicionales usadas por esta página -->
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
 
-    <!-- Estilo global -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
-
-    <!-- Librerías -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <!-- Chart.js (necesario para los gráficos de esta página) -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
@@ -166,176 +153,143 @@
             .usuario-sesion { width:auto; }
         }
     </style>
-</head>
-<body class="usuario-body">
+{% endblock %}
 
-<header>
-    <div class="header-left">
-        <!-- Logo (oculto por defecto) -->
-    </div>
-
-    <h1>Centro Comercial Plaza Mayor - Panel de Estadísticas</h1>
-
-    <div class="usuario-sesion">
-        <div class="usuario-info">
-            <!-- intenta usar nombre_admin si lo envías desde Flask; si no, usa session -->
-            <p class="bienvenida">Bienvenido, <strong>{{ nombre_admin|default(session.get('usuario', 'Administrador')) }}</strong>.</p>
-        </div>
-
-        <div class="dropdown">
-            <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
-            <div class="dropdown-content" id="dropdown-content">
-                <a href="{{ url_for('dashboards.dashboard_admin') }}">Dashboard</a>
-                <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
-                <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
-                <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
-                <a href="{{ url_for('admin.tabla_administradores') }}">Administradores</a>
-                <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
-                <a href="{{ url_for('tarifas.admin_tarifas') }}">Tarifas</a>
-                <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+{% block content %}
+<div class="usuario-body">
+    <main class="main-container">
+        <!-- Resumen rápido -->
+        <div class="estadisticas-rapidas">
+            <div class="tarjeta-estadistica ingresos">
+                <h4>Ingresos Hoy</h4>
+                <div class="valor">${{ ingresos_hoy|default(0)|round(2) }}</div>
+                <div class="etiqueta">Total del día</div>
             </div>
-        </div>
-    </div>
-</header>
 
-<main class="main-container">
-    <!-- Resumen rápido -->
-    <div class="estadisticas-rapidas">
-        <div class="tarjeta-estadistica ingresos">
-            <h4>Ingresos Hoy</h4>
-            <div class="valor">${{ ingresos_hoy|default(0)|round(2) }}</div>
-            <div class="etiqueta">Total del día</div>
-        </div>
+            <div class="tarjeta-estadistica clientes">
+                <h4>Clientes</h4>
+                <div class="valor">{{ total_clientes|default(0) }}</div>
+                <div class="etiqueta">Registrados</div>
+            </div>
 
-        <div class="tarjeta-estadistica clientes">
-            <h4>Clientes</h4>
-            <div class="valor">{{ total_clientes|default(0) }}</div>
-            <div class="etiqueta">Registrados</div>
-        </div>
+            <div class="tarjeta-estadistica lugares">
+                <h4>Lugares Libres</h4>
+                <div class="valor">{{ libres|default(0) }}/{{ total_lugares|default(0) }}</div>
+                <div class="etiqueta">
+                    {% if total_lugares %}
+                        {{ ((libres / total_lugares) * 100)|round(1) }}% disponible
+                    {% else %}
+                        N/D
+                    {% endif %}
+                </div>
+            </div>
 
-        <div class="tarjeta-estadistica lugares">
-            <h4>Lugares Libres</h4>
-            <div class="valor">{{ libres|default(0) }}/{{ total_lugares|default(0) }}</div>
-            <div class="etiqueta">
-                {% if total_lugares %}
-                    {{ ((libres / total_lugares) * 100)|round(1) }}% disponible
-                {% else %}
-                    N/D
-                {% endif %}
+            <div class="tarjeta-estadistica registros">
+                <h4>Registros Activos</h4>
+                <div class="valor">{{ registros_activos|default(0) }}</div>
+                <div class="etiqueta">En curso</div>
             </div>
         </div>
 
-        <div class="tarjeta-estadistica registros">
-            <h4>Registros Activos</h4>
-            <div class="valor">{{ registros_activos|default(0) }}</div>
-            <div class="etiqueta">En curso</div>
-        </div>
-    </div>
+        <!-- Panel de gráficos -->
+        <div class="panel-estadisticas">
+            <!-- Total de clientes -->
+            <div class="estadistica-card">
+                <h3>Total de Clientes</h3>
+                <div class="estadistica-numero">{{ total_clientes|default(0) }}</div>
+                <div class="grafico-container">
+                    <canvas id="totalClientesChart"></canvas>
+                </div>
+            </div>
 
-    <!-- Panel de gráficos -->
-    <div class="panel-estadisticas">
-        <!-- Total de clientes -->
-        <div class="estadistica-card">
-            <h3>Total de Clientes</h3>
-            <div class="estadistica-numero">{{ total_clientes|default(0) }}</div>
-            <div class="grafico-container">
-                <canvas id="totalClientesChart"></canvas>
+            <!-- Clientes por tipo -->
+            <div class="estadistica-card">
+                <h3>Clientes por Tipo</h3>
+                <div class="grafico-container">
+                    <canvas id="clientesTipoChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">
+                    Regular: {{ clientes_regulares|default(0) }} | Preferente: {{ clientes_preferentes|default(0) }} | Discapacitados: {{ clientes_discapacitados|default(0) }}
+                </div>
+            </div>
+
+            <!-- Ocupación -->
+            <div class="estadistica-card">
+                <h3>Estado de Lugares</h3>
+                <div class="grafico-container">
+                    <canvas id="ocupacionChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">
+                    Total: {{ total_lugares|default(0) }} | Ocupados: {{ ocupados|default(0) }} | Libres: {{ libres|default(0) }} | Reservados: {{ reservados|default(0) }}
+                </div>
+            </div>
+
+            <!-- Tiempo promedio -->
+            <div class="estadistica-card">
+                <h3>Tiempo Promedio de Uso</h3>
+                <div class="estadistica-numero">{{ tiempo_promedio|default(0) }} min</div>
+                <div class="grafico-container">
+                    <canvas id="tiempoChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">Tiempo promedio por vehículo</div>
+            </div>
+
+            <!-- Ingresos hoy -->
+            <div class="estadistica-card">
+                <h3>Ingresos Hoy</h3>
+                <div class="estadistica-numero">${{ ingresos_hoy|default(0)|round(2) }}</div>
+                <div class="grafico-container">
+                    <canvas id="ingresosHoyChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">Total recaudado hoy</div>
+            </div>
+
+            <!-- Ingresos mes -->
+            <div class="estadistica-card">
+                <h3>Ingresos Este Mes</h3>
+                <div class="estadistica-numero">${{ ingresos_mes|default(0)|round(2) }}</div>
+                <div class="grafico-container">
+                    <canvas id="ingresosMesChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">Total recaudado este mes</div>
+            </div>
+
+            <!-- Métodos de pago -->
+            <div class="estadistica-card">
+                <h3>Métodos de Pago</h3>
+                <div class="grafico-container">
+                    <canvas id="metodosPagoChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">Distribución de métodos de pago</div>
+            </div>
+
+            <!-- Tipos de vehículo -->
+            <div class="estadistica-card">
+                <h3>Tipos de Vehículo</h3>
+                <div class="grafico-container">
+                    <canvas id="tiposVehiculoChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">Vehículos por tipo</div>
+            </div>
+
+            <!-- Lugares más usados: ocupa todo el ancho -->
+            <div class="estadistica-card full-width">
+                <h3>Lugares Más Utilizados</h3>
+                <div class="grafico-container">
+                    <canvas id="lugaresUsadosChart"></canvas>
+                </div>
+                <div class="estadistica-subtitulo">Top 10 lugares con más usos</div>
             </div>
         </div>
 
-        <!-- Clientes por tipo -->
-        <div class="estadistica-card">
-            <h3>Clientes por Tipo</h3>
-            <div class="grafico-container">
-                <canvas id="clientesTipoChart"></canvas>
-            </div>
-            <div class="estadistica-subtitulo">
-                Regular: {{ clientes_regulares|default(0) }} | Preferente: {{ clientes_preferentes|default(0) }} | Discapacitados: {{ clientes_discapacitados|default(0) }}
-            </div>
+        <div style="text-align:center; margin-top:18px;">
+            <a href="{{ url_for('dashboards.dashboard_admin') }}" class="logout-btn" style="text-decoration:none;">← Volver al Dashboard</a>
         </div>
+    </main>
+</div>
+{% endblock %}
 
-        <!-- Ocupación -->
-        <div class="estadistica-card">
-            <h3>Estado de Lugares</h3>
-            <div class="grafico-container">
-                <canvas id="ocupacionChart"></canvas>
-            </div>
-            <div class="estadistica-subtitulo">
-                Total: {{ total_lugares|default(0) }} | Ocupados: {{ ocupados|default(0) }} | Libres: {{ libres|default(0) }} | Reservados: {{ reservados|default(0) }}
-            </div>
-        </div>
-
-        <!-- Tiempo promedio -->
-        <div class="estadistica-card">
-            <h3>Tiempo Promedio de Uso</h3>
-            <div class="estadistica-numero">{{ tiempo_promedio|default(0) }} min</div>
-            <div class="grafico-container">
-                <canvas id="tiempoChart"></canvas>
-            </div>
-            <div class="estadistica-subtitulo">Tiempo promedio por vehículo</div>
-        </div>
-
-        <!-- Ingresos hoy -->
-        <div class="estadistica-card">
-            <h3>Ingresos Hoy</h3>
-            <div class="estadistica-numero">${{ ingresos_hoy|default(0)|round(2) }}</div>
-            <div class="grafico-container">
-                <canvas id="ingresosHoyChart"></canvas>
-            </div>
-            <div class="estadistica-subtitulo">Total recaudado hoy</div>
-        </div>
-
-        <!-- Ingresos mes -->
-        <div class="estadistica-card">
-            <h3>Ingresos Este Mes</h3>
-            <div class="estadistica-numero">${{ ingresos_mes|default(0)|round(2) }}</div>
-            <div class="grafico-container">
-                <canvas id="ingresosMesChart"></canvas>
-            </div>
-            <div class="estadistica-subtitulo">Total recaudado este mes</div>
-        </div>
-
-        <!-- Métodos de pago -->
-        <div class="estadistica-card">
-            <h3>Métodos de Pago</h3>
-            <div class="grafico-container">
-                <canvas id="metodosPagoChart"></canvas>
-            </div>
-            <div class="estadistica-subtitulo">Distribución de métodos de pago</div>
-        </div>
-
-        <!-- Tipos de vehículo -->
-        <div class="estadistica-card">
-            <h3>Tipos de Vehículo</h3>
-            <div class="grafico-container">
-                <canvas id="tiposVehiculoChart"></canvas>
-            </div>
-            <div class="estadistica-subtitulo">Vehículos por tipo</div>
-        </div>
-
-        <!-- Lugares más usados: ocupa todo el ancho -->
-        <div class="estadistica-card full-width">
-            <h3>Lugares Más Utilizados</h3>
-            <div class="grafico-container">
-                <canvas id="lugaresUsadosChart"></canvas>
-            </div>
-            <div class="estadistica-subtitulo">Top 10 lugares con más usos</div>
-        </div>
-    </div>
-
-    <div style="text-align:center; margin-top:18px;">
-        <a href="{{ url_for('dashboards.dashboard_admin') }}" class="logout-btn" style="text-decoration:none;">← Volver al Dashboard</a>
-    </div>
-</main>
-
-<footer class="footer">
-    <div class="footer-bottom">
-        <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
-        <p>Desarrollado para el curso de Tecnologías de la Información II</p>
-        <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
-    </div>
-</footer>
-
+{% block scripts %}
 <script>
     // Dropdown usuario
     let dropdownOpen = false;
@@ -482,6 +436,4 @@
     // opcional: auto-refresh (comenta si no quieres)
     // setInterval(()=> location.reload(), 15000);
 </script>
-
-</body>
-</html>
+{% endblock %}

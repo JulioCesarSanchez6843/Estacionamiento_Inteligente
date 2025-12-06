@@ -1,150 +1,21 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Administrativo - Clientes - Plaza Mayor</title>
+{# templates/administrador/tabla_clientes.html - Hereda layout_administrador.html #}
+{% extends 'administrador/layout_administrador.html' %}
 
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+{% block title %}Panel Administrativo - Clientes - Plaza Mayor{% endblock %}
+
+{% block head_extra %}
+    <!-- Fuentes/estilos específicos de esta página -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 
     <style>
         /* =======================
-           Header/Footer (copiado del dashboard admin)
-           ======================= */
-        header {
-            background-color: #1a4b8c !important;
-            border-bottom: 3px solid #2c6ab1 !important;
-            display: flex;
-            align-items: center;
-            padding: 15px 30px;
-        }
-
-        .header-left {
-            width: 200px;
-        }
-
-        .logo {
-            display: none;
-        }
-
-        header h1 {
-            flex: 1;
-            text-align: center;
-            color: white !important;
-            margin: 0;
-            font-size: 24px;
-            font-family: 'Montserrat', sans-serif;
-        }
-
-        .usuario-sesion {
-            width: 200px;
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-        }
-
-        .usuario-info {
-            margin-right: 15px;
-            text-align: right;
-        }
-
-        .bienvenida {
-            color: white;
-            margin: 0;
-            font-size: 14px;
-        }
-
-        .logout-btn, .dropbtn {
-            background-color: #2c6ab1 !important;
-            border: 1px solid #4a8ed9 !important;
-            color: white;
-            padding: 8px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .logout-btn:hover, .dropbtn:hover {
-            background-color: #4a8ed9 !important;
-        }
-
-        /* DROPDOWN */
-        .dropdown {
-            position: relative;
-            display: inline-block;
-        }
-
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            right: 0;
-            background-color: white;
-            min-width: 200px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
-            z-index: 1000;
-            border-radius: 5px;
-            border: 1px solid #ddd;
-        }
-
-        .dropdown-content.show {
-            display: block;
-        }
-
-        .dropdown-content a {
-            color: #333;
-            padding: 12px 16px;
-            text-decoration: none;
-            display: block;
-            border-bottom: 1px solid #eee;
-            font-size: 14px;
-        }
-
-        .dropdown-content a:hover {
-            background-color: #e6f0fa;
-            color: #1a4b8c;
-        }
-
-        .dropdown-content a:last-child {
-            border-bottom: none;
-        }
-
-        /* FOOTER AZUL (copiado del dashboard admin) */
-        .footer {
-            background-color: #1a4b8c !important;
-            color: white !important;
-            border-top: 3px solid #2c6ab1 !important;
-            padding: 20px 0;
-            text-align: center;
-        }
-
-        .footer-bottom {
-            padding: 15px;
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        /* =======================
-           Resto de estilos del archivo original de "Clientes"
-           (mantengo tus estilos para tabla, buscador, etc.)
+           Estilos específicos de tabla_clientes
            ======================= */
 
         /* --- Layout general --- */
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: #f4f6f8;
-            margin: 0;
-            padding: 0;
-            color: #2c3e50;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
+        body { font-family: 'Poppins', sans-serif; background: #f4f6f8; color: #2c3e50; }
 
-        /* --- Contenedor principal --- */
+        /* Contenedor principal (se adapta al main del layout) */
         .container {
             max-width: 98%;
             margin: 18px auto;
@@ -152,7 +23,6 @@
             border-radius: 10px;
             padding: 22px;
             box-shadow: 0 6px 14px rgba(0,0,0,0.08);
-            flex: 1;
             display: flex;
             flex-direction: column;
         }
@@ -174,17 +44,9 @@
             flex-grow: 1;
         }
 
-        .controles {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
+        .controles { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
-        .buscador {
-            position: relative;
-        }
-
+        .buscador { position: relative; }
         .buscador input {
             padding: 8px 12px;
             padding-right: 36px;
@@ -194,14 +56,7 @@
             width: 200px;
             transition: 0.2s ease;
         }
-
-        .buscador i {
-            position: absolute;
-            right: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #666;
-        }
+        .buscador i { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #666; }
 
         .filtros select {
             padding: 8px;
@@ -214,17 +69,8 @@
         }
 
         /* Tabla */
-        .table-container {
-            overflow-x: auto;
-            margin-top: 8px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 8px;
-        }
-
+        .table-container { overflow-x: auto; margin-top: 8px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
         th {
             background-color: #004d40;
             color: white;
@@ -234,20 +80,18 @@
             font-weight: 600;
             text-align: center;
             white-space: nowrap;
+            cursor: pointer;
         }
-
         td {
             padding: 10px;
             text-align: center;
             font-size: 0.88em;
             border-bottom: 1px solid #eee;
         }
-
         tr:nth-child(even) { background-color: #fafafa; }
         tr:hover { background-color: #f0f7f5; transition: 0.18s ease; }
 
         .action-buttons { display:flex; gap:10px; justify-content:center; }
-
         .btn-edit { color:#2196f3; cursor:pointer; font-size:1.05em; border:none; background:none; }
         .btn-delete { color:#f44336; cursor:pointer; font-size:1.05em; border:none; background:none; }
 
@@ -262,7 +106,6 @@
             align-items: center;
             width: 320px;
         }
-
         .stats-count { font-size: 1.15rem; font-weight: 700; }
 
         .alert {
@@ -272,62 +115,20 @@
             font-weight: 600;
             text-align: center;
         }
-
         .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .alert-danger  { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
 
-        /* Responsive */
         @media (max-width: 768px) {
-            header {
-                flex-direction: column;
-                text-align: center;
-                padding: 15px;
-            }
-            .header-left, .usuario-sesion {
-                width: 100%;
-                justify-content: center;
-                margin: 10px 0;
-            }
             .container { margin: 12px auto; padding: 14px; }
             .buscador input { width: 100%; }
             .filtros select { width: 100%; }
             th, td { font-size: 0.82em; padding: 8px; }
         }
     </style>
-</head>
+{% endblock %}
 
-<body class="usuario-body">
-
-    <!-- ========== HEADER (copiado del admin) ========== -->
-    <header>
-        <div class="header-left">
-            <!-- Logo (si en el admin lo ocultaste, lo dejamos igual) -->
-        </div>
-
-        <h1>Centro Comercial Plaza Mayor - Panel Administrativo</h1>
-
-        <div class="usuario-sesion">
-            <div class="usuario-info">
-                <p class="bienvenida">Bienvenido, <strong>{{ nombre_admin }}</strong>.</p>
-            </div>
-
-            <div class="dropdown">
-                <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
-                <div class="dropdown-content" id="dropdown-content">
-                    <a href="{{ url_for('dashboards.dashboard_admin') }}">Dashboard</a>
-                    <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
-                    <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
-                    <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
-                    <a href="{{ url_for('admin.tabla_administradores') }}">Administradores</a>
-                    <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
-                    <a href="{{ url_for('tarifas.admin_tarifas') }}">Tarifas</a>
-                    <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
-                </div>
-            </div>
-        </div>
-    </header>
-    <!-- ================================================ -->
-
+{% block content %}
+    {# Mensajes flash (opcional) #}
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <div class="container" style="margin-top: 12px;">
@@ -338,7 +139,7 @@
       {% endif %}
     {% endwith %}
 
-    <div class="container">
+    <div class="container" role="main">
         <div style="display:flex; justify-content: space-between; align-items:center; gap:16px; flex-wrap:wrap;">
             <div class="stats-card" title="Total de clientes registrados">
                 <div style="font-size:0.9rem; font-weight:600;">Total de Clientes</div>
@@ -386,7 +187,7 @@
                     {% for cliente in clientes %}
                     <tr>
                         <td>{{ cliente.id_cliente }}</td>
-                        <td><strong>{{ cliente.nombre }}</strong></td>
+                        <td style="text-align:left; padding-left:12px;"><strong>{{ cliente.nombre }}</strong></td>
                         <td>{{ cliente.correo_electronico }}</td>
                         <td>
                             {% if cliente.tipo_cliente == 'regular' %}
@@ -399,9 +200,9 @@
                                 {{ cliente.tipo_cliente }}
                             {% endif %}
                         </td>
-                        <td>{{ cliente.telefono }}</td>
+                        <td>{{ cliente.telefono or '—' }}</td>
                         <td>
-                            {% if cliente.placa_vehiculo != 'N/A' %}
+                            {% if cliente.placa_vehiculo and cliente.placa_vehiculo != 'N/A' %}
                                 <div><strong>{{ cliente.placa_vehiculo }}</strong></div>
                                 <div>
                                     {% if cliente.tipo_vehiculo == 'auto' %}
@@ -418,12 +219,12 @@
                                 No registrado
                             {% endif %}
                         </td>
-                        <td>{{ cliente.fecha_registro }}</td>
+                        <td>{{ cliente.fecha_registro or '—' }}</td>
                         <td class="action-buttons">
                             <button class="btn-edit" onclick="editarCliente('{{ cliente.id_cliente }}')" title="Editar cliente">
                                 <i class="fas fa-edit"></i>
                             </button>
-                            <button class="btn-delete" onclick="eliminarCliente('{{ cliente.id_cliente }}', '{{ cliente.nombre }}')" title="Eliminar cliente">
+                            <button class="btn-delete" onclick="eliminarCliente('{{ cliente.id_cliente }}', '{{ cliente.nombre|e }}')" title="Eliminar cliente">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </td>
@@ -440,140 +241,106 @@
             </table>
         </div>
     </div>
+{% endblock %}
 
-    <!-- ========== FOOTER (copiado del admin) ========== -->
-    <footer class="footer">
-        <div class="footer-bottom">
-            <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
-            <p>Desarrollado para el curso de Tecnologías de la Información II</p>
-            <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
-        </div>
-    </footer>
-    <!-- ================================================ -->
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Dropdown: layout provee #dropdown-btn y #dropdown-content
+    (function(){
+        const dropdownBtn = document.getElementById('dropdown-btn');
+        const dropdownContent = document.getElementById('dropdown-content');
+        if (!dropdownBtn || !dropdownContent) return;
 
-    <script>
-        // ================= Dropdown (comportamiento igual que dashboard admin) =================
-        let dropdownAbierto = false;
-        function toggleDropdown() {
-            const dropdown = document.getElementById('dropdown-content');
-            if (!dropdown) return;
-            if (dropdownAbierto) {
-                dropdown.classList.remove('show');
-                dropdownAbierto = false;
-            } else {
-                dropdown.classList.add('show');
-                dropdownAbierto = true;
-            }
-        }
-
-        document.addEventListener('click', function(event) {
-            const dropdown = document.getElementById('dropdown-content');
-            const dropdownBtn = document.getElementById('dropdown-btn');
-            if (dropdown && dropdownBtn) {
-                if (!dropdown.contains(event.target) && !dropdownBtn.contains(event.target)) {
-                    dropdown.classList.remove('show');
-                    dropdownAbierto = false;
-                }
-            }
+        dropdownBtn.addEventListener('click', function(e){
+            e.stopPropagation();
+            dropdownContent.classList.toggle('show');
+            // accesibilidad
+            dropdownContent.setAttribute('aria-hidden', String(!dropdownContent.classList.contains('show')));
         });
 
-        document.addEventListener('DOMContentLoaded', function() {
-            const dropdownBtn = document.getElementById('dropdown-btn');
-            if (dropdownBtn) {
-                dropdownBtn.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    toggleDropdown();
-                });
+        document.addEventListener('click', function(event){
+            if (!dropdownContent.contains(event.target) && !dropdownBtn.contains(event.target)) {
+                dropdownContent.classList.remove('show');
+                dropdownContent.setAttribute('aria-hidden', 'true');
             }
         });
+    })();
 
-        // ================= Funciones de la página =================
-        // normalizar texto (quitar acentos)
-        function normalizar(texto) {
-            return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    // Variables DOM
+    const buscador = document.getElementById('buscador');
+    const filtroTipo = document.getElementById('filtroTipoCliente');
+    const tabla = document.getElementById('tablaClientes');
+    const tbody = tabla ? tabla.querySelector('tbody') : null;
+
+    // Función de normalización (quita acentos)
+    function normalizar(texto) {
+        return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g, '').toLowerCase() : '';
+    }
+
+    function realizarBusqueda() {
+        if (!tbody) return;
+        const valorBuscador = normalizar(buscador ? buscador.value : '');
+        const valorFiltro = filtroTipo ? filtroTipo.value : '';
+        const filas = Array.from(tbody.querySelectorAll('tr'));
+
+        filas.forEach(function(fila) {
+            if (!fila.querySelector('td')) return; // fila de 'no hay resultados'
+
+            const textoFila = normalizar(fila.textContent);
+            const tipoCell = fila.cells[3];
+            let tipoCliente = tipoCell ? normalizar(tipoCell.textContent) : '';
+
+            let mostrar = true;
+            if (valorFiltro && valorFiltro !== '') mostrar = tipoCliente.includes(valorFiltro);
+            if (mostrar && valorBuscador) mostrar = textoFila.includes(valorBuscador);
+
+            fila.style.display = mostrar ? '' : 'none';
+        });
+    }
+
+    if (buscador) buscador.addEventListener('keyup', realizarBusqueda);
+    if (filtroTipo) filtroTipo.addEventListener('change', realizarBusqueda);
+
+    // editar / eliminar
+    window.editarCliente = function(id) { window.location.href = "/admin/editar_cliente/" + id; };
+    window.eliminarCliente = function(id, nombre) {
+        if (confirm('¿Estás seguro de eliminar al cliente \"' + nombre + '\"?\n\nEsta acción no se puede deshacer.')) {
+            window.location.href = "/admin/eliminar_cliente/" + id;
         }
+    };
 
-        // Variables globales
-        const buscador = document.getElementById('buscador');
-        const filas = document.querySelectorAll('#tablaClientes tbody tr');
-        const filtroTipo = document.getElementById('filtroTipoCliente');
+    // ordenar tabla
+    function sortTable(n) {
+        if (!tabla) return;
+        const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.style.display !== 'none');
+        const dir = tabla.getAttribute('data-sort-dir') === 'asc' ? 'desc' : 'asc';
 
-        // buscar en la tabla
-        function realizarBusqueda() {
-            const valorBuscador = normalizar(buscador.value || '');
-            const valorFiltro = filtroTipo.value || '';
+        rows.sort(function(a, b) {
+            let x = (a.cells[n] ? a.cells[n].textContent.trim().toLowerCase() : '');
+            let y = (b.cells[n] ? b.cells[n].textContent.trim().toLowerCase() : '');
 
-            filas.forEach(function(fila) {
-                // evitar la fila "No hay clientes..."
-                if (!fila.querySelector('td')) return;
-
-                const textoFila = normalizar(fila.textContent);
-                const tipoCell = fila.cells[3];
-                let tipoCliente = tipoCell ? tipoCell.textContent.toLowerCase() : '';
-                tipoCliente = normalizar(tipoCliente);
-
-                let mostrar = true;
-
-                if (valorFiltro && valorFiltro !== '') {
-                    mostrar = tipoCliente.includes(valorFiltro);
-                }
-
-                if (mostrar && valorBuscador) {
-                    mostrar = textoFila.includes(valorBuscador);
-                }
-
-                fila.style.display = mostrar ? '' : 'none';
-            });
-        }
-
-        // Event listeners
-        if (buscador) buscador.addEventListener('keyup', realizarBusqueda);
-        if (filtroTipo) filtroTipo.addEventListener('change', realizarBusqueda);
-
-        // editar y eliminar (redirecciones)
-        function editarCliente(id) { window.location.href = "/admin/editar_cliente/" + id; }
-        function eliminarCliente(id, nombre) {
-            if (confirm('¿Estás seguro de eliminar al cliente "' + nombre + '"?\n\nEsta acción no se puede deshacer.')) {
-                window.location.href = "/admin/eliminar_cliente/" + id;
+            if (n === 0) { x = parseInt(x) || 0; y = parseInt(y) || 0; return dir === 'asc' ? x - y : y - x; }
+            if (n === 6) {
+                const fa = new Date(x), fb = new Date(y);
+                if (!isNaN(fa) && !isNaN(fb)) return dir === 'asc' ? fa - fb : fb - fa;
             }
-        }
+            return dir === 'asc' ? x.localeCompare(y) : y.localeCompare(x);
+        });
 
-        // ordenar la tabla por columnas (simple)
-        function sortTable(n) {
-            const table = document.getElementById("tablaClientes");
-            const tbody = table.querySelector('tbody');
-            const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.style.display !== 'none');
-            const dir = table.getAttribute('data-sort-dir') === 'asc' ? 'desc' : 'asc';
+        rows.forEach(function(r) { tbody.appendChild(r); });
+        tabla.setAttribute('data-sort-dir', dir);
+    }
 
-            rows.sort(function(a, b) {
-                let x = (a.cells[n] ? a.cells[n].textContent.trim().toLowerCase() : '');
-                let y = (b.cells[n] ? b.cells[n].textContent.trim().toLowerCase() : '');
-
-                if (n === 0) { // id numérico
-                    x = parseInt(x) || 0;
-                    y = parseInt(y) || 0;
-                    return dir === 'asc' ? x - y : y - x;
-                }
-
-                if (n === 6) { // fecha (intentar comparar)
-                    const fechaA = new Date(x);
-                    const fechaB = new Date(y);
-                    return dir === 'asc' ? fechaA - fechaB : fechaB - fechaA;
-                }
-
-                return dir === 'asc' ? x.localeCompare(y) : y.localeCompare(x);
-            });
-
-            rows.forEach(function(row) { tbody.appendChild(row); });
-            table.setAttribute('data-sort-dir', dir);
-        }
-
+    // activar eventos en headers
+    if (tabla) {
         document.querySelectorAll('#tablaClientes th').forEach(function(th, index) {
             if (index < 7) {
                 th.style.cursor = 'pointer';
                 th.addEventListener('click', function() { sortTable(index); });
             }
         });
-    </script>
-</body>
-</html>
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,168 @@
+{# templates/administrador/layout_administrador.html #}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{% block title %}Plaza Mayor - Panel Administrativo{% endblock %}</title>
+
+    <!-- Fuentes y CSS global -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    {# Permito dos bloques por compatibilidad con tus plantillas hijas (#head o #head_extra) #}
+    {% block head %}{% endblock %}
+    {% block head_extra %}{% endblock %}
+
+    <style>
+      /* Estilos necesarios para que header/footer se vean exactamente como en tu plantilla original */
+      :root { --azul-oscuro:#1a4b8c; --azul-borde:#2c6ab1; --amarillo:#f1c40f; --amarillo-osc:#f39c12; --texto:#1a1a1a; }
+
+      html, body { height:100%; margin:0; font-family:'Roboto', Arial, sans-serif; background:#f4f6f8; color:#2c3e50; }
+
+      header {
+          background-color: var(--azul-oscuro) !important;
+          border-bottom: 3px solid var(--azul-borde) !important;
+          display: flex;
+          align-items: center;
+          padding: 15px 30px;
+      }
+      .header-left { width: 200px; }
+      .logo { display: none; }
+      header h1 {
+          flex: 1;
+          text-align: center;
+          color: white !important;
+          margin: 0;
+          font-size: 24px;
+          font-family: 'Montserrat', sans-serif;
+      }
+      .usuario-sesion {
+          width: 260px;
+          display: flex;
+          justify-content: flex-end;
+          align-items: center;
+          gap: 10px;
+      }
+      .usuario-info { margin-right: 8px; text-align: right; }
+      .bienvenida { color: white; margin: 0; font-size: 14px; }
+      .logout-btn, .dropbtn {
+          background-color: var(--amarillo) !important;
+          border: 1px solid var(--amarillo-osc) !important;
+          color: var(--texto);
+          padding: 8px 14px;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 14px;
+          font-weight: 700;
+      }
+      .logout-btn:hover, .dropbtn:hover {
+          background-color: var(--amarillo-osc) !important;
+          color: #fff;
+      }
+      .dropdown { position: relative; display: inline-block; }
+      .dropdown-content {
+          display: none;
+          position: absolute;
+          right: 0;
+          background-color: white;
+          min-width: 220px;
+          box-shadow: 0 8px 16px rgba(0,0,0,0.18);
+          z-index: 1000;
+          border-radius: 6px;
+          border: 1px solid #ddd;
+          overflow: hidden;
+      }
+      .dropdown-content.show { display: block; }
+      .dropdown-content a {
+          color: #333;
+          padding: 12px 16px;
+          text-decoration: none;
+          display: block;
+          border-bottom: 1px solid #f2f4f7;
+          font-size: 14px;
+      }
+      .dropdown-content a:hover { background-color: #f7fbff; color: var(--azul-oscuro); }
+      .dropdown-content a:last-child { border-bottom: none; }
+
+      /* footer */
+      .footer, footer { margin-top: auto; background-color: var(--azul-oscuro); color: white; border-top: 3px solid var(--azul-borde); padding: 16px 0; text-align: center; }
+      .footer-bottom { padding: 8px; color: #eaf3ff; font-size: 0.9rem; }
+
+      /* ajustes responsivos mínimos */
+      @media (max-width:720px) {
+          header { flex-direction: column; gap:10px; text-align:center; padding:14px; }
+          .usuario-sesion { width: 100%; justify-content:center; }
+      }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left"></div>
+
+    <h1>Centro Comercial Plaza Mayor - Panel Administrativo</h1>
+
+    <div class="usuario-sesion">
+        <div class="usuario-info">
+            <p class="bienvenida">Bienvenido, <strong>{{ nombre_admin or session.get('nombre', 'Administrador') }}</strong>.</p>
+        </div>
+
+        <div class="dropdown">
+            <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
+            <div class="dropdown-content" id="dropdown-content" role="menu" aria-hidden="true">
+                <a href="{{ url_for('dashboards.dashboard_admin') }}">Dashboard</a>
+                <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
+                <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
+                <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
+                <a href="{{ url_for('admin.tabla_administradores') }}">Administradores</a>
+                <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
+                <a href="{{ url_for('admin.admin_tarifas') }}">Tarifas</a>
+                <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Contenedor principal que las páginas llenarán -->
+<main role="main" class="main-container" style="padding:18px; max-width:1150px; margin:18px auto;">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer" role="contentinfo">
+    <div class="footer-bottom">
+        <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
+        <p>Desarrollado para el curso de Tecnologías de la Información II</p>
+        <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
+    </div>
+</footer>
+
+<!-- JS global -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+<script>
+    // Toggle del dropdown compartido (igual comportamiento que tenías)
+    document.addEventListener('click', function(event) {
+        const dropdown = document.getElementById('dropdown-content');
+        const dropdownBtn = document.getElementById('dropdown-btn');
+        if (!dropdown || !dropdownBtn) return;
+
+        if (dropdownBtn.contains(event.target)) {
+            event.stopPropagation();
+            dropdown.classList.toggle('show');
+            dropdown.setAttribute('aria-hidden', String(!dropdown.classList.contains('show')));
+            return;
+        }
+
+        if (!dropdown.contains(event.target)) {
+            dropdown.classList.remove('show');
+            dropdown.setAttribute('aria-hidden', 'true');
+        }
+    });
+</script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

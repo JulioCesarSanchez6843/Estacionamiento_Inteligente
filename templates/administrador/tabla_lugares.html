@@ -1,20 +1,17 @@
-<!-- templates/tabla_lugares.html -->
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Administrativo - Lugares - Plaza Mayor</title>
+{# templates/tabla_lugares.html #}
+{% extends 'administrador/layout_administrador.html' %}
 
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+{% block title %}Panel Administrativo - Lugares - Plaza Mayor{% endblock %}
+
+{# estilos y recursos específicos de esta página (se insertan en <head>) #}
+{% block head_extra %}
+    <!-- Fuentes/add-ons específicos de la página -->
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 
     <style>
-        /* Header / Footer (match clientes) */
+        /* Header / Footer (match clientes) - se mantiene aquí como estilos,
+           la generación del header/footer ya la hace el layout */
         header {
             background-color: #1a4b8c !important;
             border-bottom: 3px solid #2c6ab1 !important;
@@ -145,35 +142,10 @@
             th, td { font-size:0.82em; padding:8px; }
         }
     </style>
-</head>
-<body class="usuario-body">
+{% endblock %}
 
-    <!-- HEADER -->
-    <header>
-        <div class="header-left"></div>
-        <h1>Centro Comercial Plaza Mayor - Panel Administrativo</h1>
-
-        <div class="usuario-sesion">
-            <div class="usuario-info">
-                <p class="bienvenida">Bienvenido, <strong>{{ nombre_admin or 'Administrador' }}</strong>.</p>
-            </div>
-
-            <div class="dropdown">
-                <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
-                <div class="dropdown-content" id="dropdown-content">
-                    <a href="{{ url_for('dashboards.dashboard_admin') }}">Dashboard</a>
-                    <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
-                    <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
-                    <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
-                    <a href="{{ url_for('admin.tabla_administradores') }}">Administradores</a>
-                    <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
-                    <a href="{{ url_for('tarifas.admin_tarifas') }}">Tarifas</a>
-                    <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
-                </div>
-            </div>
-        </div>
-    </header>
-
+{# contenido principal (ahora se inyecta dentro del <main> del layout) #}
+{% block content %}
     <!-- Flashes -->
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
@@ -185,7 +157,7 @@
       {% endif %}
     {% endwith %}
 
-    <div class="container">
+    <div class="container" role="main">
         {# Compute quick counts using Jinja #}
         {% set total = lugares|length %}
         {% set ocupados = 0 %}
@@ -292,87 +264,80 @@
             </table>
         </div>
     </div>
+{% endblock %}
 
-    <!-- FOOTER -->
-    <footer class="footer">
-        <div class="footer-bottom">
-            <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
-            <p>Desarrollado para el curso de Tecnologías de la Información II</p>
-            <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
-        </div>
-    </footer>
+{# scripts específicos de la página (se insertan al final por el layout) #}
+{% block scripts %}
+<script>
+    // Dropdown behavior
+    let dropdownAbierto = false;
+    function toggleDropdown() {
+        const dropdown = document.getElementById('dropdown-content');
+        if (!dropdown) return;
+        dropdownAbierto = !dropdownAbierto;
+        dropdown.classList.toggle('show', dropdownAbierto);
+    }
+    document.getElementById('dropdown-btn')?.addEventListener('click', function(e){ e.stopPropagation(); toggleDropdown(); });
+    document.addEventListener('click', function(e){
+        const d = document.getElementById('dropdown-content'); const btn = document.getElementById('dropdown-btn');
+        if (d && btn && !d.contains(e.target) && !btn.contains(e.target)) { d.classList.remove('show'); dropdownAbierto=false; }
+    });
 
-    <script>
-        // Dropdown behavior
-        let dropdownAbierto = false;
-        function toggleDropdown() {
-            const dropdown = document.getElementById('dropdown-content');
-            if (!dropdown) return;
-            dropdownAbierto = !dropdownAbierto;
-            dropdown.classList.toggle('show', dropdownAbierto);
+    // Search + filter
+    function normalizar(texto){ return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g,'').toLowerCase() : ''; }
+    const buscador = document.getElementById('buscador');
+    const filtroTipo = document.getElementById('filtroTipoLugar');
+
+    function getFilas(){ return Array.from(document.querySelectorAll('#tablaLugares tbody tr')); }
+
+    function aplicarFiltros(){
+        const val = normalizar(buscador.value || '');
+        const tipo = (filtroTipo && filtroTipo.value) ? filtroTipo.value.toLowerCase() : '';
+        getFilas().forEach(row=>{
+            if (!row.querySelector('td')) return;
+            const txt = normalizar(row.textContent || '');
+            const tipoCell = row.cells[3] ? normalizar(row.cells[3].textContent) : '';
+            let mostrar = true;
+            if (tipo) mostrar = tipoCell.indexOf(tipo) !== -1;
+            if (mostrar && val) mostrar = txt.indexOf(val) !== -1;
+            row.style.display = mostrar ? '' : 'none';
+        });
+    }
+
+    if (buscador) buscador.addEventListener('keyup', aplicarFiltros);
+    if (filtroTipo) filtroTipo.addEventListener('change', aplicarFiltros);
+
+    // Delete action (build URL replacing trailing 0)
+    const eliminarBase = "{{ eliminar_base or '' }}";
+
+    function confirmDeleteLugar(id, numero){
+        if (!eliminarBase) { alert('La acción de eliminar no está disponible (ruta no registrada).'); return; }
+        if (confirm('¿Eliminar lugar ' + numero + ' (ID ' + id + ')? Esta acción es irreversible.')) {
+            window.location.href = eliminarBase.replace('0', id);
         }
-        document.getElementById('dropdown-btn')?.addEventListener('click', function(e){ e.stopPropagation(); toggleDropdown(); });
-        document.addEventListener('click', function(e){
-            const d = document.getElementById('dropdown-content'); const btn = document.getElementById('dropdown-btn');
-            if (d && btn && !d.contains(e.target) && !btn.contains(e.target)) { d.classList.remove('show'); dropdownAbierto=false; }
+    }
+
+    // Simple sortable table (same pattern as clientes)
+    function sortTable(n){
+        const table = document.getElementById("tablaLugares");
+        const tbody = table.querySelector('tbody');
+        const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.style.display !== 'none');
+        const dir = table.getAttribute('data-sort-dir') === 'asc' ? 'desc' : 'asc';
+
+        rows.sort(function(a,b){
+            let x = (a.cells[n] ? a.cells[n].textContent.trim().toLowerCase() : '');
+            let y = (b.cells[n] ? b.cells[n].textContent.trim().toLowerCase() : '');
+
+            if (n === 0){ x = parseInt(x) || 0; y = parseInt(y) || 0; return dir === 'asc' ? x - y : y - x; }
+
+            return dir === 'asc' ? x.localeCompare(y) : y.localeCompare(x);
         });
 
-        // Search + filter
-        function normalizar(texto){ return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g,'').toLowerCase() : ''; }
-        const buscador = document.getElementById('buscador');
-        const filtroTipo = document.getElementById('filtroTipoLugar');
-
-        function getFilas(){ return Array.from(document.querySelectorAll('#tablaLugares tbody tr')); }
-
-        function aplicarFiltros(){
-            const val = normalizar(buscador.value || '');
-            const tipo = (filtroTipo && filtroTipo.value) ? filtroTipo.value.toLowerCase() : '';
-            getFilas().forEach(row=>{
-                if (!row.querySelector('td')) return;
-                const txt = normalizar(row.textContent || '');
-                const tipoCell = row.cells[3] ? normalizar(row.cells[3].textContent) : '';
-                let mostrar = true;
-                if (tipo) mostrar = tipoCell.indexOf(tipo) !== -1;
-                if (mostrar && val) mostrar = txt.indexOf(val) !== -1;
-                row.style.display = mostrar ? '' : 'none';
-            });
-        }
-
-        if (buscador) buscador.addEventListener('keyup', aplicarFiltros);
-        if (filtroTipo) filtroTipo.addEventListener('change', aplicarFiltros);
-
-        // Delete action (build URL replacing trailing 0)
-        const eliminarBase = "{{ eliminar_base or '' }}";
-
-        function confirmDeleteLugar(id, numero){
-            if (!eliminarBase) { alert('La acción de eliminar no está disponible (ruta no registrada).'); return; }
-            if (confirm('¿Eliminar lugar ' + numero + ' (ID ' + id + ')? Esta acción es irreversible.')) {
-                window.location.href = eliminarBase.replace('0', id);
-            }
-        }
-
-        // Simple sortable table (same pattern as clientes)
-        function sortTable(n){
-            const table = document.getElementById("tablaLugares");
-            const tbody = table.querySelector('tbody');
-            const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.style.display !== 'none');
-            const dir = table.getAttribute('data-sort-dir') === 'asc' ? 'desc' : 'asc';
-
-            rows.sort(function(a,b){
-                let x = (a.cells[n] ? a.cells[n].textContent.trim().toLowerCase() : '');
-                let y = (b.cells[n] ? b.cells[n].textContent.trim().toLowerCase() : '');
-
-                if (n === 0){ x = parseInt(x) || 0; y = parseInt(y) || 0; return dir === 'asc' ? x - y : y - x; }
-
-                return dir === 'asc' ? x.localeCompare(y) : y.localeCompare(x);
-            });
-
-            rows.forEach(r => tbody.appendChild(r));
-            table.setAttribute('data-sort-dir', dir);
-        }
-        document.querySelectorAll('#tablaLugares th').forEach(function(th, idx){
-            if (idx < 8){ th.style.cursor = 'pointer'; th.addEventListener('click', function(){ sortTable(idx); }); }
-        });
-    </script>
-</body>
-</html>
+        rows.forEach(r => tbody.appendChild(r));
+        table.setAttribute('data-sort-dir', dir);
+    }
+    document.querySelectorAll('#tablaLugares th').forEach(function(th, idx){
+        if (idx < 8){ th.style.cursor = 'pointer'; th.addEventListener('click', function(){ sortTable(idx); }); }
+    });
+</script>
+{% endblock %}

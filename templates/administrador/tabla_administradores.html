@@ -1,23 +1,15 @@
-<!-- templates/tabla_administradores.html -->
-{# Plantilla: Tabla de Administradores - Centro Comercial Plaza Mayor #}
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Administrativo - Administradores - Plaza Mayor</title>
+{# templates/administrador/tabla_administradores.html #}
+{% extends 'administrador/layout_administrador.html' %}
 
-    <!-- Fuentes y iconos -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+{% block title %}Panel Administrativo - Administradores - Plaza Mayor{% endblock %}
+
+{% block head_extra %}
+    <!-- Fuentes adicionales e iconos (si ya están en el layout puedes dejarlas, no dañan) -->
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
-    <!-- Estilo base compartido -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
-
     <style>
-
         /* ==========================================
            STICKY FOOTER FIX (forzar footer abajo)
         ========================================== */
@@ -34,7 +26,9 @@
             margin-top: auto !important;
         }
 
-        /* --- Cabecera y footer (idénticos al dashboard administrador) --- */
+        /* --- Cabecera y footer (idénticos al dashboard administrador) ---
+           (Se mantienen aquí los estilos por compatibilidad; el HTML del header/footer
+            ahora lo proporciona el layout) */
         header {
             background-color: #1a4b8c !important;
             border-bottom: 3px solid #2c6ab1 !important;
@@ -193,134 +187,103 @@
             header { padding: 12px; }
         }
     </style>
-</head>
+{% endblock %}
 
-<body class="usuario-body">
-
-<header>
-    <div class="header-left"></div>
-    <h1>Centro Comercial Plaza Mayor - Panel Administrativo</h1>
-
-    <div class="usuario-sesion">
-        <div class="usuario-info">
-            <p class="bienvenida">Bienvenido, <strong>{{ nombre_admin }}</strong>.</p>
+{% block content %}
+    {# Mensajes flash (si los hay) #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container" style="margin-top:12px;">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
         </div>
+      {% endif %}
+    {% endwith %}
 
-        <div class="dropdown">
-            <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
-            <div class="dropdown-content" id="dropdown-content">
-                <a href="{{ url_for('dashboards.dashboard_admin') }}">Dashboard</a>
-                <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
-                <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
-                <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
-                <a href="{{ url_for('admin.tabla_administradores') }}">Administradores</a>
-                <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
-                <a href="{{ url_for('tarifas.admin_tarifas') }}">Tarifas</a>
-                <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+    <div class="container" role="main">
+
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+            <div class="stats-card" title="Total administradores">
+                <div style="font-weight:600;">Total de Administradores</div>
+                <div class="stats-count">{{ administradores|length }}</div>
             </div>
         </div>
-    </div>
-</header>
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-  {% if messages %}
-    <div class="container" style="margin-top:12px;">
-      {% for category, message in messages %}
-        <div class="alert alert-{{ category }}">{{ message }}</div>
-      {% endfor %}
-    </div>
-  {% endif %}
-{% endwith %}
+        <div class="titulo-barra" style="margin-top:12px;">
+            <h2>Administradores del Sistema</h2>
 
-<div class="container" role="main">
+            <div class="controles">
+                <div class="filtros">
+                    <select id="filtroActivo">
+                        <option value="">Todos</option>
+                        <option value="S">Activos</option>
+                        <option value="N">Inactivos</option>
+                    </select>
+                </div>
 
-    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;">
-        <div class="stats-card" title="Total administradores">
-            <div style="font-weight:600;">Total de Administradores</div>
-            <div class="stats-count">{{ administradores|length }}</div>
-        </div>
-    </div>
-
-    <div class="titulo-barra" style="margin-top:12px;">
-        <h2>Administradores del Sistema</h2>
-
-        <div class="controles">
-            <div class="filtros">
-                <select id="filtroActivo">
-                    <option value="">Todos</option>
-                    <option value="S">Activos</option>
-                    <option value="N">Inactivos</option>
-                </select>
-            </div>
-
-            <div class="buscador">
-                <input type="text" id="buscador" placeholder="Buscar por nombre, usuario o correo...">
-                <i class="fas fa-search"></i>
+                <div class="buscador">
+                    <input type="text" id="buscador" placeholder="Buscar por nombre, usuario o correo...">
+                    <i class="fas fa-search"></i>
+                </div>
             </div>
         </div>
+
+        <div class="table-container">
+            <table id="tablaAdmins" data-sort-dir="asc">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Usuario</th>
+                        <th>Correo Electrónico</th>
+                        <th>Teléfono</th>
+                        <th>Fecha Registro</th>
+                        <th>Activo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for admin in administradores %}
+                    <tr>
+                        <td>{{ admin.id_administrador }}</td>
+                        <td style="text-align:left; padding-left:14px;"><strong>{{ admin.nombre }}</strong></td>
+                        <td>{{ admin.usuario }}</td>
+                        <td>{{ admin.correo_electronico or 'N/A' }}</td>
+                        <td>{{ admin.telefono or 'N/A' }}</td>
+                        <td>{{ admin.fecha_registro or 'N/A' }}</td>
+                        <td>
+                            {% if admin.activo == 'S' %}
+                                <span class="badge-activo badge-yes">Sí</span>
+                            {% else %}
+                                <span class="badge-activo badge-no">No</span>
+                            {% endif %}
+                        </td>
+                        <td class="action-buttons">
+                            <button class="btn-edit" onclick="editarAdmin('{{ admin.id_administrador }}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-delete" onclick="eliminarAdmin('{{ admin.id_administrador }}','{{ admin.nombre }}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" style="text-align:center; padding:40px; color:#666;">
+                            <i class="fas fa-user-shield" style="font-size:2.2em; color:#ddd; display:block; margin-bottom:8px;"></i>
+                            No hay administradores registrados
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
+{% endblock %}
 
-    <div class="table-container">
-        <table id="tablaAdmins" data-sort-dir="asc">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Usuario</th>
-                    <th>Correo Electrónico</th>
-                    <th>Teléfono</th>
-                    <th>Fecha Registro</th>
-                    <th>Activo</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for admin in administradores %}
-                <tr>
-                    <td>{{ admin.id_administrador }}</td>
-                    <td style="text-align:left; padding-left:14px;"><strong>{{ admin.nombre }}</strong></td>
-                    <td>{{ admin.usuario }}</td>
-                    <td>{{ admin.correo_electronico or 'N/A' }}</td>
-                    <td>{{ admin.telefono or 'N/A' }}</td>
-                    <td>{{ admin.fecha_registro or 'N/A' }}</td>
-                    <td>
-                        {% if admin.activo == 'S' %}
-                            <span class="badge-activo badge-yes">Sí</span>
-                        {% else %}
-                            <span class="badge-activo badge-no">No</span>
-                        {% endif %}
-                    </td>
-                    <td class="action-buttons">
-                        <button class="btn-edit" onclick="editarAdmin('{{ admin.id_administrador }}')">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="btn-delete" onclick="eliminarAdmin('{{ admin.id_administrador }}','{{ admin.nombre }}')">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </td>
-                </tr>
-                {% else %}
-                <tr>
-                    <td colspan="8" style="text-align:center; padding:40px; color:#666;">
-                        <i class="fas fa-user-shield" style="font-size:2.2em; color:#ddd; display:block; margin-bottom:8px;"></i>
-                        No hay administradores registrados
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<footer class="footer">
-    <div class="footer-bottom">
-        <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
-        <p>Desarrollado para el curso de Tecnologías de la Información II</p>
-        <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
-    </div>
-</footer>
-
+{% block scripts %}
 <script>
     function normalizar(texto) {
         return (texto || '').normalize("NFD").replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -420,6 +383,4 @@
         }
     });
 </script>
-
-</body>
-</html>
+{% endblock %}

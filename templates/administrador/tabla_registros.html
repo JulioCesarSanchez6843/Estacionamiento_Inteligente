@@ -1,101 +1,18 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Panel Administrativo - Registros de Estacionamiento - Plaza Mayor</title>
+{# templates/administrador/registros.html #}
+{% extends 'administrador/layout_administrador.html' %}
 
-    <!-- Fuentes y estilos -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+{% block title %}Registros de Estacionamiento - Plaza Mayor{% endblock %}
+
+{% block head_extra %}
+    <!-- fuentes adicionales usadas por esta página -->
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
     <style>
         /* ==========================
-           HEADER / FOOTER estilo Admin
+           Página: Registros (estilos específicos)
            ========================== */
-        header {
-            background-color: #1a4b8c !important;
-            border-bottom: 3px solid #2c6ab1 !important;
-            display: flex;
-            align-items: center;
-            padding: 15px 30px;
-        }
-        .header-left { width: 200px; display:flex; align-items:center; gap:10px; }
-        header h1 {
-            flex: 1;
-            text-align: center;
-            color: white !important;
-            margin: 0;
-            font-size: 20px;
-            font-family: 'Montserrat', sans-serif;
-        }
-        .usuario-sesion {
-            width: 260px;
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            gap: 10px;
-        }
-        .usuario-info { margin-right: 8px; text-align: right; }
-        .bienvenida { color: white; margin: 0; font-size: 14px; }
-
-        .logout-btn, .dropbtn {
-            background-color: #f1c40f !important; /* amarillo */
-            border: 1px solid #f39c12 !important;
-            color: #1a1a1a;
-            padding: 8px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 700;
-        }
-        .logout-btn:hover, .dropbtn:hover {
-            background-color: #f39c12 !important;
-            color: #fff;
-        }
-
-        .dropdown { position: relative; display: inline-block; }
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            right: 0;
-            background-color: white;
-            min-width: 220px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.18);
-            z-index: 1000;
-            border-radius: 6px;
-            border: 1px solid #ddd;
-            overflow: hidden;
-        }
-        .dropdown-content.show { display: block; }
-        .dropdown-content a {
-            color: #333;
-            padding: 12px 16px;
-            text-decoration: none;
-            display: block;
-            border-bottom: 1px solid #f2f4f7;
-            font-size: 14px;
-        }
-        .dropdown-content a:hover { background-color: #f7fbff; color: #1a4b8c; }
-        .dropdown-content a:last-child { border-bottom: none; }
-
-        /* ==========================
-           Body / Layout principal
-           ========================== */
-        html, body {
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            font-family: 'Poppins', sans-serif;
-            background: #f4f6f8;
-            color: #2c3e50;
-        }
-
-        /* Contenedor parecido al anterior */
+        /* Mantengo los selectores tal cual para evitar romper dependencias */
         .container {
             max-width: 98%;
             margin: 28px auto;
@@ -103,12 +20,10 @@
             border-radius: 12px;
             padding: 30px;
             box-shadow: 0 6px 15px rgba(0,0,0,0.1);
-            flex: 1;
             display: flex;
             flex-direction: column;
         }
 
-        /* Barra de título / acciones */
         .titulo-barra {
             display: flex;
             justify-content: space-between;
@@ -122,7 +37,6 @@
         .titulo-wrapper h2 { color: #004d40; font-size: 1.7em; margin: 0; }
         .titulo-wrapper p { color: #666; margin-top: 5px; }
 
-        /* Export buttons (mantengo estilos originales pero armonizados) */
         .export-buttons { display: flex; gap: 10px; }
         .export-btn {
             padding: 8px 12px;
@@ -136,10 +50,10 @@
             align-items: center;
             gap: 6px;
             transition: all 0.3s ease;
+            text-decoration: none;
         }
         .export-btn:hover { transform: translateY(-2px); }
 
-        /* Buscador */
         .buscador { display: flex; gap: 10px; align-items: center; }
         .buscador input {
             padding: 10px 14px;
@@ -151,7 +65,6 @@
         }
         .buscador input:focus { border-color: #00bfa5; outline: none; box-shadow: 0 0 6px rgba(0,191,165,0.4); }
 
-        /* Tabla */
         .table-container { overflow-x: auto; margin-top: 20px; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         th {
@@ -168,6 +81,13 @@
         td { padding: 12px; text-align: center; font-size: 0.9em; border-bottom: 1px solid #eee; }
         tr:nth-child(even) { background-color: #f9f9f9; }
         tr:hover { background-color: #f0f7f5; transition: 0.3s ease; }
+
+        .badge { display:inline-block; padding:4px 8px; border-radius:12px; font-size:0.8em; font-weight:600; text-transform:uppercase; }
+        .badge-regular { background-color:#e3f2fd; color:#1565c0; }
+        .badge-preferente { background-color:#f3e5f5; color:#7b1fa2; }
+        .badge-discapacitado { background-color:#e8f5e9; color:#2e7d32; }
+        .badge-invitado { background-color:#fff3e0; color:#ef6c00; }
+        .zona-badge { background-color:#e0f2f1; color:#00695c; padding:3px 8px; border-radius:4px; font-size:0.8em; font-weight:600; }
 
         .estado-activo {
             color: #00703C;
@@ -191,84 +111,32 @@
             border-radius: 4px;
         }
 
-        .action-buttons { display:flex; gap:5px; justify-content:center; }
-        .btn-delete { color:#f44336; background:none; border:none; cursor:pointer; font-size:1.2em; }
-
-        .badge { display:inline-block; padding:4px 8px; border-radius:12px; font-size:0.8em; font-weight:600; text-transform:uppercase; }
-        .badge-regular { background-color:#e3f2fd; color:#1565c0; }
-        .badge-preferente { background-color:#f3e5f5; color:#7b1fa2; }
-        .badge-discapacitado { background-color:#e8f5e9; color:#2e7d32; }
-        .badge-invitado { background-color:#fff3e0; color:#ef6c00; }
-        .zona-badge { background-color:#e0f2f1; color:#00695c; padding:3px 8px; border-radius:4px; font-size:0.8em; font-weight:600; }
-
         .alert { padding:15px; margin:20px 0; border-radius:8px; font-weight:600; text-align:center; }
         .alert-success { background-color:#d4edda; color:#155724; border:1px solid #c3e6cb; }
         .alert-danger { background-color:#f8d7da; color:#721c24; border:1px solid #f5c6cb; }
 
-        /* Footer admin */
-        footer {
-            margin-top: auto;
-            background-color: #1a4b8c;
-            color: white;
-            border-top: 3px solid #2c6ab1;
-            padding: 16px 0;
-            text-align: center;
-        }
-        .footer-bottom { padding:8px; color:#eaf3ff; font-size:0.9rem; }
-
-        /* Responsive */
+        /* Responsive tweaks */
         @media (max-width: 768px) {
             .titulo-wrapper { order: 2; width:100%; text-align:center; }
             .export-buttons { order: 1; width:100%; justify-content:center; margin-bottom:10px; }
             .buscador { order: 3; width:100%; justify-content:center; }
             th, td { padding: 8px; font-size:0.85em; }
-            .usuario-sesion { width: auto; }
-            header { flex-wrap: wrap; gap: 8px; }
         }
     </style>
-</head>
-<body>
+{% endblock %}
 
-<header>
-    <div class="header-left">
-        <!-- Imágenes eliminadas por solicitud; se mantiene el contenedor para la maquetación -->
-    </div>
-
-    <h1>Centro Comercial Plaza Mayor - Registros</h1>
-
-    <div class="usuario-sesion">
-        <div class="usuario-info">
-            <p class="bienvenida">Bienvenido, <strong>{{ nombre_admin }}</strong>.</p>
-        </div>
-
-        <div class="dropdown">
-            <!-- id kept as 'dropdownBtn' because the page script expects that id -->
-            <button class="dropbtn" id="dropdownBtn">Opciones ▼</button>
-            <div class="dropdown-content" id="dropdownContent">
-                <a href="{{ url_for('dashboards.dashboard_admin') }}">Estacionamiento</a>
-                <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
-                <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
-                <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
-                <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
-                <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
-            </div>
-        </div>
-    </div>
-</header>
-
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-        <div class="container" style="margin-top: 20px;">
+{% block content %}
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
             {% for category, message in messages %}
                 <div class="alert alert-{{ category }}">
                     {{ message }}
                 </div>
             {% endfor %}
-        </div>
-    {% endif %}
-{% endwith %}
+        {% endif %}
+    {% endwith %}
 
-<div class="container">
     <div class="titulo-barra">
         <div class="export-buttons">
             <a href="{{ url_for('admin.exportar_xlsx') }}" class="export-btn">
@@ -389,137 +257,115 @@
         </table>
     </div>
 </div>
+{% endblock %}
 
-<footer>
-    <div class="footer-bottom">
-        <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
-        <p>Desarrollado para el curso de Tecnologías de la Información II</p>
-        <p>Por: Kevin González Gutiérrez y Julio César Sánchez Méndez</p>
-    </div>
-</footer>
-
+{% block scripts %}
 <script>
-// Función para normalizar texto (quita acentos) y buscar
-function normalizar(texto) {
-    return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g,'').toLowerCase() : '';
-}
+    // Compatibilidad: el layout usa ids 'dropdown-btn' / 'dropdown-content'
+    // Algunas plantillas antiguas usan 'dropdownBtn' / 'dropdownContent' -> soportamos ambos
+    const dropdownBtn = document.getElementById('dropdownBtn') || document.getElementById('dropdown-btn');
+    const dropdownContent = document.getElementById('dropdownContent') || document.getElementById('dropdown-content');
 
-const buscador = document.getElementById('buscador');
-const tabla = document.getElementById('tablaRegistros');
-let filas = [];
-if (tabla) filas = Array.from(tabla.querySelectorAll('tbody tr'));
+    // búsqueda y filtrado
+    function normalizar(texto) {
+        return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g,'').toLowerCase() : '';
+    }
 
-if (buscador) {
-    buscador.addEventListener('keyup', function() {
-        const valor = normalizar(this.value);
-        filas.forEach(fila => {
-            const textoFila = normalizar(fila.textContent);
-            fila.style.display = textoFila.includes(valor) ? '' : 'none';
+    const buscador = document.getElementById('buscador');
+    const tabla = document.getElementById('tablaRegistros');
+    let filas = [];
+    if (tabla) filas = Array.from(tabla.querySelectorAll('tbody tr'));
+
+    if (buscador) {
+        buscador.addEventListener('keyup', function() {
+            const valor = normalizar(this.value);
+            filas.forEach(fila => {
+                const textoFila = normalizar(fila.textContent);
+                fila.style.display = textoFila.includes(valor) ? '' : 'none';
+            });
         });
-    });
-}
+    }
 
-function clearSearch() {
-    if (buscador) buscador.value = '';
-    filas.forEach(fila => {
-        fila.style.display = '';
-    });
-}
+    function clearSearch() {
+        if (buscador) buscador.value = '';
+        filas.forEach(fila => {
+            fila.style.display = '';
+        });
+    }
 
-// Menú desplegable (usa ids dropdownBtn / dropdownContent)
-document.addEventListener('DOMContentLoaded', function() {
-    const dropdownBtn = document.getElementById('dropdownBtn');
-    const dropdownContent = document.getElementById('dropdownContent');
-
-    if (dropdownBtn) {
+    // Dropdown usuario (si el layout ya lo maneja, esto no rompe porque chequeamos existencia)
+    if (dropdownBtn && dropdownContent) {
         dropdownBtn.addEventListener('click', function(e) {
             e.stopPropagation();
             dropdownContent.classList.toggle('show');
-            dropdownBtn.classList.toggle('active');
+            // aria attribute control if exists
+            const aria = dropdownContent.getAttribute('aria-hidden');
+            if (aria !== null) dropdownContent.setAttribute('aria-hidden', String(!dropdownContent.classList.contains('show')));
         });
 
         document.addEventListener('click', function(e) {
             if (!dropdownBtn.contains(e.target) && !dropdownContent.contains(e.target)) {
                 dropdownContent.classList.remove('show');
-                dropdownBtn.classList.remove('active');
-            }
-        });
-
-        dropdownContent.addEventListener('click', function(e) {
-            if (e.target.tagName === 'A') {
-                dropdownContent.classList.remove('show');
-                dropdownBtn.classList.remove('active');
-            }
-        });
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && dropdownContent.classList.contains('show')) {
-                dropdownContent.classList.remove('show');
-                dropdownBtn.classList.remove('active');
+                if (dropdownContent.getAttribute('aria-hidden') !== null) dropdownContent.setAttribute('aria-hidden', 'true');
             }
         });
     }
-});
 
-// Eliminar registro (usa la ruta de tu app)
-function confirmDelete(id, nombre, lugar) {
-    if (confirm(`¿Estás seguro de eliminar el registro del cliente "${nombre}" del lugar ${lugar}?\n\nEsta acción liberará el lugar si está activo y no se puede deshacer.`)) {
-        // Reemplazamos el 0 por el id real en la URL generada por Flask
-        window.location.href = "{{ url_for('admin.eliminar_registro', id_registro=0) }}".replace('0', id);
-    }
-}
-
-// Ordenar tabla por columnas (opcional)
-function sortTable(n) {
-    var table, rows, switching, i, x, y, shouldSwitch, dir, switchcount = 0;
-    table = document.getElementById("tablaRegistros");
-    if (!table) return;
-    switching = true;
-    dir = "asc";
-
-    while (switching) {
-        switching = false;
-        rows = table.rows;
-
-        for (i = 1; i < (rows.length - 1); i++) {
-            shouldSwitch = false;
-            x = rows[i].getElementsByTagName("TD")[n];
-            y = rows[i + 1].getElementsByTagName("TD")[n];
-            if (!x || !y) continue;
-
-            if (dir == "asc") {
-                if (x.innerText.toLowerCase() > y.innerText.toLowerCase()) {
-                    shouldSwitch = true;
-                    break;
-                }
-            } else if (dir == "desc") {
-                if (x.innerText.toLowerCase() < y.innerText.toLowerCase()) {
-                    shouldSwitch = true;
-                    break;
-                }
-            }
+    // Eliminar registro (usa la ruta de tu app)
+    function confirmDelete(id, nombre, lugar) {
+        if (confirm(`¿Estás seguro de eliminar el registro del cliente "${nombre}" del lugar ${lugar}?\n\nEsta acción liberará el lugar si está activo y no se puede deshacer.`)) {
+            // Reemplazamos el 0 por el id real en la URL generada por Flask
+            window.location.href = "{{ url_for('admin.eliminar_registro', id_registro=0) }}".replace('0', id);
         }
+    }
 
-        if (shouldSwitch) {
-            rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
-            switching = true;
-            switchcount ++;
-        } else {
-            if (switchcount == 0 && dir == "asc") {
-                dir = "desc";
+    // Ordenar tabla por columnas (rehuso tu implementación original)
+    function sortTable(n) {
+        var table = document.getElementById("tablaRegistros");
+        if (!table) return;
+        var switching = true;
+        var dir = "asc";
+        var switchcount = 0;
+
+        while (switching) {
+            switching = false;
+            var rows = table.rows;
+            for (var i = 1; i < (rows.length - 1); i++) {
+                var shouldSwitch = false;
+                var x = rows[i].getElementsByTagName("TD")[n];
+                var y = rows[i + 1].getElementsByTagName("TD")[n];
+                if (!x || !y) continue;
+
+                if (dir == "asc") {
+                    if (x.innerText.toLowerCase() > y.innerText.toLowerCase()) {
+                        shouldSwitch = true;
+                        break;
+                    }
+                } else if (dir == "desc") {
+                    if (x.innerText.toLowerCase() < y.innerText.toLowerCase()) {
+                        shouldSwitch = true;
+                        break;
+                    }
+                }
+            }
+            if (shouldSwitch) {
+                rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
                 switching = true;
+                switchcount ++;
+            } else {
+                if (switchcount == 0 && dir == "asc") {
+                    dir = "desc";
+                    switching = true;
+                }
             }
         }
     }
-}
 
-// Hacer los encabezados clickeables para ordenar
-document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('#tablaRegistros th').forEach((th, index) => {
-        th.style.cursor = 'pointer';
-        th.addEventListener('click', () => sortTable(index));
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('#tablaRegistros th').forEach((th, index) => {
+            th.style.cursor = 'pointer';
+            th.addEventListener('click', () => sortTable(index));
+        });
     });
-});
 </script>
-</body>
-</html>
+{% endblock %}

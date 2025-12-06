@@ -1,380 +1,192 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>Gestión de Tarifas - Plaza Mayor</title>
+{# templates/administrador/admin_tarifas.html #}
+{% extends 'administrador/layout_administrador.html' %}
 
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+{# título (defínelo solo una vez) #}
+{% block title %}Gestión de Tarifas - Plaza Mayor{% endblock %}
 
+{# estilos / head extras (tu layout ya incluye fuentes y font-awesome,
+   aquí dejamos los estilos específicos de la página) #}
+{% block head_extra %}
     <style>
-        header {
-            background-color: #1a4b8c !important;
-            border-bottom: 3px solid #2c6ab1 !important;
-            display: flex;
-            align-items: center;
-            padding: 15px 30px;
-        }
-        .header-left { width: 200px; }
-        .logo { display: none; }
-        header h1 {
-            flex: 1;
-            text-align: center;
-            color: white !important;
-            margin: 0;
-            font-size: 24px;
-            font-family: 'Montserrat', sans-serif;
-        }
-        .usuario-sesion {
-            width: 260px;
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            gap: 10px;
-        }
-        .usuario-info { margin-right: 8px; text-align: right; }
-        .bienvenida { color: white; margin: 0; font-size: 14px; }
-        .logout-btn, .dropbtn {
-            background-color: #f1c40f !important; 
-            border: 1px solid #f39c12 !important;
-            color: #1a1a1a;
-            padding: 8px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 700;
-        }
-        .logout-btn:hover, .dropbtn:hover {
-            background-color: #f39c12 !important;
-            color: #fff;
-        }
-        .dropdown { position: relative; display: inline-block; }
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            right: 0;
-            background-color: white;
-            min-width: 220px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.18);
-            z-index: 1000;
-            border-radius: 6px;
-            border: 1px solid #ddd;
-            overflow: hidden;
-        }
-        .dropdown-content.show { display: block; }
-        .dropdown-content a {
-            color: #333;
-            padding: 12px 16px;
-            text-decoration: none;
-            display: block;
-            border-bottom: 1px solid #f2f4f7;
-            font-size: 14px;
-        }
-        .dropdown-content a:hover { background-color: #f7fbff; color: #1a4b8c; }
-        .dropdown-content a:last-child { border-bottom: none; }
-
-        html, body { height: 100%; margin: 0; }
-        body {
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-            font-family: 'Roboto', Arial, sans-serif;
-            background: #f4f6f8;
-            color: #2c3e50;
-        }
-
-        main.container {
-            flex: 1;
-            max-width: 1150px;
-            margin: 18px auto;
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.06);
-        }
-
-        .toolbar {
-            display:flex;
-            justify-content: space-between;
-            align-items:center;
-            gap:12px;
-            flex-wrap:wrap;
-            margin-bottom:14px;
-        }
+        /* Estilos específicos de admin_tarifas (puedes moverlos a static/css/estilo.css) */
+        main.container { flex: 1; max-width: 1150px; margin: 18px auto; background: white; border-radius: 10px; padding: 20px; box-shadow: 0 6px 14px rgba(0,0,0,0.06); }
+        .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
         .toolbar h2 { margin:0; color:#004d40; font-size:1.1rem; }
-
-        .btn-agregar {
-            display:inline-flex;
-            gap:8px;
-            align-items:center;
-            background: linear-gradient(180deg,#f1c40f,#f39c12);
-            color:#1a1a1a;
-            padding:8px 12px;
-            border-radius:8px;
-            text-decoration:none;
-            font-weight:700;
-            border:none;
-            cursor:pointer;
-            box-shadow: 0 6px 14px rgba(243,156,18,0.18);
-        }
-        .btn-agregar i { color: rgba(0,0,0,0.6); }
-        .btn-agregar:hover { transform: translateY(-2px); opacity: 0.95; }
-
-        .btn-refrescar {
-            display:inline-flex;
-            gap:8px;
-            align-items:center;
-            background: linear-gradient(180deg,#f7d08a,#f1c40f);
-            color:#1a1a1a;
-            padding:8px 12px;
-            border-radius:8px;
-            text-decoration:none;
-            font-weight:700;
-            border:none;
-            cursor:pointer;
-            box-shadow: 0 6px 14px rgba(241,196,15,0.12);
-            margin-left:8px;
-        }
-        .btn-refrescar:hover { transform: translateY(-2px); opacity: 0.95; }
-
+        .btn-agregar{ display:inline-flex; gap:8px; align-items:center; background: linear-gradient(180deg,#f1c40f,#f39c12); color:#1a1a1a; padding:8px 12px; border-radius:8px; text-decoration:none; font-weight:700; border:none; cursor:pointer; box-shadow: 0 6px 14px rgba(243,156,18,0.18); }
+        .btn-refrescar{ display:inline-flex; gap:8px; align-items:center; background: linear-gradient(180deg,#f7d08a,#f1c40f); color:#1a1a1a; padding:8px 12px; border-radius:8px; text-decoration:none; font-weight:700; border:none; cursor:pointer; box-shadow:0 6px 14px rgba(241,196,15,0.12); margin-left:8px;}
         .flash-area { margin:10px 0; }
         .flash { padding:10px; border-radius:8px; margin-bottom:8px; font-weight:600; }
         .flash.success { background:#d4edda; color:#155724; border:1px solid #c3e6cb; }
         .flash.danger  { background:#f8d7da; color:#721c24; border:1px solid #f5c6cb; }
 
         .tabla-tarifas { width:100%; border-collapse:collapse; margin-top:8px; }
-        .tabla-tarifas thead th {
-            background:#004d40; color:white; text-transform:uppercase; padding:10px; font-size:0.82rem; text-align:center;
-        }
+        .tabla-tarifas thead th { background:#004d40; color:white; text-transform:uppercase; padding:10px; font-size:0.82rem; text-align:center; }
         .tabla-tarifas tbody td { padding:10px; border-bottom:1px solid #eee; text-align:center; font-size:0.9rem; }
         .tabla-tarifas tbody tr:nth-child(even){ background:#fafafa; }
         .tabla-tarifas tbody tr:hover{ background:#f0f7f5; }
 
         .txt-left { text-align:left; padding-left:12px; }
-
         .acciones { display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; }
-        .acciones a, .acciones button {
-            display:inline-flex; align-items:center; gap:8px;
-            padding:6px 10px; border-radius:6px; text-decoration:none; color:white; font-weight:700; cursor:pointer; border:none;
-        }
+        .acciones a, .acciones button { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:6px; text-decoration:none; color:white; font-weight:700; cursor:pointer; border:none; }
         .btn-editar { background:#2980b9; }
         .btn-eliminar { background:#c0392b; }
 
         .sin-datos { text-align:center; padding:24px; color:#666; }
-
         .nota { margin-top:12px; color:#666; font-size:0.9rem; }
 
-        .modal {
-            display:none;
-            position:fixed;
-            inset:0;
-            background: rgba(0,0,0,0.45);
-            justify-content:center;
-            align-items:center;
-            z-index:2000;
-        }
-        .modal-contenido {
-            background:white; width:520px; max-width:95%; border-radius:10px; padding:18px; box-shadow:0 10px 30px rgba(0,0,0,0.2);
-        }
+        .modal { display:none; position:fixed; inset:0; background: rgba(0,0,0,0.45); justify-content:center; align-items:center; z-index:2000; }
+        .modal-contenido { background:white; width:520px; max-width:95%; border-radius:10px; padding:18px; box-shadow:0 10px 30px rgba(0,0,0,0.2); }
         .modal-contenido h3 { margin-top:0; color:#004d40; }
         .modal-contenido .cerrar { float:right; font-size:20px; cursor:pointer; color:#888; }
         .modal-contenido label { display:block; margin-top:10px; font-weight:600; color:#333; }
-        .modal-contenido input, .modal-contenido select {
-            width:100%; padding:8px 10px; margin-top:6px; border-radius:8px; border:1px solid #d0d7d5; font-size:0.95rem;
-        }
-        .btn-guardar {
-            margin-top:12px; width:100%; background:#00796b; color:white; padding:10px; border-radius:8px; border:none; font-weight:700; cursor:pointer;
-        }
-
-        footer {
-            margin-top: auto;
-            background-color: #1a4b8c;
-            color: white;
-            border-top: 3px solid #2c6ab1;
-            padding: 16px 0;
-            text-align: center;
-        }
-        .footer-bottom { padding:8px; color:#eaf3ff; font-size:0.9rem; }
+        .modal-contenido input, .modal-contenido select { width:100%; padding:8px 10px; margin-top:6px; border-radius:8px; border:1px solid #d0d7d5; font-size:0.95rem; }
+        .btn-guardar { margin-top:12px; width:100%; background:#00796b; color:white; padding:10px; border-radius:8px; border:none; font-weight:700; cursor:pointer; }
 
         @media (max-width:720px) {
             .acciones { flex-direction:column; }
             .modal-contenido { padding:12px; }
-            .usuario-sesion { width: 100%; justify-content: center; }
-            header { flex-direction: column; gap:10px; text-align:center; padding:14px; }
+            header { flex-direction: column; gap:10px; text-align:center; padding:14px; } 
         }
     </style>
-</head>
-<body>
+{% endblock %}
 
-    <!-- ========== HEADER  -->
-    <header>
-        <div class="header-left">
-        </div>
-
-        <h1>Centro Comercial Plaza Mayor - Gestión de Tarifas</h1>
-
-        <div class="usuario-sesion">
-            <div class="usuario-info">
-                <p class="bienvenida">Bienvenido, <strong>{{ nombre_admin }}</strong>.</p>
-            </div>
-
-            <div class="dropdown">
-                <button class="logout-btn dropbtn" id="dropdown-btn">Opciones ▼</button>
-                <div class="dropdown-content" id="dropdown-content">
-                    <a href="{{ url_for('dashboards.dashboard_admin') }}">Dashboard</a>
-                    <a href="{{ url_for('admin.tabla_registros') }}">Registros</a>
-                    <a href="{{ url_for('admin.tabla_clientes') }}">Clientes</a>
-                    <a href="{{ url_for('admin.tabla_lugares') }}">Lugares</a>
-                    <a href="{{ url_for('admin.tabla_administradores') }}">Administradores</a>
-                    <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
-                    <a href="{{ url_for('admin.admin_tarifas') }}">Tarifas</a>
-                    <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <main class="container" role="main">
-        <div class="toolbar">
-            <h2>Listado de Tarifas</h2>
-            <div>
-                <button class="btn-agregar" id="btnAbrirModal"><i class="fa fa-plus"></i> Nueva tarifa</button>
-                <a class="btn-refrescar" href="{{ url_for('admin.admin_tarifas') }}"><i class="fa fa-refresh"></i> Refrescar</a>
-            </div>
-        </div>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-          {% if messages %}
-            <div class="flash-area">
-              {% for cat,msg in messages %}
-                <div class="flash {{ cat }}">{{ msg }}</div>
-              {% endfor %}
-            </div>
-          {% endif %}
-        {% endwith %}
-
-        <div style="overflow-x:auto">
-            <table class="tabla-tarifas" role="table" aria-label="Tabla de tarifas">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Descripción / Tipo</th>
-                        <th>Primera hora</th>
-                        <th>Horas siguientes</th>
-                        <th>Máx. diario</th>
-                        <th>% descuento tienda</th>
-                        <th>Vigente desde</th>
-                        <th>Vigente hasta</th>
-                        <th>Activo</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% if tarifas %}
-                      {% for tarifa in tarifas %}
-                        {% set id = tarifa.get('id_tarifa') or tarifa.get('id') or '' %}
-                        {% set tipo = tarifa.get('tipo_vehiculo') or tarifa.get('descripcion') or '—' %}
-                        {% set p1 = tarifa.get('primera_hora') or tarifa.get('precio_hora') %}
-                        {% set ps = tarifa.get('horas_siguientes') %}
-                        {% set maxd = tarifa.get('maximo_diario') or tarifa.get('precio_maximo') %}
-                        {% set pct = tarifa.get('porcentaje_descuento_tienda') or tarifa.get('porcentaje_descuento') or 0 %}
-                        {% set vd = tarifa.get('vigente_desde') %}
-                        {% set vh = tarifa.get('vigente_hasta') %}
-                        {% set activo_val = tarifa.get('activo') %}
-                        <tr>
-                            <td>{{ id }}</td>
-                            <td class="txt-left">{{ tipo }}</td>
-                            <td>{{ p1 is not none and ('$' ~ ('%.2f' % (p1|float))) or 'N/A' }}</td>
-                            <td>{{ ps is not none and ('%.2f' % (ps|float)) or 'N/A' }}</td>
-                            <td>{{ maxd is not none and ('$' ~ ('%.2f' % (maxd|float))) or 'N/A' }}</td>
-                            <td>{{ (pct is not none) and ((pct*100)|round(0) ~ '%') or '0%' }}</td>
-                            <td>{{ vd or 'N/A' }}</td>
-                            <td>{{ vh or 'N/A' }}</td>
-                            <td>{{ (activo_val == 'S') and 'Sí' or 'No' }}</td>
-                            <td class="acciones">
-                                <button class="btn-editar" type="button"
-                                   data-id="{{ id }}"
-                                   data-tipo="{{ tipo|e }}"
-                                   data-p1="{{ p1 if p1 is not none else '' }}"
-                                   data-ps="{{ ps if ps is not none else '' }}"
-                                   data-max="{{ maxd if maxd is not none else '' }}"
-                                   data-pct="{{ pct if pct is not none else 0 }}"
-                                   data-vd="{{ vd if vd is not none else '' }}"
-                                   data-vh="{{ vh if vh is not none else '' }}"
-                                   data-act="{{ activo_val if activo_val is not none else 'S' }}"
-                                   onclick="abrirEditarPorId(this.dataset.id, this)">
-                                   <i class="fas fa-edit"></i> Editar
-                                </button>
-
-                                <button class="btn-eliminar" type="button"
-                                   onclick="return confirmarEliminar('{{ id }}')">
-                                   <i class="fas fa-trash"></i> Eliminar
-                                </button>
-                            </td>
-                        </tr>
-                      {% endfor %}
-                    {% else %}
-                        <tr><td colspan="10" class="sin-datos">No hay tarifas registradas.</td></tr>
-                    {% endif %}
-                </tbody>
-            </table>
-        </div>
-
-        <p class="nota">Nota: Las operaciones crean/actualizan registros en la tabla <code>tarifas</code>. Si tu backend usa claves diferentes, revisa la ruta <code>admin.admin_tarifas</code>.</p>
-    </main>
-
-    <div class="modal" id="modalTarifa" aria-hidden="true" role="dialog">
-        <div class="modal-contenido" role="document">
-            <span class="cerrar" id="cerrarModal" aria-label="Cerrar">&times;</span>
-            <h3 id="modalTitulo">Agregar Tarifa</h3>
-
-            <form id="formTarifa" method="POST">
-                <input type="hidden" id="id_tarifa" name="id" value="">
-
-                <label>Tipo vehículo / Descripción</label>
-                <input type="text" id="descripcion" name="tipo_vehiculo" placeholder="ej. auto / moto" required>
-
-                <label>Primera hora (valor numérico)</label>
-                <input type="number" step="0.01" id="primera_hora" name="primera_hora" required>
-
-                <label>Horas siguientes (valor por hora)</label>
-                <input type="number" step="0.01" id="horas_siguientes" name="horas_siguientes" required>
-
-                <label>Máximo diario (opcional)</label>
-                <input type="number" step="0.01" id="maximo_diario" name="maximo_diario">
-
-                <label>% Descuento tienda (ej. 0.5 = 50%)</label>
-                <input type="number" step="0.01" id="porcentaje_descuento" name="porcentaje_descuento">
-
-                <label>Vigente desde</label>
-                <input type="date" id="vigente_desde" name="vigente_desde">
-
-                <label>Vigente hasta</label>
-                <input type="date" id="vigente_hasta" name="vigente_hasta">
-
-                <label>Activo</label>
-                <select id="activo" name="activo">
-                    <option value="S">Sí</option>
-                    <option value="N">No</option>
-                </select>
-
-                <button class="btn-guardar" id="btnGuardar" type="submit">Guardar</button>
-            </form>
+{# contenido principal (ya no incluimos header/footer, que vienen del layout) #}
+{% block content %}
+<main class="container" role="main">
+    <div class="toolbar">
+        <h2>Listado de Tarifas</h2>
+        <div>
+            <button class="btn-agregar" id="btnAbrirModal"><i class="fa fa-plus"></i> Nueva tarifa</button>
+            <a class="btn-refrescar" href="{{ url_for('admin.admin_tarifas') }}"><i class="fa fa-refresh"></i> Refrescar</a>
         </div>
     </div>
 
-    <footer>
-        <div class="footer-bottom">
-            <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
-            <p>Desarrollado para el curso de Tecnologías de la Información II</p>
-            <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-area">
+          {% for cat,msg in messages %}
+            <div class="flash {{ cat }}">{{ msg }}</div>
+          {% endfor %}
         </div>
-    </footer>
+      {% endif %}
+    {% endwith %}
 
+    <div style="overflow-x:auto">
+        <table class="tabla-tarifas" role="table" aria-label="Tabla de tarifas">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Descripción / Tipo</th>
+                    <th>Primera hora</th>
+                    <th>Horas siguientes</th>
+                    <th>Máx. diario</th>
+                    <th>% descuento tienda</th>
+                    <th>Vigente desde</th>
+                    <th>Vigente hasta</th>
+                    <th>Activo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if tarifas %}
+                  {% for tarifa in tarifas %}
+                    {% set id = tarifa.get('id_tarifa') or tarifa.get('id') or '' %}
+                    {% set tipo = tarifa.get('tipo_vehiculo') or tarifa.get('descripcion') or '—' %}
+                    {% set p1 = tarifa.get('primera_hora') or tarifa.get('precio_hora') %}
+                    {% set ps = tarifa.get('horas_siguientes') %}
+                    {% set maxd = tarifa.get('maximo_diario') or tarifa.get('precio_maximo') %}
+                    {% set pct = tarifa.get('porcentaje_descuento_tienda') or tarifa.get('porcentaje_descuento') or 0 %}
+                    {% set vd = tarifa.get('vigente_desde') %}
+                    {% set vh = tarifa.get('vigente_hasta') %}
+                    {% set activo_val = tarifa.get('activo') %}
+                    <tr>
+                        <td>{{ id }}</td>
+                        <td class="txt-left">{{ tipo }}</td>
+                        <td>{{ p1 is not none and ('$' ~ ('%.2f' % (p1|float))) or 'N/A' }}</td>
+                        <td>{{ ps is not none and ('%.2f' % (ps|float)) or 'N/A' }}</td>
+                        <td>{{ maxd is not none and ('$' ~ ('%.2f' % (maxd|float))) or 'N/A' }}</td>
+                        <td>{{ (pct is not none) and ((pct*100)|round(0) ~ '%') or '0%' }}</td>
+                        <td>{{ vd or 'N/A' }}</td>
+                        <td>{{ vh or 'N/A' }}</td>
+                        <td>{{ (activo_val == 'S') and 'Sí' or 'No' }}</td>
+                        <td class="acciones">
+                            <button class="btn-editar" type="button"
+                               data-id="{{ id }}"
+                               data-tipo="{{ tipo|e }}"
+                               data-p1="{{ p1 if p1 is not none else '' }}"
+                               data-ps="{{ ps if ps is not none else '' }}"
+                               data-max="{{ maxd if maxd is not none else '' }}"
+                               data-pct="{{ pct if pct is not none else 0 }}"
+                               data-vd="{{ vd if vd is not none else '' }}"
+                               data-vh="{{ vh if vh is not none else '' }}"
+                               data-act="{{ activo_val if activo_val is not none else 'S' }}"
+                               onclick="abrirEditarPorId(this.dataset.id, this)">
+                               <i class="fas fa-edit"></i> Editar
+                            </button>
+
+                            <button class="btn-eliminar" type="button"
+                               onclick="return confirmarEliminar('{{ id }}')">
+                               <i class="fas fa-trash"></i> Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                    <tr><td colspan="10" class="sin-datos">No hay tarifas registradas.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="nota">Nota: Las operaciones crean/actualizan registros en la tabla <code>tarifas</code>. Si tu backend usa claves diferentes, revisa la ruta <code>admin.admin_tarifas</code>.</p>
+</main>
+
+{# Modal para crear/editar tarifa (HTML) #}
+<div class="modal" id="modalTarifa" aria-hidden="true" role="dialog">
+    <div class="modal-contenido" role="document">
+        <span class="cerrar" id="cerrarModal" aria-label="Cerrar">&times;</span>
+        <h3 id="modalTitulo">Agregar Tarifa</h3>
+
+        <form id="formTarifa" method="POST">
+            <input type="hidden" id="id_tarifa" name="id" value="">
+
+            <label>Tipo vehículo / Descripción</label>
+            <input type="text" id="descripcion" name="tipo_vehiculo" placeholder="ej. auto / moto" required>
+
+            <label>Primera hora (valor numérico)</label>
+            <input type="number" step="0.01" id="primera_hora" name="primera_hora" required>
+
+            <label>Horas siguientes (valor por hora)</label>
+            <input type="number" step="0.01" id="horas_siguientes" name="horas_siguientes" required>
+
+            <label>Máximo diario (opcional)</label>
+            <input type="number" step="0.01" id="maximo_diario" name="maximo_diario">
+
+            <label>% Descuento tienda (ej. 0.5 = 50%)</label>
+            <input type="number" step="0.01" id="porcentaje_descuento" name="porcentaje_descuento">
+
+            <label>Vigente desde</label>
+            <input type="date" id="vigente_desde" name="vigente_desde">
+
+            <label>Vigente hasta</label>
+            <input type="date" id="vigente_hasta" name="vigente_hasta">
+
+            <label>Activo</label>
+            <select id="activo" name="activo">
+                <option value="S">Sí</option>
+                <option value="N">No</option>
+            </select>
+
+            <button class="btn-guardar" id="btnGuardar" type="submit">Guardar</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{# scripts de la página: mantén la lógica JS que ya tenías #}
+{% block scripts %}
 <script>
-    // Endpoints 
+    // Endpoints (siguen usando url_for del servidor)
     const editarBase = "{{ url_for('admin.editar_tarifa', id=0) }}";      // /admin_tarifas/editar/0
     const eliminarBase = "{{ url_for('admin.eliminar_tarifa', id=0) }}";  // /admin_tarifas/eliminar/0
     const nuevoBase = "{{ url_for('admin.nuevo_tarifa') }}";              // /admin_tarifas/nuevo
@@ -540,5 +352,4 @@
         }
     });
 </script>
-</body>
-</html>
+{% endblock %}
