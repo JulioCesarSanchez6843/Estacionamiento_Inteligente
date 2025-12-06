@@ -24,7 +24,7 @@ def tabla_registros():
     conexion = obtener_conexion()
     if not conexion:
         flash('Error de conexión a la base de datos', 'danger')
-        return render_template('tabla_registros.html', registros=[])
+        return render_template('administrador/tabla_registros.html', registros=[])
 
     cursor = conexion.cursor()
     try:
@@ -83,11 +83,11 @@ def tabla_registros():
             }
             registros_formateados.append(registro_dict)
 
-        return render_template('tabla_registros.html', registros=registros_formateados)
+        return render_template('administrador/tabla_registros.html', registros=registros_formateados)
 
     except oracledb.Error as e:
         flash(f'Error al obtener registros: {e}', 'danger')
-        return render_template('tabla_registros.html', registros=[])
+        return render_template('administrador/tabla_registros.html', registros=[])
     finally:
         cursor.close()
         conexion.close()
@@ -153,7 +153,7 @@ def tabla_clientes():
     conexion = obtener_conexion()
     if not conexion:
         flash('Error de conexión a la base de datos', 'danger')
-        return render_template('tabla_usuarios.html', clientes=[])
+        return render_template('administrador/tabla_usuarios.html', clientes=[])
 
     cursor = conexion.cursor()
     try:
@@ -186,11 +186,11 @@ def tabla_clientes():
             }
             clientes_formateados.append(cliente_dict)
 
-        return render_template('tabla_usuarios.html', clientes=clientes_formateados)
+        return render_template('administrador/tabla_usuarios.html', clientes=clientes_formateados)
 
     except oracledb.Error as e:
         flash(f'Error al obtener clientes: {e}', 'danger')
-        return render_template('tabla_usuarios.html', clientes=[])
+        return render_template('administrador/tabla_usuarios.html', clientes=[])
     finally:
         cursor.close()
         conexion.close()
@@ -231,7 +231,7 @@ def editar_cliente(id):
             'placa_vehiculo': cliente[5] or '',
             'tipo_vehiculo': cliente[6] or 'auto'
         }
-        return render_template('editar_cliente.html', cliente=cliente_dict)
+        return render_template('administrador/editar_cliente.html', cliente=cliente_dict)
 
     except oracledb.Error as e:
         flash(f'Error al obtener cliente: {e}', 'danger')
@@ -365,7 +365,7 @@ def tabla_administradores():
     conexion = obtener_conexion()
     if not conexion:
         flash('Error de conexión a la base de datos', 'danger')
-        return render_template('tabla_administradores.html', administradores=[])
+        return render_template('administrador/tabla_administradores.html', administradores=[])
 
     cursor = conexion.cursor()
     try:
@@ -396,11 +396,11 @@ def tabla_administradores():
             }
             administradores_formateados.append(admin_dict)
 
-        return render_template('tabla_administradores.html', administradores=administradores_formateados)
+        return render_template('administrador/tabla_administradores.html', administradores=administradores_formateados)
 
     except oracledb.Error as e:
         flash(f'Error al obtener administradores: {e}', 'danger')
-        return render_template('tabla_administradores.html', administradores=[])
+        return render_template('administrador/tabla_administradores.html', administradores=[])
     finally:
         cursor.close()
         conexion.close()
@@ -416,7 +416,7 @@ def tabla_lugares():
     conexion = obtener_conexion()
     if not conexion:
         flash('Error de conexión a la base de datos', 'danger')
-        return render_template('tabla_lugares.html',
+        return render_template('administrador/tabla_lugares.html',
                                lugares=[],
                                has_editar=False,
                                has_eliminar=False,
@@ -459,7 +459,7 @@ def tabla_lugares():
         editar_base = url_for('admin.editar_lugar', id=0) if has_editar else ''
         eliminar_base = url_for('admin.eliminar_lugar', id=0) if has_eliminar else ''
 
-        return render_template('tabla_lugares.html',
+        return render_template('administrador/tabla_lugares.html',
                                lugares=lugares_formateados,
                                has_editar=has_editar,
                                has_eliminar=has_eliminar,
@@ -468,7 +468,7 @@ def tabla_lugares():
 
     except oracledb.Error as e:
         flash(f'Error al obtener lugares: {e}', 'danger')
-        return render_template('tabla_lugares.html',
+        return render_template('administrador/tabla_lugares.html',
                                lugares=[],
                                has_editar=False,
                                has_eliminar=False,
@@ -513,7 +513,7 @@ def editar_lugar(id):
                 'reservado_para': lugar[6] or '',
                 'observaciones': lugar[7] or ''
             }
-            return render_template('editar_lugar.html', lugar=lugar_dict)
+            return render_template('administrador/editar_lugar.html', lugar=lugar_dict)
 
         # POST: actualizar
         numero = request.form.get('numero_lugar')
@@ -810,7 +810,7 @@ def estadisticas():
     conexion = obtener_conexion()
     if not conexion:
         flash('Error de conexión a la base de datos', 'danger')
-        return render_template('estadisticas.html',
+        return render_template('administrador/estadisticas.html',
                                clientes_regulares=0, 
                                clientes_preferentes=0, 
                                clientes_discapacitados=0, 
@@ -905,7 +905,7 @@ def estadisticas():
         """)
         lugares_mas_usados = cursor.fetchall()
 
-        return render_template('estadisticas.html',
+        return render_template('administrador/estadisticas.html',
                                clientes_regulares=clientes_regulares,
                                clientes_preferentes=clientes_preferentes,
                                clientes_discapacitados=clientes_discapacitados,
@@ -923,7 +923,7 @@ def estadisticas():
 
     except oracledb.Error as e:
         flash(f'Error al obtener estadísticas: {e}', 'danger')
-        return render_template('estadisticas.html', 
+        return render_template('administrador/estadisticas.html', 
                                clientes_regulares=0, 
                                clientes_preferentes=0, 
                                clientes_discapacitados=0, 
@@ -953,7 +953,7 @@ def admin_tarifas():
     if not conexion:
         flash('Error de conexión a la base de datos', 'danger')
         # devolvemos plantilla vacía para evitar errores en Jinja
-        return render_template('admin_tarifas.html', tarifas=[])
+        return render_template('administrador/admin_tarifas.html', tarifas=[])
 
     cursor = conexion.cursor()
     try:
@@ -980,11 +980,11 @@ def admin_tarifas():
             }
             tarifas.append(tarifa)
 
-        return render_template('admin_tarifas.html', tarifas=tarifas)
+        return render_template('administrador/admin_tarifas.html', tarifas=tarifas)
 
     except oracledb.Error as e:
         flash(f'Error al obtener tarifas: {e}', 'danger')
-        return render_template('admin_tarifas.html', tarifas=[])
+        return render_template('administrador/admin_tarifas.html', tarifas=[])
     finally:
         cursor.close()
         conexion.close()
@@ -999,7 +999,7 @@ def nuevo_tarifa():
 
     if request.method == 'GET':
         # mostrar formulario
-        return render_template('admin_tarifa_nuevo.html')
+        return render_template('administrador/admin_tarifa_nuevo.html')
 
     # POST: procesar creación
     tipo_vehiculo = request.form.get('tipo_vehiculo')
@@ -1117,7 +1117,7 @@ def editar_tarifa(id):
                 return jsonify({'success': True, 'tarifa': tarifa})
 
             # Si no es AJAX, renderizamos plantilla (compatibilidad)
-            return render_template('admin_tarifa_editar.html', tarifa=tarifa)
+            return render_template('administrador/admin_tarifa_editar.html', tarifa=tarifa)
 
         # Tomamos datos desde form (modal envia FormData)
         tipo_vehiculo = request.form.get('tipo_vehiculo')
@@ -1286,4 +1286,3 @@ def api_tarifas():
     finally:
         cursor.close()
         conexion.close()
-

@@ -235,7 +235,7 @@ def dashboard_admin():
     conexion = obtener_conexion()
     if not conexion:
         flash('Error de conexión a la base de datos', 'danger')
-        return render_template('dashboard_admin.html',
+        return render_template('administrador/dashboard_admin.html',
                                estadisticas=estadisticas,
                                registros_activos=[],
                                lugares_totales=0,
@@ -298,7 +298,7 @@ def dashboard_admin():
             'total_lugares': lugares_totales
         })
 
-        return render_template('dashboard_admin.html',
+        return render_template('administrador/dashboard_admin.html',
                                estadisticas=estadisticas,
                                registros_activos=registros_activos,
                                lugares_totales=lugares_totales,
@@ -311,7 +311,7 @@ def dashboard_admin():
     except Exception as e:
         print(f"Error en dashboard_admin: {e}")
         flash(f'Error al cargar datos: {e}', 'danger')
-        return render_template('dashboard_admin.html',
+        return render_template('administrador/dashboard_admin.html',
                                estadisticas=estadisticas,
                                registros_activos=[],
                                lugares_totales=0,
