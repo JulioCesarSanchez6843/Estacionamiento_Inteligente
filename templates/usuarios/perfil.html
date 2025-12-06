@@ -1,0 +1,235 @@
+{# templates/usuarios/datos_personales.html  (usa este nombre o guardar como perfil.html) #}
+{% extends 'usuarios/layout_usuarios.html' %}
+
+{% block title %}Mis Datos - Plaza Mayor{% endblock %}
+
+{% block head_extra %}
+  <style>
+    /* Estilos para la vista de perfil con submenús desplegables */
+    .wrap { max-width: 960px; margin: 16px auto; }
+    .card { background:#fff; padding:18px; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,0.04); margin-bottom:18px; border:1px solid #eef3f7; }
+    h2.page-title { margin:0 0 14px 0; color:#1a4b8c; font-size:1.25rem; }
+    .info-grid { display:grid; grid-template-columns: 1fr 1fr; gap:12px; align-items:center; }
+    .info-row { padding:10px 12px; border-radius:8px; background:#fbfdff; border:1px solid #f0f6fb; }
+    .info-label { font-weight:700; color:#2c3e50; font-size:0.95rem; margin-bottom:4px; display:block; }
+    .info-value { color:#1a1a1a; font-size:1rem; word-break:break-word; }
+    .row-actions { display:flex; gap:10px; margin-top:14px; }
+    .btn-text { background:none; border:1px solid transparent; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:700; }
+    .btn-text.primary { background:#1a4b8c; color:#fff; border-color:#1a4b8c; }
+    .btn-text.secondary { background:#f1c40f; color:#111; border-color:#f1c40f; }
+    .subform { margin-top:12px; display:none; border-top:1px dashed #e6eef3; padding-top:12px; }
+    .form-row { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
+    .form-group { flex:1 1 200px; display:flex; flex-direction:column; }
+    label { font-weight:700; margin-bottom:6px; color:#333; font-size:0.95rem; }
+    input[type="text"], input[type="password"], select {
+      padding:10px 12px; border:1px solid #d7e3ef; border-radius:6px; font-size:14px; background:#fbfdff;
+    }
+    .hint { font-size:0.9rem; color:#6c757d; }
+    .actions-form { display:flex; gap:8px; margin-top:10px; align-items:center; }
+    .btn-submit { background:#1a4b8c; color:#fff; padding:9px 12px; border-radius:8px; border:none; font-weight:700; cursor:pointer; }
+    .btn-cancel { background:#ddd; color:#111; padding:9px 12px; border-radius:8px; border:none; cursor:pointer; }
+    .flash { padding:10px 12px; border-radius:6px; margin-bottom:12px; }
+    .flash.success { background: #e6f7ea; color: #1b7a3a; border:1px solid #cde9d1; }
+    .flash.danger { background: #fff1f1; color: #9b1b1b; border:1px solid #f2c7c7; }
+    @media (max-width:720px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .form-row { flex-direction:column; }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="wrap" role="main">
+  <h2 class="page-title">Mi información</h2>
+
+  {# Mensajes flash #}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="flash {{ 'success' if category == 'success' else 'danger' }}" role="alert" aria-live="polite">
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {# Tarjeta principal con la info (solo lectura) #}
+  <section class="card" aria-labelledby="mi-info">
+    <h3 id="mi-info" style="margin:0 0 10px 0; font-size:1.05rem; color:#1a4b8c;">Datos del usuario</h3>
+
+    <div class="info-grid" role="list">
+      <div class="info-row" role="listitem" aria-label="Nombre">
+        <span class="info-label">Nombre</span>
+        <div class="info-value">{{ cliente.nombre or '—' }}</div>
+      </div>
+
+      <div class="info-row" role="listitem" aria-label="Correo">
+        <span class="info-label">Correo electrónico</span>
+        <div class="info-value">{{ cliente.correo_electronico or '—' }}</div>
+      </div>
+
+      <div class="info-row" role="listitem" aria-label="Teléfono">
+        <span class="info-label">Teléfono</span>
+        <div class="info-value">{{ cliente.telefono or '—' }}</div>
+      </div>
+
+      <div class="info-row" role="listitem" aria-label="Placa">
+        <span class="info-label">Placa del vehículo</span>
+        <div class="info-value">{{ cliente.placa_vehiculo or '—' }}</div>
+      </div>
+
+      <div class="info-row" role="listitem" aria-label="Tipo de vehículo">
+        <span class="info-label">Tipo de vehículo</span>
+        <div class="info-value">{{ cliente.tipo_vehiculo or '—' }}</div>
+      </div>
+
+      <div class="info-row" role="listitem" aria-label="Tipo de cliente / Fecha registro">
+        <span class="info-label">Tipo / Registrado</span>
+        <div class="info-value">{{ cliente.tipo_cliente or 'regular' }} — {{ cliente.fecha_registro or '—' }}</div>
+      </div>
+    </div>
+
+    <div class="row-actions" style="margin-top:14px;">
+      <button id="btn-editar" class="btn-text primary" type="button" aria-controls="form-editar" aria-expanded="false">Editar datos personales</button>
+      <button id="btn-cambiar-pass" class="btn-text secondary" type="button" aria-controls="form-pass" aria-expanded="false">Cambiar contraseña</button>
+      <div style="margin-left:auto;" class="hint">Solo edita lo que necesites. El correo no se modifica aquí.</div>
+    </div>
+
+    {# Subformulario: editar datos (oculto por defecto) #}
+    <div id="form-editar" class="subform" aria-hidden="true">
+      <form method="POST" action="{{ url_for('usuarios.actualizar_datos') }}" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nombre">Nombre completo</label>
+            <input id="nombre" name="nombre" type="text" required value="{{ cliente.nombre or '' }}" />
+          </div>
+
+          <div class="form-group">
+            <label for="telefono">Teléfono</label>
+            <input id="telefono" name="telefono" type="text" value="{{ cliente.telefono or '' }}" placeholder="Ej. 55-5555-5555" />
+          </div>
+
+          <div class="form-group">
+            <label for="placa">Placa del vehículo</label>
+            <input id="placa" name="placa" type="text" value="{{ cliente.placa_vehiculo or '' }}" placeholder="Ej. ABC123" />
+          </div>
+
+          <div class="form-group">
+            <label for="tipo_vehiculo">Tipo de vehículo</label>
+            <select id="tipo_vehiculo" name="tipo_vehiculo" required>
+              <option value="auto" {% if (cliente.tipo_vehiculo or '') == 'auto' %}selected{% endif %}>Auto</option>
+              <option value="moto" {% if (cliente.tipo_vehiculo or '') == 'moto' %}selected{% endif %}>Moto</option>
+              <option value="camion_carga" {% if (cliente.tipo_vehiculo or '') == 'camion_carga' %}selected{% endif %}>Camión de carga</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions-form">
+          <button type="submit" class="btn-submit">Guardar cambios</button>
+          <button type="button" id="cancel-editar" class="btn-cancel">Cancelar</button>
+          <div class="hint" style="margin-left:auto;">Los cambios se aplicarán inmediatamente.</div>
+        </div>
+      </form>
+    </div>
+
+    {# Subformulario: cambiar contraseña (oculto por defecto) #}
+    <div id="form-pass" class="subform" aria-hidden="true">
+      <form method="POST" action="{{ url_for('usuarios.cambiar_contrasena') }}" id="form-cambiar-pass" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="actual">Contraseña actual</label>
+            <input id="actual" name="actual" type="password" required placeholder="Contraseña actual" />
+          </div>
+          <div class="form-group">
+            <label for="nueva">Nueva contraseña</label>
+            <input id="nueva" name="nueva" type="password" required placeholder="Nueva contraseña (mín. 6 caracteres)" />
+          </div>
+          <div class="form-group">
+            <label for="confirmar">Confirmar nueva contraseña</label>
+            <input id="confirmar" name="confirmar" type="password" required placeholder="Repite la nueva contraseña" />
+          </div>
+        </div>
+
+        <div class="actions-form">
+          <button type="submit" class="btn-submit">Cambiar contraseña</button>
+          <button type="button" id="cancel-pass" class="btn-cancel">Cancelar</button>
+          <div class="hint" style="margin-left:auto;">La contraseña debe tener al menos 6 caracteres.</div>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function(){
+    // Controles DOM
+    const btnEditar = document.getElementById('btn-editar');
+    const btnPass = document.getElementById('btn-cambiar-pass');
+    const formEditar = document.getElementById('form-editar');
+    const formPass = document.getElementById('form-pass');
+    const cancelEditar = document.getElementById('cancel-editar');
+    const cancelPass = document.getElementById('cancel-pass');
+
+    function show(el) { if (!el) return; el.style.display = 'block'; el.setAttribute('aria-hidden','false'); }
+    function hide(el) { if (!el) return; el.style.display = 'none'; el.setAttribute('aria-hidden','true'); }
+
+    // Inicial: ocultar subforms (si JS presente)
+    hide(formEditar);
+    hide(formPass);
+
+    btnEditar && btnEditar.addEventListener('click', function(){
+      const expanded = this.getAttribute('aria-expanded') === 'true';
+      // cerrar pass si está abierto
+      hide(formPass); if (btnPass) { btnPass.setAttribute('aria-expanded','false'); }
+      if (!expanded) {
+        show(formEditar);
+        this.setAttribute('aria-expanded','true');
+        // desplazar suavemente al formulario
+        formEditar.scrollIntoView({behavior:'smooth', block:'center'});
+      } else {
+        hide(formEditar);
+        this.setAttribute('aria-expanded','false');
+      }
+    });
+
+    btnPass && btnPass.addEventListener('click', function(){
+      const expanded = this.getAttribute('aria-expanded') === 'true';
+      // cerrar editar si está abierto
+      hide(formEditar); if (btnEditar) { btnEditar.setAttribute('aria-expanded','false'); }
+      if (!expanded) {
+        show(formPass);
+        this.setAttribute('aria-expanded','true');
+        formPass.scrollIntoView({behavior:'smooth', block:'center'});
+      } else {
+        hide(formPass);
+        this.setAttribute('aria-expanded','false');
+      }
+    });
+
+    cancelEditar && cancelEditar.addEventListener('click', function(){ hide(formEditar); if (btnEditar) btnEditar.setAttribute('aria-expanded','false'); });
+    cancelPass && cancelPass.addEventListener('click', function(){ hide(formPass); if (btnPass) btnPass.setAttribute('aria-expanded','false'); });
+
+    // Validación cliente para cambiar contraseña
+    const formCambiarPass = document.getElementById('form-cambiar-pass');
+    if (formCambiarPass) {
+      formCambiarPass.addEventListener('submit', function(e){
+        const nueva = document.getElementById('nueva').value || '';
+        const confirmar = document.getElementById('confirmar').value || '';
+        if (nueva.length < 6) {
+          e.preventDefault();
+          alert('La nueva contraseña debe tener al menos 6 caracteres.');
+          return;
+        }
+        if (nueva !== confirmar) {
+          e.preventDefault();
+          alert('La nueva contraseña y la confirmación no coinciden.');
+          return;
+        }
+      });
+    }
+
+  })();
+</script>
+{% endblock %}

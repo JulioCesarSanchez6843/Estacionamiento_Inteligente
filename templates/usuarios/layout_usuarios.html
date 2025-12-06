@@ -159,10 +159,11 @@
         <button id="dropdown-btn" class="dropbtn" aria-haspopup="true" aria-expanded="false">Opciones ▾</button>
 
         <nav id="dropdown-content" class="dropdown-content" role="menu" aria-hidden="true">
-          {# Los enlaces que pediste: Estacionamiento (principal), Tarifas, Cerrar sesión #}
-          <a href="{{ url_for('dashboards.dashboard_cliente') }}">Estacionamiento</a>
-          <a href="{{ url_for('tarifas.mostrar_tarifas') }}">Tarifas</a>
-          <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+          {# Los enlaces que pediste: Estacionamiento (principal), Tarifas, Mi perfil, Cerrar sesión #}
+          <a href="{{ url_for('dashboards.dashboard_cliente') }}"><i class="fa fa-car" style="margin-right:8px;"></i> Estacionamiento</a>
+          <a href="{{ url_for('tarifas.mostrar_tarifas') }}"><i class="fa fa-ticket" style="margin-right:8px;"></i> Tarifas</a>
+          <a href="{{ url_for('usuarios.perfil') }}"><i class="fa fa-user" style="margin-right:8px;"></i> Mi perfil</a>
+          <a href="{{ url_for('auth.logout') }}"><i class="fa fa-sign-out-alt" style="margin-right:8px;"></i> Cerrar sesión</a>
         </nav>
       </div>
     </div>
