@@ -8,11 +8,16 @@ import time
 
 reservas_bp = Blueprint('reservas', __name__)
 
+# ---------- CONFIGURACIÓN CENTRALIZADA ----------
+# ¡CAMBIAR SOLO AQUÍ EL TIEMPO DE RESERVA POR DEFECTO!
+TIEMPO_RESERVA_DEFAULT = 5  # minutos por defecto (cambiar este valor)
+# -----------------------------------------------
+
 # ---------- HILO DE EXPIRACIÓN AUTOMÁTICA ----------
 def expirar_reservas_automaticamente():
     """
     Hilo que expira reservas periódicamente.
-    Revisa reservas con fecha_reserva y minutos_reserva, calcula segundos transcurridos
+    Revisa reservas con fecha_reserva y minutos_reserva, calcula segundos transcuridos
     y libera las que exceden el tiempo asignado.
     """
     INTERVALO_SEG = 30
@@ -44,7 +49,7 @@ def expirar_reservas_automaticamente():
                     else:
                         fr = fecha_reserva_db
 
-                    minutos_permiso = int(minutos_reserva) if minutos_reserva is not None else 5
+                    minutos_permiso = int(minutos_reserva) if minutos_reserva is not None else TIEMPO_RESERVA_DEFAULT
                     segundos_permiso = minutos_permiso * 60
                     elapsed = (datetime.now() - fr).total_seconds()
 
@@ -54,9 +59,9 @@ def expirar_reservas_automaticamente():
                             SET estado = 'libre',
                                 reservado_para = NULL,
                                 fecha_reserva = NULL,
-                                minutos_reserva = 5
+                                minutos_reserva = :tiempo_default
                             WHERE numero_lugar = :nl
-                        """, {'nl': num_lugar})
+                        """, {'nl': num_lugar, 'tiempo_default': TIEMPO_RESERVA_DEFAULT})
                         reservas_expiradas += 1
                         print(f"[EXPIRACIÓN] Lugar {num_lugar} expirado ({elapsed/60:.1f} min > {minutos_permiso} min)")
 
@@ -195,7 +200,7 @@ def reservar_lugar():
                 rd = cursor.fetchone()
                 reservado_para = rd[0]
                 fecha_reserva = rd[1]
-                minutos_reserva_bd = int(rd[2]) if rd[2] is not None else 5
+                minutos_reserva_bd = int(rd[2]) if rd[2] is not None else TIEMPO_RESERVA_DEFAULT
 
                 if fecha_reserva:
                     try:
@@ -210,9 +215,9 @@ def reservar_lugar():
                                 SET estado = 'libre',
                                     reservado_para = NULL,
                                     fecha_reserva = NULL,
-                                    minutos_reserva = 5
+                                    minutos_reserva = :tiempo_default
                                 WHERE numero_lugar = :nl
-                            """, {'nl': numero_lugar})
+                            """, {'nl': numero_lugar, 'tiempo_default': TIEMPO_RESERVA_DEFAULT})
                             conexion.commit()
                             # vamos a crear la reserva abajo
                         else:
@@ -263,7 +268,7 @@ def reservar_lugar():
                 try:
                     fr_obj = datetime.strptime(str(fecha_reserva_existente).split('.')[0], '%Y-%m-%d %H:%M:%S') if isinstance(fecha_reserva_existente, str) else fecha_reserva_existente
                     elapsed = (datetime.now() - fr_obj).total_seconds()
-                    minutos_val = int(minutos_reserva_existente) if minutos_reserva_existente is not None else 5
+                    minutos_val = int(minutos_reserva_existente) if minutos_reserva_existente is not None else TIEMPO_RESERVA_DEFAULT
                     remaining_sec = max(0, int(minutos_val * 60 - elapsed))
                 except:
                     remaining_sec = 0
@@ -283,7 +288,7 @@ def reservar_lugar():
                 return jsonify({'success': False, 'message': f'Ya tienes una reserva activa en el lugar {lugar_existente}. Solo puedes tener una reserva a la vez.', 'lugar_reservado_otro': lugar_existente}), 409
 
         # crear reserva (minutos configurable para pruebas)
-        minutos_para_guardar = int(minutos_reserva_req) if minutos_reserva_req is not None else 5
+        minutos_para_guardar = int(minutos_reserva_req) if minutos_reserva_req is not None else TIEMPO_RESERVA_DEFAULT
         if minutos_para_guardar <= 0:
             minutos_para_guardar = 1
 
@@ -359,7 +364,7 @@ def verificar_reserva(num_lugar):
             try:
                 fr_obj = datetime.strptime(str(fecha_reserva).split('.')[0], '%Y-%m-%d %H:%M:%S') if isinstance(fecha_reserva, str) else fecha_reserva
                 elapsed = (datetime.now() - fr_obj).total_seconds()
-                minutos_val = int(minutos_reserva) if minutos_reserva is not None else 5
+                minutos_val = int(minutos_reserva) if minutos_reserva is not None else TIEMPO_RESERVA_DEFAULT
                 tiempo_restante_seg = max(0, int(minutos_val * 60 - elapsed))
 
                 if tiempo_restante_seg <= 0:
@@ -369,9 +374,9 @@ def verificar_reserva(num_lugar):
                         SET estado = 'libre',
                             reservado_para = NULL,
                             fecha_reserva = NULL,
-                            minutos_reserva = 5
+                            minutos_reserva = :tiempo_default
                         WHERE numero_lugar = :nl
-                    """, {'nl': num_lugar})
+                    """, {'nl': num_lugar, 'tiempo_default': TIEMPO_RESERVA_DEFAULT})
                     conexion.commit()
                     estado_lugar = 'libre'
                     reservado_para = None
@@ -435,7 +440,7 @@ def obtener_reserva_activa():
             try:
                 fr_obj = datetime.strptime(str(fecha_reserva).split('.')[0], '%Y-%m-%d %H:%M:%S') if isinstance(fecha_reserva, str) else fecha_reserva
                 elapsed = (datetime.now() - fr_obj).total_seconds()
-                minutos_val = int(minutos_reserva) if minutos_reserva is not None else 5
+                minutos_val = int(minutos_reserva) if minutos_reserva is not None else TIEMPO_RESERVA_DEFAULT
                 tiempo_restante_seg = max(0, int(minutos_val * 60 - elapsed))
 
                 if tiempo_restante_seg <= 0:
@@ -445,9 +450,9 @@ def obtener_reserva_activa():
                         SET estado = 'libre',
                             reservado_para = NULL,
                             fecha_reserva = NULL,
-                            minutos_reserva = 5
+                            minutos_reserva = :tiempo_default
                         WHERE numero_lugar = :nl
-                    """, {'nl': num_lugar})
+                    """, {'nl': num_lugar, 'tiempo_default': TIEMPO_RESERVA_DEFAULT})
                     conexion.commit()
                     return jsonify({'success': True, 'tiene_reserva': False, 'message': 'No tienes reservas activas (expirada).'})
 
@@ -508,9 +513,9 @@ def ocupar_lugar(num_lugar):
             SET estado = 'ocupado',
                 reservado_para = NULL,
                 fecha_reserva = NULL,
-                minutos_reserva = 5
+                minutos_reserva = :tiempo_default
             WHERE id_lugar = :idl
-        """, {'idl': id_lugar})
+        """, {'idl': id_lugar, 'tiempo_default': TIEMPO_RESERVA_DEFAULT})
 
         # crear registro si es cliente registrado
         if rol_usuario != 'invitado':
@@ -563,11 +568,11 @@ def liberar_reserva(num_lugar):
             SET estado = 'libre',
                 reservado_para = NULL,
                 fecha_reserva = NULL,
-                minutos_reserva = 5
+                minutos_reserva = :tiempo_default
             WHERE numero_lugar = :nl
             AND reservado_para = :identificador
             AND estado = 'reservado'
-        """, {'nl': num_lugar, 'identificador': identificador_reserva})
+        """, {'nl': num_lugar, 'identificador': identificador_reserva, 'tiempo_default': TIEMPO_RESERVA_DEFAULT})
 
         if cursor.rowcount == 0:
             conexion.rollback()
@@ -612,11 +617,11 @@ def liberar_todas_expiradas():
                 SET estado = 'libre',
                     reservado_para = NULL,
                     fecha_reserva = NULL,
-                    minutos_reserva = 5
+                    minutos_reserva = :tiempo_default
                 WHERE estado = 'reservado'
                 AND fecha_reserva IS NOT NULL
                 AND (fecha_reserva + (minutos_reserva/1440)) < CURRENT_TIMESTAMP
-            """)
+            """, {'tiempo_default': TIEMPO_RESERVA_DEFAULT})
             conexion.commit()
             return jsonify({'success': True, 'message': f'Se liberaron {count_expiradas} reservas expiradas.'})
         else:

@@ -223,7 +223,9 @@
 
             <div class="info-note" aria-hidden="false">
                 <i class="fas fa-info-circle" style="margin-right:6px;"></i>
-                Regístrate como cliente regular para obtener beneficios y hacer reservas.
+                Si usted requiere espacios para personas con discapacidad o necesita condiciones especiales,
+                por favor acérquese con el administrador para solicitar una cuenta preferente o apoyo. 
+                Estamos para ayudarle y garantizarle un acceso cómodo y seguro.
             </div>
 
             {% with messages = get_flashed_messages(with_categories=true) %}
@@ -266,13 +268,13 @@
                 <label for="contraseña">Contraseña:</label>
                 <div class="input-container">
                     <input type="password" id="contraseña" name="contraseña" placeholder="Mínimo 6 caracteres" required>
-                    <i class="toggle-password fa-regular fa-eye" onclick="togglePassword('contraseña')" aria-label="Mostrar u ocultar contraseña"></i>
+                    <i class="toggle-password fa-regular fa-eye" onclick="togglePassword('contraseña')" aria-label="Mostrar u ocultar contraseña" role="button" tabindex="0"></i>
                 </div>
 
                 <label for="confirmar">Confirmar contraseña:</label>
                 <div class="input-container">
                     <input type="password" id="confirmar" name="confirmar" placeholder="Repite tu contraseña" required>
-                    <i class="toggle-password fa-regular fa-eye" onclick="togglePassword('confirmar')" aria-label="Mostrar u ocultar contraseña"></i>
+                    <i class="toggle-password fa-regular fa-eye" onclick="togglePassword('confirmar')" aria-label="Mostrar u ocultar contraseña" role="button" tabindex="0"></i>
                 </div>
 
                 <button type="submit">
@@ -303,6 +305,7 @@
     <script>
         function togglePassword(inputId) {
             const input = document.getElementById(inputId);
+            // el icono está inmediatamente después en el DOM en este markup
             const icon = input.nextElementSibling;
 
             if (!input || !icon) return;
@@ -317,6 +320,14 @@
                 icon.classList.add('fa-eye');
             }
         }
+
+        // Accessible keyboard support for the eye icons
+        document.addEventListener('keyup', function(e) {
+            if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.classList.contains('toggle-password')) {
+                const nextInput = document.activeElement.previousElementSibling;
+                if (nextInput && nextInput.id) togglePassword(nextInput.id);
+            }
+        });
 
         // Validación del formulario (igual que la tuya; no se modifica la lógica)
         document.querySelector('.registro-form').addEventListener('submit', function(event) {

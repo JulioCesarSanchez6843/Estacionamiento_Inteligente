@@ -1,33 +1,13 @@
-{% extends "administrador/layout_admin.html" %}
+{% extends 'administrador/layout_administrador.html' %}
 
-{% block content %}
-
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Administrativo - Editar Cliente - Plaza Mayor</title>
-
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+{% block head_extra %}
+    <!-- Agrega aquí los estilos y scripts adicionales -->
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-
     <style>
         /* =======================
            ESTILOS ESPECÍFICOS PARA EDITAR CLIENTE
            ======================= */
-        body {
-            font-family: 'Roboto', sans-serif;
-            background-color: #f5f7fa;
-            margin: 0;
-            padding: 0;
-            color: #2c3e50;
-        }
-
         .main-content {
             flex: 1;
             padding: 30px;
@@ -227,10 +207,9 @@
             .form-row { grid-template-columns: 1fr; gap: 15px; }
         }
     </style>
-</head>
+{% endblock %}
 
-<body class="usuario-body">
-
+{% block content %}
     <div class="main-content">
         <div class="alert-container">
             {% with messages = get_flashed_messages(with_categories=true) %}
@@ -347,38 +326,36 @@
 
         </div>
     </div>
+{% endblock %}
 
-<script>
-    // Validación
-    document.addEventListener('DOMContentLoaded', function () {
-        const form = document.querySelector('form');
+{% block scripts %}
+    <script>
+        // Validación
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.querySelector('form');
 
-        if (form) {
-            form.addEventListener('submit', function (e) {
-                const nombre = document.getElementById('nombre').value.trim();
-                const correo = document.getElementById('correo').value.trim();
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    const nombre = document.getElementById('nombre').value.trim();
+                    const correo = document.getElementById('correo').value.trim();
 
-                let errores = [];
+                    let errores = [];
 
-                if (nombre.length < 2) {
-                    errores.push('El nombre debe tener al menos 2 caracteres');
-                }
+                    if (nombre.length < 2) {
+                        errores.push('El nombre debe tener al menos 2 caracteres');
+                    }
 
-                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                if (!emailRegex.test(correo)) {
-                    errores.push('Por favor ingrese un correo electrónico válido');
-                }
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(correo)) {
+                        errores.push('Por favor ingrese un correo electrónico válido');
+                    }
 
-                if (errores.length > 0) {
-                    e.preventDefault();
-                    alert('Corrige los siguientes errores:\n\n' + errores.join('\n'));
-                }
-            });
-        }
-    });
-</script>
-
-</body>
-</html>
-
+                    if (errores.length > 0) {
+                        e.preventDefault();
+                        alert('Corrige los siguientes errores:\n\n' + errores.join('\n'));
+                    }
+                });
+            }
+        });
+    </script>
 {% endblock %}
