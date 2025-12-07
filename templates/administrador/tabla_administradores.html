@@ -4,7 +4,7 @@
 {% block title %}Panel Administrativo - Administradores - Plaza Mayor{% endblock %}
 
 {% block head_extra %}
-    <!-- Fuentes adicionales e iconos (si ya están en el layout puedes dejarlas, no dañan) -->
+    <!-- Fuentes adicionales e iconos -->
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
@@ -26,9 +26,7 @@
             margin-top: auto !important;
         }
 
-        /* --- Cabecera y footer (idénticos al dashboard administrador) ---
-           (Se mantienen aquí los estilos por compatibilidad; el HTML del header/footer
-            ahora lo proporciona el layout) */
+        /* --- Cabecera y footer --- */
         header {
             background-color: #1a4b8c !important;
             border-bottom: 3px solid #2c6ab1 !important;
@@ -102,6 +100,22 @@
             flex-direction: column;
         }
 
+        /* Estadísticas */
+        .stats-card {
+            background: linear-gradient(135deg, #1a4b8c, #2c6ab1);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .stats-count {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-top: 5px;
+        }
+
+        /* Título y controles */
         .titulo-barra {
             display: flex;
             justify-content: space-between;
@@ -139,6 +153,105 @@
             min-width: 180px;
         }
 
+        /* Botones de creación */
+        .acciones-crear { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+        .btn-crear {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+            display: inline-flex;
+            gap:8px;
+            align-items:center;
+            transition: all 0.2s ease;
+        }
+        .btn-nuevo-admin { 
+            background: linear-gradient(90deg, #1a4b8c, #2c6ab1); 
+            color: white; 
+        }
+        .btn-nuevo-admin:hover {
+            background: linear-gradient(90deg, #2c6ab1, #1a4b8c);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+        /* Formulario expandible */
+        .crear-form {
+            display: none; /* oculto por defecto */
+            margin-top: 15px;
+            background: #fbfdff;
+            border: 1px solid #e6eef3;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(16,24,40,0.04);
+        }
+        .crear-form.show { display: block; }
+
+        .crear-form .row { 
+            display:flex; 
+            gap:12px; 
+            margin-bottom:12px; 
+            flex-wrap:wrap; 
+        }
+        .crear-form .col { 
+            flex:1; 
+            min-width:200px; 
+        }
+        .crear-form label { 
+            display:block; 
+            font-weight:600; 
+            margin-bottom:6px; 
+            font-size:0.92rem; 
+            color:#243b4a; 
+        }
+        .crear-form input, .crear-form select {
+            width:100%; 
+            padding:10px; 
+            border-radius:8px; 
+            border:1px solid #cfdfe9; 
+            font-size:0.95rem;
+            box-sizing: border-box;
+        }
+        .crear-form input:focus, .crear-form select:focus {
+            outline: none;
+            border-color: #1a4b8c;
+            box-shadow: 0 0 0 3px rgba(26, 75, 140, 0.1);
+        }
+        .crear-form .submit-row { 
+            display:flex; 
+            gap:12px; 
+            justify-content:space-between; 
+            align-items:center;
+            margin-top:15px;
+            padding-top:12px;
+            border-top: 1px solid #e6eef3;
+        }
+
+        /* Mensajes de error en formularios */
+        .field-error {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 4px;
+            display: none;
+        }
+        .field-error.show {
+            display: block;
+        }
+
+        /* Alertas */
+        .alert {
+            padding: 12px;
+            margin: 6px 0 12px 0;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-danger  { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .alert-info    { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+
         /* Tabla */
         .table-container { overflow-x: auto; margin-top: 8px; }
         table { width:100%; border-collapse: collapse; margin-top:10px; }
@@ -161,13 +274,54 @@
         tr:nth-child(even) { background: #fafafa; }
         tr:hover { background: #f0f7f5; transition: 0.15s; }
 
-        .badge-activo { display:inline-block; padding:5px 8px; border-radius:12px; font-weight:700; font-size:0.85em; }
-        .badge-yes { background:#e8f5e9; color:#2e7d32; border:1px solid #c8e6c9; }
-        .badge-no  { background:#fff3f3; color:#c62828; border:1px solid #f5c6c6; }
+        .badge-activo { 
+            display:inline-block; 
+            padding:6px 10px; 
+            border-radius:12px; 
+            font-weight:700; 
+            font-size:0.85em; 
+            min-width: 50px;
+        }
+        .badge-yes { 
+            background:#e8f5e9; 
+            color:#2e7d32; 
+            border:1px solid #c8e6c9; 
+        }
+        .badge-no  { 
+            background:#fff3f3; 
+            color:#c62828; 
+            border:1px solid #f5c6c6; 
+        }
 
-        .action-buttons { display:flex; gap:10px; justify-content:center; }
-        .btn-edit { color:#1976d2; background:none; border:none; cursor:pointer; font-size:1.05em; }
-        .btn-delete { color:#d32f2f; background:none; border:none; cursor:pointer; font-size:1.05em; }
+        .action-buttons { 
+            display:flex; 
+            gap:10px; 
+            justify-content:center; 
+        }
+        .btn-edit { 
+            color:#1976d2; 
+            background:none; 
+            border:none; 
+            cursor:pointer; 
+            font-size:1.05em; 
+            padding: 5px;
+            border-radius: 4px;
+        }
+        .btn-edit:hover { 
+            background:#e3f2fd; 
+        }
+        .btn-delete { 
+            color:#d32f2f; 
+            background:none; 
+            border:none; 
+            cursor:pointer; 
+            font-size:1.05em; 
+            padding: 5px;
+            border-radius: 4px;
+        }
+        .btn-delete:hover { 
+            background:#ffebee; 
+        }
 
         .footer {
             background-color: #1a4b8c !important;
@@ -185,12 +339,18 @@
             .filtros select { width: 100%; }
             th, td { font-size: 0.82em; padding:8px; }
             header { padding: 12px; }
+            .crear-form .row { flex-direction: column; }
+            .crear-form .col { min-width: 100%; }
+            .crear-form .submit-row { 
+                flex-direction: column; 
+                align-items: stretch;
+            }
         }
     </style>
 {% endblock %}
 
 {% block content %}
-    {# Mensajes flash (si los hay) #}
+    {# Mensajes flash #}
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <div class="container" style="margin-top:12px;">
@@ -223,10 +383,71 @@
                 </div>
 
                 <div class="buscador">
-                    <input type="text" id="buscador" placeholder="Buscar por nombre, usuario o correo...">
+                    <input type="text" id="buscador" placeholder="Buscar por nombre o correo...">
                     <i class="fas fa-search"></i>
                 </div>
             </div>
+        </div>
+
+        {# Botón para añadir nuevo administrador #}
+        <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+            <div class="acciones-crear">
+                <button id="btnNuevoAdmin" class="btn-crear btn-nuevo-admin" aria-expanded="false" aria-controls="formNuevoAdmin" title="Añadir nuevo administrador">
+                    <i class="fas fa-plus"></i> Añadir Administrador
+                </button>
+            </div>
+        </div>
+
+        {# Formulario para nuevo administrador #}
+        <div id="formNuevoAdmin" class="crear-form" role="region" aria-hidden="true" aria-labelledby="btnNuevoAdmin">
+            <form id="form-nuevo-admin" action="{{ url_for('admin.nuevo_administrador') }}" method="POST" autocomplete="off">
+                <div class="row">
+                    <div class="col">
+                        <label for="nombre">Nombre completo <span style="color:red;">*</span></label>
+                        <input id="nombre" name="nombre" required placeholder="Ej. Juan Pérez" />
+                        <div id="nombre-error" class="field-error">Este campo es obligatorio</div>
+                    </div>
+                    <div class="col">
+                        <label for="correo">Correo electrónico <span style="color:red;">*</span></label>
+                        <input id="correo" name="correo" type="email" required placeholder="ejemplo@correo.com" />
+                        <div id="correo-error" class="field-error">Ingrese un correo electrónico válido</div>
+                    </div>
+                    <div class="col">
+                        <label for="telefono">Teléfono <span style="color:red;">*</span></label>
+                        <input id="telefono" name="telefono" required placeholder="Ej. 555-123-4567 o +52 555 123 4567" />
+                        <div id="telefono-error" class="field-error">Ingrese un número de teléfono válido (mínimo 8 dígitos)</div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col">
+                        <label for="contrasena">Contraseña <span style="color:red;">*</span></label>
+                        <input id="contrasena" name="contrasena" type="password" required placeholder="Mínimo 6 caracteres" />
+                        <div id="contrasena-error" class="field-error">La contraseña es obligatoria (mínimo 6 caracteres)</div>
+                    </div>
+                    <div class="col">
+                        <label for="confirmar_contrasena">Confirmar contraseña <span style="color:red;">*</span></label>
+                        <input id="confirmar_contrasena" name="confirmar_contrasena" type="password" required placeholder="Repita la contraseña" />
+                        <div id="confirmar_contrasena-error" class="field-error">Las contraseñas no coinciden</div>
+                    </div>
+                    {# NOTA: El campo activo NO se incluye aquí porque siempre se crea como 'S' #}
+                </div>
+
+                <div class="submit-row">
+                    <div class="small-note" style="color:#666; font-size:0.85rem;">
+                        <span style="color:red;">*</span> Campos obligatorios. El correo debe ser único en el sistema. 
+                        El teléfono debe tener formato válido (ej: 555-123-4567, +52 555 123 4567).
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <button type="submit" class="btn-crear btn-nuevo-admin">
+                            <i class="fas fa-check"></i> Crear Administrador
+                        </button>
+                        <button type="button" class="btn-crear" onclick="cerrarForm('formNuevoAdmin')" style="background:#eef4f2; color:#004d40; border:1px solid #dfeffb;">
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
 
         <div class="table-container">
@@ -235,7 +456,6 @@
                     <tr>
                         <th>ID</th>
                         <th>Nombre</th>
-                        <th>Usuario</th>
                         <th>Correo Electrónico</th>
                         <th>Teléfono</th>
                         <th>Fecha Registro</th>
@@ -249,29 +469,28 @@
                     <tr>
                         <td>{{ admin.id_administrador }}</td>
                         <td style="text-align:left; padding-left:14px;"><strong>{{ admin.nombre }}</strong></td>
-                        <td>{{ admin.usuario }}</td>
                         <td>{{ admin.correo_electronico or 'N/A' }}</td>
                         <td>{{ admin.telefono or 'N/A' }}</td>
                         <td>{{ admin.fecha_registro or 'N/A' }}</td>
                         <td>
-                            {% if admin.activo == 'S' %}
+                            {% if admin.activo == 'Sí' or admin.activo == 'S' %}
                                 <span class="badge-activo badge-yes">Sí</span>
                             {% else %}
                                 <span class="badge-activo badge-no">No</span>
                             {% endif %}
                         </td>
                         <td class="action-buttons">
-                            <button class="btn-edit" onclick="editarAdmin('{{ admin.id_administrador }}')">
+                            <button class="btn-edit" onclick="editarAdmin('{{ admin.id_administrador }}')" title="Editar administrador">
                                 <i class="fas fa-edit"></i>
                             </button>
-                            <button class="btn-delete" onclick="eliminarAdmin('{{ admin.id_administrador }}','{{ admin.nombre }}')">
+                            <button class="btn-delete" onclick="eliminarAdmin('{{ admin.id_administrador }}','{{ admin.nombre }}')" title="Eliminar administrador">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="8" style="text-align:center; padding:40px; color:#666;">
+                        <td colspan="7" style="text-align:center; padding:40px; color:#666;">
                             <i class="fas fa-user-shield" style="font-size:2.2em; color:#ddd; display:block; margin-bottom:8px;"></i>
                             No hay administradores registrados
                         </td>
@@ -285,41 +504,182 @@
 
 {% block scripts %}
 <script>
-    function normalizar(texto) {
-        return (texto || '').normalize("NFD").replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    }
+    document.addEventListener('DOMContentLoaded', function () {
+        // Manejo del formulario de nuevo administrador
+        const btnNuevoAdmin = document.getElementById('btnNuevoAdmin');
+        const formNuevoAdmin = document.getElementById('formNuevoAdmin');
 
-    const buscador = document.getElementById('buscador');
-    const filtroActivo = document.getElementById('filtroActivo');
+        if (btnNuevoAdmin && formNuevoAdmin) {
+            btnNuevoAdmin.addEventListener('click', function(e) {
+                e.preventDefault();
+                const isShown = formNuevoAdmin.classList.contains('show');
+                if (!isShown) {
+                    formNuevoAdmin.classList.add('show');
+                    formNuevoAdmin.setAttribute('aria-hidden', 'false');
+                    btnNuevoAdmin.setAttribute('aria-expanded', 'true');
+                    formNuevoAdmin.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    formNuevoAdmin.classList.remove('show');
+                    formNuevoAdmin.setAttribute('aria-hidden', 'true');
+                    btnNuevoAdmin.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
 
-    function filas() {
-        return Array.from(document.querySelectorAll('#tablaAdmins tbody tr'));
-    }
+        // Función para cerrar formulario
+        window.cerrarForm = function(id) {
+            const el = document.getElementById(id);
+            if (el) { 
+                el.classList.remove('show'); 
+                el.setAttribute('aria-hidden', 'true');
+                // Limpiar errores al cerrar
+                limpiarErroresFormulario(id);
+                // Resetear formulario
+                const form = el.querySelector('form');
+                if (form) form.reset();
+            }
+            if (btnNuevoAdmin) {
+                btnNuevoAdmin.setAttribute('aria-expanded', 'false');
+            }
+        };
 
-    function aplicarFiltros() {
-        const q = normalizar(buscador.value);
-        const activo = filtroActivo.value.toUpperCase();
+        // Función para normalizar texto en búsqueda
+        function normalizar(texto) {
+            return (texto || '').normalize("NFD").replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        }
 
-        filas().forEach(fila => {
-            if (!fila.querySelector('td')) return;
+        // Filtrado y búsqueda
+        const buscador = document.getElementById('buscador');
+        const filtroActivo = document.getElementById('filtroActivo');
 
-            const contenido = normalizar(fila.textContent);
-            const textoActivo = fila.cells[6].textContent.trim().toLowerCase();
+        function filas() {
+            return Array.from(document.querySelectorAll('#tablaAdmins tbody tr'));
+        }
 
-            let mostrar = true;
+        function aplicarFiltros() {
+            const q = normalizar(buscador.value);
+            const activo = filtroActivo.value.toUpperCase();
 
-            if (activo === 'S') mostrar = textoActivo.includes('sí') || textoActivo.includes('s');
-            else if (activo === 'N') mostrar = textoActivo.includes('no') || textoActivo.includes('n');
+            filas().forEach(fila => {
+                if (!fila.querySelector('td')) return;
 
-            if (mostrar && q) mostrar = contenido.includes(q);
+                const contenido = normalizar(fila.textContent);
+                const textoActivo = fila.cells[5].textContent.trim().toLowerCase(); // Índice ajustado
 
-            fila.style.display = mostrar ? '' : 'none';
-        });
-    }
+                let mostrar = true;
 
-    buscador.addEventListener('keyup', aplicarFiltros);
-    filtroActivo.addEventListener('change', aplicarFiltros);
+                if (activo === 'S') mostrar = textoActivo.includes('sí') || textoActivo.includes('s');
+                else if (activo === 'N') mostrar = textoActivo.includes('no') || textoActivo.includes('n');
 
+                if (mostrar && q) mostrar = contenido.includes(q);
+
+                fila.style.display = mostrar ? '' : 'none';
+            });
+        }
+
+        if (buscador) buscador.addEventListener('keyup', aplicarFiltros);
+        if (filtroActivo) filtroActivo.addEventListener('change', aplicarFiltros);
+
+        // Validación del formulario
+        function validarFormulario() {
+            let valido = true;
+            
+            // Validar nombre
+            const nombre = document.getElementById('nombre').value.trim();
+            if (!nombre) {
+                mostrarError('nombre', 'Este campo es obligatorio');
+                valido = false;
+            } else {
+                limpiarError('nombre');
+            }
+            
+            // Validar correo
+            const correo = document.getElementById('correo').value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!correo) {
+                mostrarError('correo', 'Este campo es obligatorio');
+                valido = false;
+            } else if (!emailRegex.test(correo)) {
+                mostrarError('correo', 'Ingrese un correo electrónico válido');
+                valido = false;
+            } else {
+                limpiarError('correo');
+            }
+            
+            // Validar teléfono (ahora obligatorio)
+            const telefono = document.getElementById('telefono').value.trim();
+            const phonePattern = /^[\d\s\-\+\(\)]{8,20}$/;
+            if (!telefono) {
+                mostrarError('telefono', 'Este campo es obligatorio');
+                valido = false;
+            } else if (!phonePattern.test(telefono)) {
+                mostrarError('telefono', 'Ingrese un número de teléfono válido (mínimo 8 dígitos)');
+                valido = false;
+            } else {
+                limpiarError('telefono');
+            }
+            
+            // Validar contraseña
+            const contrasena = document.getElementById('contrasena').value;
+            if (!contrasena || contrasena.length < 6) {
+                mostrarError('contrasena', 'La contraseña debe tener al menos 6 caracteres');
+                valido = false;
+            } else {
+                limpiarError('contrasena');
+            }
+            
+            // Validar confirmación de contraseña
+            const confirmarContrasena = document.getElementById('confirmar_contrasena').value;
+            if (!confirmarContrasena) {
+                mostrarError('confirmar_contrasena', 'Este campo es obligatorio');
+                valido = false;
+            } else if (contrasena !== confirmarContrasena) {
+                mostrarError('confirmar_contrasena', 'Las contraseñas no coinciden');
+                valido = false;
+            } else {
+                limpiarError('confirmar_contrasena');
+            }
+            
+            return valido;
+        }
+        
+        function mostrarError(elementoId, mensaje) {
+            const errorEl = document.getElementById(elementoId + '-error');
+            if (errorEl) {
+                errorEl.textContent = mensaje;
+                errorEl.classList.add('show');
+            }
+        }
+        
+        function limpiarError(elementoId) {
+            const errorEl = document.getElementById(elementoId + '-error');
+            if (errorEl) {
+                errorEl.classList.remove('show');
+            }
+        }
+        
+        function limpiarErroresFormulario(formId) {
+            const form = document.getElementById(formId);
+            if (form) {
+                const errores = form.querySelectorAll('.field-error');
+                errores.forEach(error => error.classList.remove('show'));
+            }
+        }
+
+        // Validar formulario antes de enviar
+        const formNuevoAdminElement = document.getElementById('form-nuevo-admin');
+        if (formNuevoAdminElement) {
+            formNuevoAdminElement.addEventListener('submit', function(e) {
+                if (!validarFormulario()) {
+                    e.preventDefault();
+                    // No mostrar alerta genérica, los errores ya se muestran en los campos
+                    return false;
+                }
+            });
+        }
+    });
+
+    // Funciones para editar y eliminar (ya existentes)
     function editarAdmin(id) {
         window.location.href = "/admin/editar_administrador/" + id;
     }
@@ -347,7 +707,7 @@
                 return dir === 'asc' ? x - y : y - x;
             }
 
-            if (n === 5) {
+            if (n === 4) { // Fecha Registro
                 const da = new Date(x);
                 const db = new Date(y);
                 if (!isNaN(da) && !isNaN(db)) return dir === 'asc' ? da - db : db - da;
@@ -360,13 +720,15 @@
         table.setAttribute('data-sort-dir', dir);
     }
 
+    // Configurar ordenamiento para las columnas
     document.querySelectorAll('#tablaAdmins th').forEach((th, idx) => {
-        if (idx < 7) {
+        if (idx < 6) { // 6 columnas
             th.style.cursor = 'pointer';
             th.addEventListener('click', () => sortTable(idx));
         }
     });
 
+    // Dropdown del usuario
     document.addEventListener('DOMContentLoaded', () => {
         const b = document.getElementById('dropdown-btn');
         const c = document.getElementById('dropdown-content');

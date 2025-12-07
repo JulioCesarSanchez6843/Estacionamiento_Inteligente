@@ -37,7 +37,7 @@ def inicio():
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        correo = request.form.get('usuario', '').strip()  # correo o usuario (esperamos correo)
+        correo = request.form.get('usuario', '').strip()  # Campo se llama 'usuario' pero es correo
         contrasena = request.form.get('contraseña', '')
 
         if not correo or not contrasena:
@@ -50,21 +50,18 @@ def login():
 
         try:
             cursor = conexion.cursor()
-            # 1) Intentamos autenticar como administrador (si existe tabla administradores)
-            try:
-                cursor.execute("""
-                    SELECT id_administrador, nombre, usuario, password_hash
-                    FROM administradores 
-                    WHERE correo_electronico = :correo AND activo = 'S'
-                """, {'correo': correo})
-                fila_admin = cursor.fetchone()
-            except oracledb.DatabaseError:
-                # Si la consulta falla (columna/tabla diferente), no interrumpimos el flujo cliente
-                fila_admin = None
-                current_app.logger.debug("Consulta administradores falló o columnas distintas", exc_info=True)
+            
+            # 1) Intentar autenticar como administrador por CORREO ELECTRÓNICO
+            # MODIFICADO: Ahora solo buscamos por correo electrónico, sin campo usuario
+            cursor.execute("""
+                SELECT id_administrador, nombre, password_hash
+                FROM administradores 
+                WHERE correo_electronico = :correo AND activo = 'S'
+            """, {'correo': correo})
+            fila_admin = cursor.fetchone()
 
             if fila_admin:
-                hash_admin = fila_admin[3] if len(fila_admin) > 3 else None
+                hash_admin = fila_admin[2] if len(fila_admin) > 2 else None
                 if hash_admin and check_password_hash(hash_admin, contrasena):
                     # Login administrador OK
                     session.clear()
@@ -75,11 +72,10 @@ def login():
                     flash('¡Bienvenido Administrador!', 'success')
                     return redirect(url_for('dashboards.dashboard_admin'))
                 else:
-                    # Si existe administrador con ese correo pero la contraseña es incorrecta,
-                    # devolvemos error específico para admin y evitamos seguir buscando en clientes.
-                    return render_template('inicio_sesion.html', error='Contraseña incorrecta para administrador.')
+                    # Contraseña incorrecta para administrador
+                    return render_template('inicio_sesion.html', error='Contraseña incorrecta.')
 
-            # 2) Buscar en clientes por correo
+            # 2) Buscar en clientes por CORREO ELECTRÓNICO
             cursor.execute("""
                 SELECT id_cliente, nombre, correo_electronico, contrasena, tipo_cliente
                 FROM clientes 
@@ -93,11 +89,11 @@ def login():
                     return render_template('inicio_sesion.html', error='Cuenta sin contraseña registrada, contacta al administrador.')
 
                 if check_password_hash(hash_cliente, contrasena):
-                    # Normalizar tipo_cliente a minúsculas por seguridad (DB puede guardarlo con mayúsculas)
+                    # Normalizar tipo_cliente a minúsculas
                     tipo_cliente_raw = fila[4] if len(fila) > 4 and fila[4] is not None else 'regular'
                     tipo_cliente = str(tipo_cliente_raw).strip().lower()
 
-                    # Establecer sesión (no sobrescribimos innecesariamente valores)
+                    # Establecer sesión
                     session.clear()
                     session['rol'] = tipo_cliente
                     session['nombre'] = fila[1] or ''
@@ -113,16 +109,14 @@ def login():
                     elif tipo_cliente == 'preferente':
                         return redirect(url_for('dashboards.dashboard_preferente'))
                     elif tipo_cliente == 'discapacitado':
-                        # Directo al dashboard de discapacitados
                         return redirect(url_for('dashboards.dashboard_discapacitado'))
                     else:
-                        # Tipo desconocido -> dashboard cliente por defecto
                         return redirect(url_for('dashboards.dashboard_cliente'))
                 else:
-                    return render_template('inicio_sesion.html', error='Contraseña incorrecta para cliente.')
+                    return render_template('inicio_sesion.html', error='Contraseña incorrecta.')
             else:
                 # No existe ni admin ni cliente con ese correo
-                return render_template('inicio_sesion.html', error='Correo electrónico o contraseña incorrectos.')
+                return render_template('inicio_sesion.html', error='Correo electrónico no encontrado.')
 
         except oracledb.Error as e:
             current_app.logger.error(f"[AUTH] Error en login: {e}", exc_info=True)
@@ -193,9 +187,8 @@ def registro():
                 flash('Este correo ya está registrado como administrador', 'danger')
                 return render_template('registro.html')
 
-            # Insertar nuevo cliente (por defecto 'regular'; si quieres permitir registro 'discapacitado'
-            # deberías validar y permitirlo explícitamente desde el form y permisos del sistema)
-            hashed_password = generate_password_hash(contrasena)
+            # Insertar nuevo cliente - USAR pbkdf2:sha256 EXPLÍCITAMENTE
+            hashed_password = generate_password_hash(contrasena, method='pbkdf2:sha256', salt_length=16)
             cursor.execute("""
                 INSERT INTO clientes (
                     nombre, 
@@ -204,7 +197,8 @@ def registro():
                     tipo_cliente, 
                     telefono, 
                     placa_vehiculo, 
-                    tipo_vehiculo
+                    tipo_vehiculo,
+                    fecha_registro
                 ) VALUES (
                     :nombre, 
                     :correo, 
@@ -212,7 +206,8 @@ def registro():
                     'regular', 
                     :telefono, 
                     :placa, 
-                    :tipo_vehiculo
+                    :tipo_vehiculo,
+                    SYSDATE
                 )
             """, {
                 'nombre': nombre,
@@ -277,7 +272,8 @@ def restablecer_contrasena():
 
             if cliente:
                 nueva_contrasena = secrets.token_urlsafe(8)
-                hashed_password = generate_password_hash(nueva_contrasena)
+                # USAR pbkdf2:sha256 EXPLÍCITAMENTE
+                hashed_password = generate_password_hash(nueva_contrasena, method='pbkdf2:sha256', salt_length=16)
 
                 cursor.execute("""
                     UPDATE clientes 

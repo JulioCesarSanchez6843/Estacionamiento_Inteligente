@@ -1,0 +1,154 @@
+{# templates/administrador/editar_administrador.html #}
+{% extends 'administrador/layout_administrador.html' %}
+
+{% block title %}Editar Administrador - Plaza Mayor{% endblock %}
+
+{% block head_extra %}
+<style>
+    .edit-container {
+        max-width: 800px;
+        margin: 30px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    }
+    
+    .edit-container h2 {
+        color: #1a4b8c;
+        margin-bottom: 25px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e6eef3;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #243b4a;
+    }
+    
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cfdfe9;
+        border-radius: 8px;
+        font-size: 1rem;
+        box-sizing: border-box;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #1a4b8c;
+        box-shadow: 0 0 0 3px rgba(26, 75, 140, 0.1);
+    }
+    
+    .required {
+        color: #dc3545;
+    }
+    
+    .button-group {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #e6eef3;
+    }
+    
+    .btn-save {
+        background: linear-gradient(90deg, #1a4b8c, #2c6ab1);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        flex: 1;
+    }
+    
+    .btn-cancel {
+        background: #f8f9fa;
+        color: #6c757d;
+        border: 1px solid #dee2e6;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        flex: 1;
+        text-decoration: none;
+        text-align: center;
+    }
+    
+    .btn-save:hover {
+        background: linear-gradient(90deg, #2c6ab1, #1a4b8c);
+    }
+    
+    .btn-cancel:hover {
+        background: #e9ecef;
+    }
+    
+    .password-note {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 5px;
+        font-style: italic;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="edit-container">
+    <h2>Editar Administrador</h2>
+    
+    {# Mensajes flash #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    
+    <form method="POST" action="{{ url_for('admin.actualizar_administrador', id=admin.id_administrador) }}">
+        <div class="form-group">
+            <label for="nombre">Nombre completo <span class="required">*</span></label>
+            <input type="text" id="nombre" name="nombre" value="{{ admin.nombre }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="correo">Correo electrónico <span class="required">*</span></label>
+            <input type="email" id="correo" name="correo" value="{{ admin.correo_electronico }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="telefono">Teléfono</label>
+            <input type="text" id="telefono" name="telefono" value="{{ admin.telefono or '' }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="contrasena">Nueva contraseña</label>
+            <input type="password" id="contrasena" name="contrasena" placeholder="Dejar en blanco para no cambiar">
+            <div class="password-note">Mínimo 6 caracteres. Si no deseas cambiar la contraseña, deja este campo vacío.</div>
+        </div>
+        
+        <div class="form-group">
+            <label for="activo">Estado</label>
+            <select id="activo" name="activo">
+                <option value="S" {% if admin.activo == 'S' %}selected{% endif %}>Activo</option>
+                <option value="N" {% if admin.activo == 'N' %}selected{% endif %}>Inactivo</option>
+            </select>
+        </div>
+        
+        <div class="button-group">
+            <button type="submit" class="btn-save">Guardar Cambios</button>
+            <a href="{{ url_for('admin.tabla_administradores') }}" class="btn-cancel">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

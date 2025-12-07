@@ -1,16 +1,15 @@
 # Modulos/admin.py
 from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file, jsonify, session, current_app
 from database.conexion import obtener_conexion
-from utils.helpers import formatear_fecha, obtener_id_cliente_sesion
+from utils.helpers import formatear_fecha
 from io import BytesIO
 import oracledb
 from datetime import datetime
 from contextlib import contextmanager
 from functools import wraps
 
-# para hashing de contraseñas y generación de password temporal
-from werkzeug.security import generate_password_hash
-import random, string
+# para hashing de contraseñas
+from werkzeug.security import generate_password_hash, check_password_hash
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -50,12 +49,6 @@ def db_ctx():
         except Exception:
             pass
 
-def require_admin_json_or_redirect():
-    """Usado en vistas AJAX para devolver JSON si no autorizado."""
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
-        return jsonify({'success': False, 'message': 'Acceso denegado.'}), 403
-    return admin_redirect()
-
 def format_tarifa_row(f):
     return {
         'id_tarifa': f[0],
@@ -89,7 +82,6 @@ def admin_required(view_func):
     @wraps(view_func)
     def wrapper(*args, **kwargs):
         if not is_admin_session():
-            # Para AJAX devolvemos JSON 403, para normal redirect con flash
             if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
                 return jsonify({'success': False, 'message': 'Acceso denegado.'}), 403
             flash('Acceso denegado. Solo administradores pueden ver esta página.', 'danger')
@@ -98,9 +90,8 @@ def admin_required(view_func):
     return wrapper
 
 # ---------------------------
-# Rutas (refactorizadas para reducir repetición)
+# Rutas
 # ---------------------------
-
 @admin_bp.route('/tabla_registros')
 @admin_required
 def tabla_registros():
@@ -275,6 +266,7 @@ def actualizar_cliente(id):
     telefono = request.form.get('telefono')
     placa = request.form.get('placa')
     tipo_vehiculo = request.form.get('tipo_vehiculo')
+    contrasena = request.form.get('contrasena')
 
     if not all([nombre, correo, tipo_cliente]):
         flash('Nombre, correo y tipo de cliente son obligatorios', 'danger')
@@ -290,7 +282,7 @@ def actualizar_cliente(id):
                 flash('El correo ya está registrado por otro cliente', 'danger')
                 return redirect(url_for('admin.editar_cliente', id=id))
 
-            cursor.execute("""
+            update_query = """
                 UPDATE clientes 
                 SET nombre = :nombre, 
                     correo_electronico = :correo,
@@ -298,8 +290,9 @@ def actualizar_cliente(id):
                     telefono = :telefono,
                     placa_vehiculo = :placa,
                     tipo_vehiculo = :tipo_vehiculo
-                WHERE id_cliente = :id
-            """, {
+            """
+            
+            params = {
                 'nombre': nombre,
                 'correo': correo,
                 'tipo_cliente': tipo_cliente,
@@ -307,7 +300,17 @@ def actualizar_cliente(id):
                 'placa': placa,
                 'tipo_vehiculo': tipo_vehiculo or 'auto',
                 'id': id
-            })
+            }
+            
+            # Si se proporciona una nueva contraseña, actualizarla
+            if contrasena and contrasena.strip():
+                password_hash = generate_password_hash(contrasena, method='pbkdf2:sha256', salt_length=16)
+                update_query += ", contrasena = :contrasena"
+                params['contrasena'] = password_hash
+            
+            update_query += " WHERE id_cliente = :id"
+            
+            cursor.execute(update_query, params)
             conexion.commit()
             flash('Cliente actualizado exitosamente', 'success')
         except oracledb.Error as e:
@@ -345,26 +348,14 @@ def eliminar_cliente(id):
     return redirect(url_for('admin.tabla_clientes'))
 
 # ---------------------------
-# NUEVO: Crear clientes por administrador (preferente / discapacitado / regular)
+# Crear clientes por administrador (formulario tradicional)
 # ---------------------------
-def _generar_password_temporal(length=8):
-    chars = string.ascii_letters + string.digits
-    return ''.join(random.choice(chars) for _ in range(length))
-
 @admin_bp.route('/nuevo_cliente', methods=['GET', 'POST'])
 @admin_required
 def nuevo_cliente():
-    """
-    Formulario para que el administrador cree un cliente.
-    Se puede crear tipo_cliente en ('regular','preferente','discapacitado').
-    Si no se proporciona 'contrasena' se genera una temporal y se muestra al admin.
-    """
     if request.method == 'GET':
-        # renderiza un formulario (plantilla admin deberá contener campos:
-        # nombre, correo, contrasena (opcional), tipo_cliente, telefono, placa, tipo_vehiculo)
         return render_template('administrador/nuevo_cliente.html')
 
-    # POST: crear
     nombre = request.form.get('nombre', '').strip()
     correo = request.form.get('correo', '').strip().lower()
     contrasena = request.form.get('contrasena')
@@ -373,18 +364,12 @@ def nuevo_cliente():
     placa = request.form.get('placa', '').strip()
     tipo_vehiculo = request.form.get('tipo_vehiculo', 'auto').strip().lower()
 
-    # validaciones básicas
-    if not nombre or not correo or tipo_cliente not in ('regular', 'preferente', 'discapacitado'):
-        flash('Nombre, correo y tipo de cliente válidos son obligatorios.', 'danger')
+    # Validaciones
+    if not nombre or not correo or not contrasena or tipo_cliente not in ('regular', 'preferente', 'discapacitado'):
+        flash('Nombre, correo, contraseña y tipo de cliente válidos son obligatorios.', 'danger')
         return redirect(url_for('admin.nuevo_cliente'))
 
-    # si no dan contraseña, generamos temporal
-    contrasena_generada = None
-    if not contrasena:
-        contrasena_generada = _generar_password_temporal(8)
-        contrasena = contrasena_generada
-
-    # hashear la contraseña (usa pbkdf2:sha256)
+    # Hashear la contraseña
     password_hash = generate_password_hash(contrasena, method='pbkdf2:sha256', salt_length=16)
 
     with db_ctx() as (conexion, cursor):
@@ -392,13 +377,13 @@ def nuevo_cliente():
             flash('Error de conexión a la base de datos', 'danger')
             return redirect(url_for('admin.tabla_clientes'))
         try:
-            # comprobar correo único
+            # Comprobar correo único
             cursor.execute("SELECT id_cliente FROM clientes WHERE correo_electronico = :correo", {'correo': correo})
             if cursor.fetchone():
                 flash('El correo ya está registrado', 'danger')
                 return redirect(url_for('admin.nuevo_cliente'))
 
-            # insertar
+            # Insertar
             cursor.execute("""
                 INSERT INTO clientes (nombre, correo_electronico, contrasena, tipo_cliente, telefono, placa_vehiculo, tipo_vehiculo, fecha_registro)
                 VALUES (:nombre, :correo, :contrasena, :tipo_cliente, :telefono, :placa, :tipo_vehiculo, SYSDATE)
@@ -412,10 +397,8 @@ def nuevo_cliente():
                 'tipo_vehiculo': tipo_vehiculo or 'auto'
             })
             conexion.commit()
-            msg = f'Cliente "{nombre}" creado correctamente.'
-            if contrasena_generada:
-                msg += f' Contraseña temporal: {contrasena_generada} (entregar al usuario de forma segura).'
-            flash(msg, 'success')
+            
+            flash(f'Cliente "{nombre}" creado correctamente.', 'success')
         except oracledb.Error as e:
             conexion.rollback()
             log_exc("Error creando cliente", e)
@@ -423,41 +406,59 @@ def nuevo_cliente():
 
     return redirect(url_for('admin.tabla_clientes'))
 
+# ---------------------------
+# Crear clientes por API (para AJAX desde tabla_clientes.html)
+# ---------------------------
 @admin_bp.route('/api/crear_cliente', methods=['POST'])
 @admin_required
 def api_crear_cliente():
-    """
-    Endpoint JSON para crear cliente vía AJAX.
-    JSON esperado: { nombre, correo, contrasena (opcional), tipo_cliente, telefono, placa, tipo_vehiculo }
-    Responde con success + contraseña temporal si se generó.
-    """
-    data = request.get_json() or {}
-    nombre = (data.get('nombre') or '').strip()
-    correo = (data.get('correo') or '').strip().lower()
+    """Endpoint para crear cliente vía AJAX (para formularios en tabla_clientes)"""
+    data = request.get_json()
+    
+    if not data:
+        return jsonify({'success': False, 'message': 'No se recibieron datos'}), 400
+    
+    nombre = data.get('nombre', '').strip()
+    correo = data.get('correo', '').strip().lower()
     contrasena = data.get('contrasena')
-    tipo_cliente = (data.get('tipo_cliente') or 'regular').strip().lower()
-    telefono = (data.get('telefono') or '').strip()
-    placa = (data.get('placa') or '').strip()
-    tipo_vehiculo = (data.get('tipo_vehiculo') or 'auto').strip().lower()
-
+    tipo_cliente = data.get('tipo_cliente', 'regular').strip().lower()
+    telefono = data.get('telefono', '').strip()
+    placa = data.get('placa', '').strip()
+    tipo_vehiculo = data.get('tipo_vehiculo', 'auto').strip().lower()
+    
+    # Validaciones
     if not nombre or not correo or tipo_cliente not in ('regular', 'preferente', 'discapacitado'):
-        return jsonify({'success': False, 'message': 'Campos inválidos.'}), 400
-
-    contrasena_generada = None
+        return jsonify({'success': False, 'message': 'Nombre, correo y tipo de cliente válidos son obligatorios.'}), 400
+    
+    # Si no se proporciona contraseña, generamos una temporal
     if not contrasena:
-        contrasena_generada = _generar_password_temporal(8)
-        contrasena = contrasena_generada
-
+        import random
+        import string
+        contrasena = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
+        contraseña_generada = contrasena
+    else:
+        contraseña_generada = None
+    
+    # Hashear la contraseña
     password_hash = generate_password_hash(contrasena, method='pbkdf2:sha256', salt_length=16)
-
+    
     with db_ctx() as (conexion, cursor):
         if conexion is None:
-            return jsonify({'success': False, 'message': 'Error de conexión a BD.'}), 500
+            return jsonify({'success': False, 'message': 'Error de conexión a la base de datos'}), 500
+        
         try:
+            # Comprobar correo único
             cursor.execute("SELECT id_cliente FROM clientes WHERE correo_electronico = :correo", {'correo': correo})
             if cursor.fetchone():
-                return jsonify({'success': False, 'message': 'El correo ya está registrado.'}), 400
-
+                return jsonify({'success': False, 'message': 'El correo ya está registrado'}), 400
+            
+            # Comprobar placa única si se proporciona
+            if placa:
+                cursor.execute("SELECT id_cliente FROM clientes WHERE placa_vehiculo = :placa", {'placa': placa})
+                if cursor.fetchone():
+                    return jsonify({'success': False, 'message': 'La placa ya está registrada por otro cliente'}), 400
+            
+            # Insertar
             cursor.execute("""
                 INSERT INTO clientes (nombre, correo_electronico, contrasena, tipo_cliente, telefono, placa_vehiculo, tipo_vehiculo, fecha_registro)
                 VALUES (:nombre, :correo, :contrasena, :tipo_cliente, :telefono, :placa, :tipo_vehiculo, SYSDATE)
@@ -471,17 +472,30 @@ def api_crear_cliente():
                 'tipo_vehiculo': tipo_vehiculo or 'auto'
             })
             conexion.commit()
-            resp = {'success': True, 'message': 'Cliente creado correctamente.'}
-            if contrasena_generada:
-                resp['contrasena_temporal'] = contrasena_generada
-            return jsonify(resp), 201
+            
+            # Obtener el ID del cliente creado
+            cursor.execute("SELECT id_cliente FROM clientes WHERE correo_electronico = :correo", {'correo': correo})
+            cliente_creado = cursor.fetchone()
+            cliente_id = cliente_creado[0] if cliente_creado else None
+            
+            response = {
+                'success': True, 
+                'message': f'Cliente "{nombre}" creado correctamente.',
+                'id_cliente': cliente_id
+            }
+            
+            if contraseña_generada:
+                response['contrasena_temporal'] = contraseña_generada
+            
+            return jsonify(response), 201
+            
         except oracledb.Error as e:
             conexion.rollback()
-            log_exc("Error API crear cliente", e)
-            return jsonify({'success': False, 'message': str(e)}), 500
+            log_exc("Error creando cliente (API)", e)
+            return jsonify({'success': False, 'message': f'Error al crear cliente: {str(e)}'}), 500
 
 # ---------------------------
-# Administradores (listado)
+# Administradores - GESTIÓN COMPLETA (CORREGIDO PARA FORMULARIO EN LA MISMA PÁGINA)
 # ---------------------------
 @admin_bp.route('/tabla_administradores')
 @admin_required
@@ -492,7 +506,7 @@ def tabla_administradores():
             return render_template('administrador/tabla_administradores.html', administradores=[])
         try:
             cursor.execute("""
-                SELECT id_administrador, nombre, usuario, correo_electronico, telefono, fecha_registro, activo
+                SELECT id_administrador, nombre, correo_electronico, telefono, fecha_registro, activo
                 FROM administradores
                 ORDER BY fecha_registro DESC
             """)
@@ -501,17 +515,302 @@ def tabla_administradores():
                 administradores.append({
                     'id_administrador': admin[0],
                     'nombre': admin[1],
-                    'usuario': admin[2],
-                    'correo_electronico': admin[3],
-                    'telefono': admin[4] or 'N/A',
-                    'fecha_registro': formatear_fecha(admin[5]) if admin[5] else 'N/A',
-                    'activo': 'Sí' if admin[6] == 'S' else 'No'
+                    'correo_electronico': admin[2],
+                    'telefono': admin[3] or 'N/A',
+                    'fecha_registro': formatear_fecha(admin[4]) if admin[4] else 'N/A',
+                    'activo': 'Sí' if admin[5] == 'S' else 'No'
                 })
             return render_template('administrador/tabla_administradores.html', administradores=administradores)
         except oracledb.Error as e:
             log_exc("Error listando administradores", e)
             flash(f'Error al obtener administradores: {e}', 'danger')
             return render_template('administrador/tabla_administradores.html', administradores=[])
+
+# NUEVA FUNCIÓN CORREGIDA - SOLO MANEJA POST DESDE EL FORMULARIO EN tabla_administradores.html
+@admin_bp.route('/nuevo_administrador', methods=['POST'])
+@admin_required
+def nuevo_administrador():
+    """Maneja el formulario de creación de administradores desde tabla_administradores.html"""
+    
+    # Obtener datos del formulario
+    nombre = request.form.get('nombre', '').strip()
+    correo = request.form.get('correo', '').strip().lower()
+    telefono = request.form.get('telefono', '').strip()
+    contrasena = request.form.get('contrasena')
+    confirmar_contrasena = request.form.get('confirmar_contrasena')
+    # NOTA: El campo 'activo' ya no se recibe del formulario, siempre será 'S'
+    
+    # Validaciones básicas - TODOS los campos obligatorios incluyendo teléfono
+    if not all([nombre, correo, telefono, contrasena, confirmar_contrasena]):
+        flash('Todos los campos deben ser completados', 'danger')
+        return redirect(url_for('admin.tabla_administradores'))
+    
+    # Validación de correo electrónico
+    import re
+    email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    if not re.match(email_pattern, correo):
+        flash('Ingrese un correo electrónico válido', 'danger')
+        return redirect(url_for('admin.tabla_administradores'))
+    
+    # Validación de teléfono (formato básico: al menos 8 dígitos)
+    phone_pattern = r'^[\d\s\-\+\(\)]{8,20}$'
+    if not re.match(phone_pattern, telefono):
+        flash('Ingrese un número de teléfono válido (mínimo 8 dígitos)', 'danger')
+        return redirect(url_for('admin.tabla_administradores'))
+    
+    if contrasena != confirmar_contrasena:
+        flash('Las contraseñas no coinciden', 'danger')
+        return redirect(url_for('admin.tabla_administradores'))
+    
+    if len(contrasena) < 6:
+        flash('La contraseña debe tener al menos 6 caracteres', 'danger')
+        return redirect(url_for('admin.tabla_administradores'))
+    
+    # Hashear la contraseña
+    password_hash = generate_password_hash(contrasena, method='pbkdf2:sha256', salt_length=16)
+    
+    with db_ctx() as (conexion, cursor):
+        if conexion is None:
+            flash('Error de conexión a la base de datos', 'danger')
+            return redirect(url_for('admin.tabla_administradores'))
+        
+        try:
+            # Verificar que el correo no exista
+            cursor.execute("SELECT id_administrador FROM administradores WHERE correo_electronico = :correo", {'correo': correo})
+            if cursor.fetchone():
+                flash('El correo electrónico ya está registrado', 'danger')
+                return redirect(url_for('admin.tabla_administradores'))
+            
+            # Insertar el nuevo administrador - SIEMPRE ACTIVO ('S')
+            cursor.execute("""
+                INSERT INTO administradores (nombre, password_hash, correo_electronico, telefono, activo, fecha_registro)
+                VALUES (:nombre, :password_hash, :correo, :telefono, 'S', SYSDATE)
+            """, {
+                'nombre': nombre,
+                'password_hash': password_hash,
+                'correo': correo,
+                'telefono': telefono
+            })
+            
+            conexion.commit()
+            
+            flash(f'Administrador "{nombre}" creado exitosamente.', 'success')
+            
+        except oracledb.Error as e:
+            conexion.rollback()
+            log_exc("Error creando administrador", e)
+            flash(f'Error al crear administrador: {e}', 'danger')
+    
+    return redirect(url_for('admin.tabla_administradores'))
+
+@admin_bp.route('/editar_administrador/<int:id>', methods=['GET'])
+@admin_required
+def editar_administrador(id):
+    with db_ctx() as (conexion, cursor):
+        if conexion is None:
+            flash('Error de conexión a la base de datos', 'danger')
+            return redirect(url_for('admin.tabla_administradores'))
+        
+        try:
+            cursor.execute("""
+                SELECT id_administrador, nombre, correo_electronico, telefono, activo
+                FROM administradores
+                WHERE id_administrador = :id
+            """, {'id': id})
+            
+            admin = cursor.fetchone()
+            if not admin:
+                flash('Administrador no encontrado', 'danger')
+                return redirect(url_for('admin.tabla_administradores'))
+            
+            admin_dict = {
+                'id_administrador': admin[0],
+                'nombre': admin[1],
+                'correo_electronico': admin[2],
+                'telefono': admin[3] or '',
+                'activo': admin[4]
+            }
+            
+            return render_template('administrador/editar_administrador.html', admin=admin_dict)
+            
+        except oracledb.Error as e:
+            log_exc("Error obteniendo administrador", e)
+            flash(f'Error al obtener administrador: {e}', 'danger')
+            return redirect(url_for('admin.tabla_administradores'))
+
+@admin_bp.route('/actualizar_administrador/<int:id>', methods=['POST'])
+@admin_required
+def actualizar_administrador(id):
+    nombre = request.form.get('nombre', '').strip()
+    correo = request.form.get('correo', '').strip().lower()
+    telefono = request.form.get('telefono', '').strip()
+    contrasena = request.form.get('contrasena')
+    activo = request.form.get('activo', 'S')
+    
+    # Validación - TODOS los campos obligatorios
+    if not all([nombre, correo, telefono]):
+        flash('Todos los campos son obligatorios', 'danger')
+        return redirect(url_for('admin.editar_administrador', id=id))
+    
+    # Validación de correo electrónico
+    import re
+    email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    if not re.match(email_pattern, correo):
+        flash('Ingrese un correo electrónico válido', 'danger')
+        return redirect(url_for('admin.editar_administrador', id=id))
+    
+    # Validación de teléfono
+    phone_pattern = r'^[\d\s\-\+\(\)]{8,20}$'
+    if not re.match(phone_pattern, telefono):
+        flash('Ingrese un número de teléfono válido (mínimo 8 dígitos)', 'danger')
+        return redirect(url_for('admin.editar_administrador', id=id))
+    
+    with db_ctx() as (conexion, cursor):
+        if conexion is None:
+            flash('Error de conexión a la base de datos', 'danger')
+            return redirect(url_for('admin.tabla_administradores'))
+        
+        try:
+            # Verificar que el correo no esté en uso por otro administrador
+            cursor.execute("""
+                SELECT id_administrador FROM administradores 
+                WHERE correo_electronico = :correo AND id_administrador != :id
+            """, {'correo': correo, 'id': id})
+            
+            if cursor.fetchone():
+                flash('El correo electrónico ya está en uso por otro administrador', 'danger')
+                return redirect(url_for('admin.editar_administrador', id=id))
+            
+            # Construir la consulta de actualización
+            update_query = """
+                UPDATE administradores 
+                SET nombre = :nombre,
+                    correo_electronico = :correo,
+                    telefono = :telefono,
+                    activo = :activo
+            """
+            
+            params = {
+                'nombre': nombre,
+                'correo': correo,
+                'telefono': telefono,
+                'activo': activo,
+                'id': id
+            }
+            
+            # Si se proporciona una nueva contraseña, actualizarla
+            if contrasena and contrasena.strip():
+                if len(contrasena) < 6:
+                    flash('La contraseña debe tener al menos 6 caracteres', 'danger')
+                    return redirect(url_for('admin.editar_administrador', id=id))
+                password_hash = generate_password_hash(contrasena, method='pbkdf2:sha256', salt_length=16)
+                update_query += ", password_hash = :password_hash"
+                params['password_hash'] = password_hash
+            
+            update_query += " WHERE id_administrador = :id"
+            
+            cursor.execute(update_query, params)
+            conexion.commit()
+            
+            flash('Administrador actualizado exitosamente', 'success')
+            return redirect(url_for('admin.tabla_administradores'))
+            
+        except oracledb.Error as e:
+            conexion.rollback()
+            log_exc("Error actualizando administrador", e)
+            flash(f'Error al actualizar administrador: {e}', 'danger')
+            return redirect(url_for('admin.editar_administrador', id=id))
+
+@admin_bp.route('/eliminar_administrador/<int:id>')
+@admin_required
+def eliminar_administrador(id):
+    # No permitir eliminar al administrador actual
+    if session.get('id_administrador') == id:
+        flash('No puedes eliminar tu propia cuenta', 'danger')
+        return redirect(url_for('admin.tabla_administradores'))
+    
+    with db_ctx() as (conexion, cursor):
+        if conexion is None:
+            flash('Error de conexión a la base de datos', 'danger')
+            return redirect(url_for('admin.tabla_administradores'))
+        
+        try:
+            # Obtener información del administrador
+            cursor.execute("SELECT nombre FROM administradores WHERE id_administrador = :id", {'id': id})
+            admin = cursor.fetchone()
+            
+            if not admin:
+                flash('Administrador no encontrado', 'danger')
+                return redirect(url_for('admin.tabla_administradores'))
+            
+            nombre_admin = admin[0]
+            
+            # Verificar que no sea el único administrador activo
+            cursor.execute("SELECT COUNT(*) FROM administradores WHERE activo = 'S'")
+            admins_activos = cursor.fetchone()[0]
+            
+            if admins_activos <= 1:
+                flash('No se puede eliminar el único administrador activo', 'danger')
+                return redirect(url_for('admin.tabla_administradores'))
+            
+            # Eliminar el administrador
+            cursor.execute("DELETE FROM administradores WHERE id_administrador = :id", {'id': id})
+            conexion.commit()
+            
+            flash(f'Administrador "{nombre_admin}" eliminado exitosamente', 'success')
+            return redirect(url_for('admin.tabla_administradores'))
+            
+        except oracledb.Error as e:
+            conexion.rollback()
+            log_exc("Error eliminando administrador", e)
+            flash(f'Error al eliminar administrador: {e}', 'danger')
+            return redirect(url_for('admin.tabla_administradores'))
+
+@admin_bp.route('/toggle_administrador/<int:id>')
+@admin_required
+def toggle_administrador(id):
+    # No permitir desactivar al administrador actual
+    if session.get('id_administrador') == id:
+        return jsonify({'success': False, 'message': 'No puedes desactivar tu propia cuenta'}), 400
+    
+    with db_ctx() as (conexion, cursor):
+        if conexion is None:
+            return jsonify({'success': False, 'message': 'Error de conexión'}), 500
+        
+        try:
+            # Obtener estado actual
+            cursor.execute("SELECT activo FROM administradores WHERE id_administrador = :id", {'id': id})
+            resultado = cursor.fetchone()
+            
+            if not resultado:
+                return jsonify({'success': False, 'message': 'Administrador no encontrado'}), 404
+            
+            activo_actual = resultado[0]
+            nuevo_estado = 'N' if activo_actual == 'S' else 'S'
+            
+            # Verificar que no se desactive el único administrador activo
+            if nuevo_estado == 'N':
+                cursor.execute("SELECT COUNT(*) FROM administradores WHERE activo = 'S'")
+                admins_activos = cursor.fetchone()[0]
+                
+                if admins_activos <= 1:
+                    return jsonify({'success': False, 'message': 'No se puede desactivar el único administrador activo'}), 400
+            
+            # Actualizar estado
+            cursor.execute("UPDATE administradores SET activo = :activo WHERE id_administrador = :id", 
+                          {'activo': nuevo_estado, 'id': id})
+            conexion.commit()
+            
+            return jsonify({
+                'success': True, 
+                'message': f'Administrador {"activado" if nuevo_estado == "S" else "desactivado"}',
+                'activo': nuevo_estado
+            })
+            
+        except oracledb.Error as e:
+            conexion.rollback()
+            log_exc("Error cambiando estado administrador", e)
+            return jsonify({'success': False, 'message': str(e)}), 500
 
 # ---------------------------
 # Lugares
@@ -596,7 +895,6 @@ def editar_lugar(id):
                 }
                 return render_template('administrador/editar_lugar.html', lugar=lugar_dict)
 
-            # POST: actualizar
             numero = request.form.get('numero_lugar')
             zona = request.form.get('zona')
             tipo_lugar = request.form.get('tipo_lugar')
@@ -669,12 +967,11 @@ def eliminar_lugar(id):
     return redirect(url_for('admin.tabla_lugares'))
 
 # ---------------------------
-# Exportaciones (lazy imports para reducir peso)
+# Exportaciones
 # ---------------------------
 @admin_bp.route('/exportar_docx')
 @admin_required
 def exportar_docx():
-    # import pesado sólo si se llama
     try:
         from docx import Document
     except Exception as e:
@@ -684,7 +981,8 @@ def exportar_docx():
 
     with db_ctx() as (conexion, cursor):
         if conexion is None:
-            flash('Error de conexión', 'danger'); return redirect(url_for('admin.tabla_registros'))
+            flash('Error de conexión', 'danger')
+            return redirect(url_for('admin.tabla_registros'))
         try:
             registros = fetch_registros_summary(cursor)
             doc = Document()
@@ -704,7 +1002,9 @@ def exportar_docx():
                 row[5].text = r[5] or ''
                 row[6].text = f"${r[6]:,.2f}" if r[6] else '$0.00'
                 row[7].text = r[7] or 'pendiente'
-            f = BytesIO(); doc.save(f); f.seek(0)
+            f = BytesIO()
+            doc.save(f)
+            f.seek(0)
             return send_file(f, as_attachment=True, download_name='registros_estacionamiento_plaza_mayor.docx',
                              mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
         except Exception as e:
@@ -716,7 +1016,6 @@ def exportar_docx():
 @admin_required
 def exportar_pdf():
     try:
-        # imports pesados para PDF
         from reportlab.lib.pagesizes import letter, landscape
         from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
         from reportlab.lib import colors
@@ -728,7 +1027,8 @@ def exportar_pdf():
 
     with db_ctx() as (conexion, cursor):
         if conexion is None:
-            flash('Error de conexión', 'danger'); return redirect(url_for('admin.tabla_registros'))
+            flash('Error de conexión', 'danger')
+            return redirect(url_for('admin.tabla_registros'))
         try:
             registros = fetch_registros_summary(cursor, limit=50)
             buffer = BytesIO()
@@ -775,7 +1075,8 @@ def exportar_xlsx():
 
     with db_ctx() as (conexion, cursor):
         if conexion is None:
-            flash('Error de conexión', 'danger'); return redirect(url_for('admin.tabla_registros'))
+            flash('Error de conexión', 'danger')
+            return redirect(url_for('admin.tabla_registros'))
         try:
             registros = fetch_registros_summary(cursor)
             wb = Workbook()
@@ -786,7 +1087,9 @@ def exportar_xlsx():
                 fecha = formatear_fecha(r[4]) if r[4] else 'N/A'
                 monto = f"${r[6]:,.2f}" if r[6] else '$0.00'
                 ws.append([r[0], r[1] or 'No registrado', r[2], r[3] or '', fecha, r[5] or '', monto, r[7] or 'pendiente'])
-            buffer = BytesIO(); wb.save(buffer); buffer.seek(0)
+            buffer = BytesIO()
+            wb.save(buffer)
+            buffer.seek(0)
             return send_file(buffer, as_attachment=True, download_name='registros_estacionamiento_plaza_mayor.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
         except Exception as e:
             log_exc("Error exportando XLSX", e)
@@ -808,7 +1111,6 @@ def estadisticas():
                                    ingresos_hoy=0, ingresos_mes=0)
 
         try:
-            # Clientes por tipo
             cursor.execute("""
                 SELECT 
                     SUM(CASE WHEN tipo_cliente = 'regular' THEN 1 ELSE 0 END) as regulares,
@@ -820,7 +1122,6 @@ def estadisticas():
             row = cursor.fetchone() or (0,0,0,0)
             clientes_regulares, clientes_preferentes, clientes_discapacitados, total_clientes = row
 
-            # Lugares estado
             cursor.execute("""
                 SELECT 
                     COUNT(*) as total_lugares,
@@ -832,7 +1133,6 @@ def estadisticas():
             row = cursor.fetchone() or (0, 0, 0, 0)
             total_lugares, ocupados, libres, reservados = row
 
-            # Tiempo promedio
             cursor.execute("""
                 SELECT AVG(tiempo_total_minutos)
                 FROM registros_estacionamiento
@@ -841,7 +1141,6 @@ def estadisticas():
             row = cursor.fetchone()
             tiempo_promedio = round(row[0], 1) if row and row[0] is not None else 0
 
-            # Ingresos hoy y mes
             cursor.execute("""
                 SELECT SUM(monto_pagar)
                 FROM registros_estacionamiento
@@ -858,7 +1157,6 @@ def estadisticas():
             """)
             ingresos_mes = cursor.fetchone()[0] or 0
 
-            # Métodos de pago y tipos de vehículo
             cursor.execute("""
                 SELECT metodo_pago, COUNT(*) as cantidad
                 FROM registros_estacionamiento
@@ -911,7 +1209,7 @@ def estadisticas():
                                    ingresos_hoy=0, ingresos_mes=0)
 
 # ---------------------------
-# Tarifas (listado, crear, editar, toggle, API)
+# Tarifas
 # ---------------------------
 @admin_bp.route('/admin_tarifas')
 @admin_required
@@ -967,7 +1265,8 @@ def nuevo_tarifa():
 
     with db_ctx() as (conexion, cursor):
         if conexion is None:
-            flash('Error de conexión a la base de datos', 'danger'); return redirect(url_for('admin.admin_tarifas'))
+            flash('Error de conexión a la base de datos', 'danger')
+            return redirect(url_for('admin.admin_tarifas'))
         try:
             cursor.execute("""
                 INSERT INTO tarifas (tipo_vehiculo, primera_hora, horas_siguientes, maximo_diario,
@@ -999,7 +1298,8 @@ def editar_tarifa(id):
         if conexion is None:
             if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
                 return jsonify({'success': False, 'message': 'Error de conexión a BD.'}), 500
-            flash('Error de conexión a la base de datos', 'danger'); return redirect(url_for('admin.admin_tarifas'))
+            flash('Error de conexión a la base de datos', 'danger')
+            return redirect(url_for('admin.admin_tarifas'))
 
         try:
             if request.method == 'GET':
@@ -1013,7 +1313,8 @@ def editar_tarifa(id):
                 if not fila:
                     if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
                         return jsonify({'success': False, 'message': 'Tarifa no encontrada'}), 404
-                    flash('Tarifa no encontrada', 'danger'); return redirect(url_for('admin.admin_tarifas'))
+                    flash('Tarifa no encontrada', 'danger')
+                    return redirect(url_for('admin.admin_tarifas'))
 
                 tarifa = {
                     'id_tarifa': fila[0],
@@ -1030,7 +1331,6 @@ def editar_tarifa(id):
                     return jsonify({'success': True, 'tarifa': tarifa})
                 return render_template('administrador/admin_tarifa_editar.html', tarifa=tarifa)
 
-            # POST
             tipo_vehiculo = request.form.get('tipo_vehiculo')
             primera_hora = request.form.get('primera_hora')
             horas_siguientes = request.form.get('horas_siguientes')
@@ -1132,36 +1432,129 @@ def toggle_tarifa(id):
             log_exc("Error toggling tarifa", e)
             return jsonify({'success': False, 'message': str(e)}), 500
 
-@admin_bp.route('/api/tarifas')
+# ---------------------------
+# Estado de reservas
+# ---------------------------
+@admin_bp.route('/estado_reservas')
 @admin_required
-def api_tarifas():
+def estado_reservas():
     with db_ctx() as (conexion, cursor):
         if conexion is None:
-            return jsonify({'success': False, 'message': 'Error de conexión'}), 500
+            flash('Error de conexión a la base de datos', 'danger')
+            return render_template('administrador/estado_reservas.html', reservas=[])
+        
         try:
             cursor.execute("""
-                SELECT id_tarifa, tipo_vehiculo, primera_hora, horas_siguientes, maximo_diario,
-                       porcentaje_descuento_tienda, vigente_desde, vigente_hasta, activo
-                FROM tarifas
-                ORDER BY tipo_vehiculo, vigente_desde DESC
+                SELECT 
+                    numero_lugar,
+                    zona,
+                    tipo_lugar,
+                    tarifa_hora,
+                    reservado_para,
+                    fecha_reserva,
+                    minutos_reserva,
+                    CASE 
+                        WHEN fecha_reserva IS NOT NULL AND minutos_reserva IS NOT NULL THEN
+                            GREATEST(0, minutos_reserva - 
+                                ROUND((SYSTIMESTAMP - fecha_reserva) * 24 * 60, 1))
+                        ELSE 0
+                    END as tiempo_restante_min
+                FROM lugares_estacionamiento
+                WHERE estado = 'reservado'
+                AND fecha_reserva IS NOT NULL
+                ORDER BY fecha_reserva DESC
             """)
-            filas = cursor.fetchall()
-            tarifas = []
-            for f in filas:
-                tarifas.append({
-                    'id_tarifa': f[0],
-                    'tipo_vehiculo': f[1],
-                    'primera_hora': float(f[2]) if f[2] is not None else None,
-                    'horas_siguientes': float(f[3]) if f[3] is not None else None,
-                    'maximo_diario': float(f[4]) if f[4] is not None else None,
-                    'porcentaje_descuento_tienda': float(f[5]) if f[5] is not None else 0.0,
-                    'vigente_desde': f[6].isoformat() if f[6] else None,
-                    'vigente_hasta': f[7].isoformat() if f[7] else None,
-                    'activo': f[8]
+            
+            reservas = []
+            for reserva in cursor.fetchall():
+                reservas.append({
+                    'numero_lugar': reserva[0],
+                    'zona': reserva[1],
+                    'tipo_lugar': reserva[2],
+                    'tarifa_hora': f"${reserva[3]:,.2f}" if reserva[3] else 'Gratis',
+                    'reservado_para': reserva[4],
+                    'fecha_reserva': formatear_fecha(reserva[5]) if reserva[5] else 'N/A',
+                    'minutos_reserva': reserva[6],
+                    'tiempo_restante_min': round(float(reserva[7]), 1)
                 })
-            return jsonify({'success': True, 'tarifas': tarifas})
+            
+            return render_template('administrador/estado_reservas.html', reservas=reservas)
+            
         except oracledb.Error as e:
-            log_exc("Error api tarifas", e)
-            return jsonify({'success': False, 'message': str(e)}), 500
+            log_exc("Error obteniendo reservas", e)
+            flash(f'Error al obtener reservas: {e}', 'danger')
+            return render_template('administrador/estado_reservas.html', reservas=[])
+
+@admin_bp.route('/simular_cambio_estado/<string:numero_lugar>')
+@admin_required
+def simular_cambio_estado(numero_lugar):
+    with db_ctx() as (conexion, cursor):
+        if conexion is None:
+            flash('Error de conexión a la base de datos', 'danger')
+            return redirect(url_for('admin.estado_reservas'))
+        
+        try:
+            cursor.execute("""
+                SELECT estado, reservado_para, fecha_reserva 
+                FROM lugares_estacionamiento 
+                WHERE numero_lugar = :lugar
+            """, {'lugar': numero_lugar})
+            
+            resultado = cursor.fetchone()
+            
+            if not resultado:
+                flash('Lugar no encontrado', 'danger')
+                return redirect(url_for('admin.estado_reservas'))
+            
+            estado_actual = resultado[0]
+            reservado_para = resultado[1]
+            fecha_reserva = resultado[2]
+            
+            if estado_actual == 'libre':
+                nuevo_estado = 'ocupado'
+                cursor.execute("""
+                    UPDATE lugares_estacionamiento 
+                    SET estado = :nuevo_estado
+                    WHERE numero_lugar = :lugar
+                """, {'nuevo_estado': nuevo_estado, 'lugar': numero_lugar})
+                
+            elif estado_actual == 'ocupado':
+                nuevo_estado = 'libre'
+                cursor.execute("""
+                    UPDATE lugares_estacionamiento 
+                    SET estado = :nuevo_estado
+                    WHERE numero_lugar = :lugar
+                """, {'nuevo_estado': nuevo_estado, 'lugar': numero_lugar})
+                
+            elif estado_actual == 'reservado':
+                nuevo_estado = 'libre'
+                cursor.execute("""
+                    UPDATE lugares_estacionamiento 
+                    SET estado = :nuevo_estado,
+                        reservado_para = NULL,
+                        fecha_reserva = NULL,
+                        minutos_reserva = 5
+                    WHERE numero_lugar = :lugar
+                """, {'nuevo_estado': nuevo_estado, 'lugar': numero_lugar})
+            else:
+                nuevo_estado = 'libre'
+                cursor.execute("""
+                    UPDATE lugares_estacionamiento 
+                    SET estado = :nuevo_estado
+                    WHERE numero_lugar = :lugar
+                """, {'nuevo_estado': nuevo_estado, 'lugar': numero_lugar})
+            
+            conexion.commit()
+            
+            flash(f'Lugar {numero_lugar}: {estado_actual} → {nuevo_estado}', 'success')
+            if estado_actual == 'reservado':
+                flash(f'Reserva de {reservado_para} limpiada', 'info')
+                
+        except oracledb.Error as e:
+            conexion.rollback()
+            log_exc("Error simulando cambio de estado", e)
+            flash(f'Error al simular cambio: {e}', 'danger')
+    
+    return redirect(url_for('admin.estado_reservas'))
 
 # --- FIN DEL ARCHIVO ---
