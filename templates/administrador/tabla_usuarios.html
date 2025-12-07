@@ -9,20 +9,18 @@
 
     <style>
         /* =======================
-           Estilos específicos de tabla_clientes
+           Estilos específicos de tabla_clientes (corregidos)
            ======================= */
 
-        /* --- Layout general --- */
         body { font-family: 'Poppins', sans-serif; background: #f4f6f8; color: #2c3e50; }
 
-        /* Contenedor principal (se adapta al main del layout) */
         .container {
-            max-width: 98%;
-            margin: 18px auto;
+            max-width: 1180px;
+            margin: 12px auto;
             background: white;
             border-radius: 10px;
-            padding: 22px;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+            padding: 18px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.06);
             display: flex;
             flex-direction: column;
         }
@@ -31,16 +29,15 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            margin-bottom: 18px;
             gap: 12px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
         }
 
         .titulo-barra h2 {
             color: #004d40;
             font-size: 1.25rem;
             margin: 0;
-            text-align: left;
             flex-grow: 1;
         }
 
@@ -53,8 +50,8 @@
             border: 2px solid #004d40;
             border-radius: 8px;
             font-size: 0.92em;
-            width: 200px;
-            transition: 0.2s ease;
+            width: 220px;
+            transition: 0.18s ease;
         }
         .buscador i { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #666; }
 
@@ -65,12 +62,49 @@
             background-color: white;
             color: #004d40;
             font-weight: 600;
-            min-width: 160px;
+            min-width: 180px;
         }
 
+        /* Botones de creación */
+        .acciones-crear { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+        .btn-crear {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+            display: inline-flex;
+            gap:8px;
+            align-items:center;
+        }
+        .btn-preferente { background: linear-gradient(90deg,#6a1b9a,#8e24aa); color: white; }
+        .btn-discap { background: linear-gradient(90deg,#00bfa5,#00796b); color: white; }
+        .btn-toggle { background: #eef4f2; color: #004d40; border: 1px solid #dfeffb; font-weight:600; }
+
+        /* Formas expandibles (sub-menus) */
+        .crear-form {
+            display: none; /* oculto por defecto, se muestra al abrir */
+            margin-top: 10px;
+            background: #fbfdff;
+            border: 1px solid #e6eef3;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(16,24,40,0.04);
+        }
+        .crear-form.show { display: block; }
+
+        .crear-form .row { display:flex; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
+        .crear-form .col { flex:1; min-width:180px; }
+        .crear-form label { display:block; font-weight:600; margin-bottom:6px; font-size:0.92rem; color:#243b4a; }
+        .crear-form input, .crear-form select {
+            width:100%; padding:10px; border-radius:8px; border:1px solid #cfdfe9; font-size:0.95rem;
+        }
+        .crear-form .submit-row { display:flex; gap:12px; justify-content:flex-end; margin-top:6px; }
+
         /* Tabla */
-        .table-container { overflow-x: auto; margin-top: 8px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        .table-container { overflow-x: auto; margin-top: 6px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 6px; }
         th {
             background-color: #004d40;
             color: white;
@@ -80,7 +114,6 @@
             font-weight: 600;
             text-align: center;
             white-space: nowrap;
-            cursor: pointer;
         }
         td {
             padding: 10px;
@@ -95,22 +128,20 @@
         .btn-edit { color:#2196f3; cursor:pointer; font-size:1.05em; border:none; background:none; }
         .btn-delete { color:#f44336; cursor:pointer; font-size:1.05em; border:none; background:none; }
 
-        .stats-card {
-            background: linear-gradient(135deg, #00bfa5, #00796b);
-            color: white;
-            padding: 10px 12px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 320px;
-        }
-        .stats-count { font-size: 1.15rem; font-weight: 700; }
+        .badge-regular { background:#e8f7f0; color:#00796b; padding:6px 8px; border-radius:8px; font-weight:700; }
+        .badge-preferente { background:#f3e5f5; color:#6a1b9a; padding:6px 8px; border-radius:8px; font-weight:700; }
+        .badge-discapacitado { background:#fff3e0; color:#f39c12; padding:6px 8px; border-radius:8px; font-weight:700; }
+
+        .vehicle-badge { padding:4px 8px; border-radius:6px; font-weight:700; font-size:0.82rem; display:inline-block; }
+        .vehicle-auto { background:#e3f2fd; color:#0d47a1; }
+        .vehicle-moto { background:#f1f8e9; color:#33691e; }
+        .vehicle-camion { background:#fbe9e7; color:#bf360c; }
+
+        .small-note { font-size:0.86rem; color:#556b72; margin-top:6px; }
 
         .alert {
             padding: 12px;
-            margin: 14px 0;
+            margin: 6px 0 12px 0;
             border-radius: 8px;
             font-weight: 600;
             text-align: center;
@@ -118,38 +149,20 @@
         .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .alert-danger  { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
 
-        @media (max-width: 768px) {
-            .container { margin: 12px auto; padding: 14px; }
+        @media (max-width: 920px) {
+            .container { margin: 8px; padding: 12px; }
             .buscador input { width: 100%; }
             .filtros select { width: 100%; }
+            .crear-form .row { flex-direction: column; }
+            .crear-form .submit-row { justify-content: stretch; flex-direction: column; }
             th, td { font-size: 0.82em; padding: 8px; }
         }
     </style>
 {% endblock %}
 
 {% block content %}
-    {# Mensajes flash (opcional) #}
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="container" style="margin-top: 12px;">
-          {% for category, message in messages %}
-            <div class="alert alert-{{ category }}">{{ message }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-    {% endwith %}
-
-    <div class="container" role="main">
-        <div style="display:flex; justify-content: space-between; align-items:center; gap:16px; flex-wrap:wrap;">
-            <div class="stats-card" title="Total de clientes registrados">
-                <div style="font-size:0.9rem; font-weight:600;">Total de Clientes</div>
-                <div class="stats-count">{{ clientes|length }}</div>
-            </div>
-
-            <div style="margin-left:auto;"></div>
-        </div>
-
-        <div class="titulo-barra" style="margin-top:10px;">
+    <div class="container" role="main" aria-live="polite">
+        <div class="titulo-barra">
             <h2>Lista de Clientes</h2>
 
             <div class="controles" aria-hidden="false">
@@ -169,7 +182,143 @@
             </div>
         </div>
 
-        <div class="table-container">
+        {# CONTROLES DE CREACIÓN (botones y formularios expandibles) #}
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:6px;">
+            <div class="acciones-crear" aria-hidden="false" style="flex-wrap:wrap;">
+                <button id="btnPreferente" class="btn-crear btn-preferente" aria-expanded="false" aria-controls="formPreferente" title="Crear cliente preferente">
+                    <i class="fas fa-briefcase"></i> Crear Preferente
+                </button>
+
+                <button id="btnDiscapacitado" class="btn-crear btn-discap" aria-expanded="false" aria-controls="formDiscapacitado" title="Crear cliente discapacitado">
+                    <i class="fas fa-wheelchair"></i> Crear Discapacitado
+                </button>
+
+                <button id="btnNuevoLigero" class="btn-crear btn-toggle" title="Crear cliente rápido" onclick="toggleQuick()" style="display:none;">
+                    <i class="fas fa-plus"></i> Crear rápido
+                </button>
+            </div>
+
+            <div style="margin-left:auto; display:flex; gap:12px; align-items:center;">
+                <div class="stats-card" title="Total de clientes registrados" style="background: linear-gradient(135deg,#00bfa5,#00796b); color:white; padding:8px 12px; border-radius:8px;">
+                    <div style="font-size:0.85rem; font-weight:600;">Total de Clientes</div>
+                    <div class="stats-count" style="font-size:1.05rem; font-weight:800; margin-left:8px;">{{ clientes|length }}</div>
+                </div>
+            </div>
+        </div>
+
+        {# Formularios (sub-menús) #}
+        <div id="formPreferente" class="crear-form" role="region" aria-hidden="true" aria-labelledby="btnPreferente">
+            <form id="form-preferente" autocomplete="off">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:220px;">
+                        <label for="pref-nombre">Nombre completo</label>
+                        <input id="pref-nombre" name="nombre" required placeholder="Ej. Proveedor S.A." />
+                    </div>
+                    <div style="flex:1; min-width:220px;">
+                        <label for="pref-correo">Correo electrónico</label>
+                        <input id="pref-correo" name="correo" type="email" required placeholder="proveedor@ejemplo.com" />
+                    </div>
+                    <div style="flex:1; min-width:180px;">
+                        <label for="pref-placa">Placa (opcional)</label>
+                        <input id="pref-placa" name="placa" placeholder="PRO001" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col">
+                        <label for="pref-telefono">Teléfono</label>
+                        <input id="pref-telefono" name="telefono" placeholder="555-000-0000" />
+                    </div>
+                    <div class="col">
+                        <label for="pref-tipo_vehiculo">Tipo de vehículo</label>
+                        <select id="pref-tipo_vehiculo" name="tipo_vehiculo">
+                            <option value="auto">Auto</option>
+                            <option value="moto">Moto</option>
+                            <option value="camion_carga">Camión carga</option>
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label for="pref-contrasena">Contraseña (opcional)</label>
+                        <input id="pref-contrasena" name="contrasena" placeholder="Si vacío se genera una temporal" />
+                    </div>
+                </div>
+
+                <div class="submit-row">
+                    <div class="small-note">Al crear un cliente preferente, marca su cuenta como <strong>preferente</strong> y se le puede entregar la contraseña temporal.</div>
+                    <div>
+                        <button type="button" class="btn-crear btn-preferente" onclick="crearCliente('preferente', 'form-preferente')">
+                            <i class="fas fa-check"></i> Crear Preferente
+                        </button>
+                        <button type="button" class="btn-crear btn-toggle" onclick="cerrarForm('formPreferente')">Cerrar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div id="formDiscapacitado" class="crear-form" role="region" aria-hidden="true" aria-labelledby="btnDiscapacitado">
+            <form id="form-discapacitado" autocomplete="off">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:220px;">
+                        <label for="disc-nombre">Nombre completo</label>
+                        <input id="disc-nombre" name="nombre" required placeholder="Ej. Juan Pérez" />
+                    </div>
+                    <div style="flex:1; min-width:220px;">
+                        <label for="disc-correo">Correo electrónico</label>
+                        <input id="disc-correo" name="correo" type="email" required placeholder="usuario@ejemplo.com" />
+                    </div>
+                    <div style="flex:1; min-width:180px;">
+                        <label for="disc-placa">Placa (opcional)</label>
+                        <input id="disc-placa" name="placa" placeholder="DIS001" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col">
+                        <label for="disc-telefono">Teléfono</label>
+                        <input id="disc-telefono" name="telefono" placeholder="555-000-000" />
+                    </div>
+                    <div class="col">
+                        <label for="disc-tipo_vehiculo">Tipo de vehículo</label>
+                        <select id="disc-tipo_vehiculo" name="tipo_vehiculo">
+                            <option value="auto">Auto</option>
+                            <option value="moto">Moto</option>
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label for="disc-contrasena">Contraseña (opcional)</label>
+                        <input id="disc-contrasena" name="contrasena" placeholder="Si vacío se genera una temporal" />
+                    </div>
+                </div>
+
+                <div class="submit-row">
+                    <div class="small-note">Estas cuentas se marcarán como <strong>discapacitado</strong>. Entregar contraseña de forma segura.</div>
+                    <div>
+                        <button type="button" class="btn-crear btn-discap" onclick="crearCliente('discapacitado','form-discapacitado')">
+                            <i class="fas fa-check"></i> Crear Discapacitado
+                        </button>
+                        <button type="button" class="btn-crear btn-toggle" onclick="cerrarForm('formDiscapacitado')">Cerrar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        {# Mensajes flash (filtramos 'Bienven' para evitar los dos mensajes de bienvenida) #}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div style="margin-top:8px;">
+              {% for category, message in messages %}
+                {% if 'Bienven' in message or 'bienven' in message %}
+                  {# omitimos mensaje de bienvenida #}
+                {% else %}
+                  <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {# TABLA: aparece inmediatamente debajo sin espacio innecesario #}
+        <div class="table-container" style="margin-top:6px;">
             <table id="tablaClientes" data-sort-dir="asc">
                 <thead>
                     <tr>
@@ -246,34 +395,51 @@
 {% block scripts %}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // Dropdown: layout provee #dropdown-btn y #dropdown-content
-    (function(){
-        const dropdownBtn = document.getElementById('dropdown-btn');
-        const dropdownContent = document.getElementById('dropdown-content');
-        if (!dropdownBtn || !dropdownContent) return;
+    // Evita mostrar mensajes de bienvenida duplicados: ya filtrado por template.
 
-        dropdownBtn.addEventListener('click', function(e){
-            e.stopPropagation();
-            dropdownContent.classList.toggle('show');
-            // accesibilidad
-            dropdownContent.setAttribute('aria-hidden', String(!dropdownContent.classList.contains('show')));
-        });
+    // Toggle formularios
+    const btnPref = document.getElementById('btnPreferente');
+    const btnDisc = document.getElementById('btnDiscapacitado');
+    const formPref = document.getElementById('formPreferente');
+    const formDisc = document.getElementById('formDiscapacitado');
 
-        document.addEventListener('click', function(event){
-            if (!dropdownContent.contains(event.target) && !dropdownBtn.contains(event.target)) {
-                dropdownContent.classList.remove('show');
-                dropdownContent.setAttribute('aria-hidden', 'true');
+    function abrirForm(formEl, btnEl) {
+        // cerrar otros
+        [formPref, formDisc].forEach(f => {
+            if (f !== formEl) {
+                f.classList.remove('show');
+                f.setAttribute('aria-hidden','true');
             }
         });
-    })();
+        // toggle
+        const isShown = formEl.classList.contains('show');
+        if (!isShown) {
+            formEl.classList.add('show');
+            formEl.setAttribute('aria-hidden','false');
+            if (btnEl) btnEl.setAttribute('aria-expanded','true');
+            // scroll a la form
+            formEl.scrollIntoView({behavior:'smooth', block:'center'});
+        } else {
+            formEl.classList.remove('show');
+            formEl.setAttribute('aria-hidden','true');
+            if (btnEl) btnEl.setAttribute('aria-expanded','false');
+        }
+    }
 
-    // Variables DOM
+    if (btnPref) btnPref.addEventListener('click', function(e){ abrirForm(formPref, btnPref); });
+    if (btnDisc) btnDisc.addEventListener('click', function(e){ abrirForm(formDisc, btnDisc); });
+
+    window.cerrarForm = function(id) {
+        const el = document.getElementById(id);
+        if (el) { el.classList.remove('show'); el.setAttribute('aria-hidden','true'); }
+    };
+
+    // Buscar / filtrar
     const buscador = document.getElementById('buscador');
     const filtroTipo = document.getElementById('filtroTipoCliente');
     const tabla = document.getElementById('tablaClientes');
     const tbody = tabla ? tabla.querySelector('tbody') : null;
 
-    // Función de normalización (quita acentos)
     function normalizar(texto) {
         return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g, '').toLowerCase() : '';
     }
@@ -285,16 +451,13 @@ document.addEventListener('DOMContentLoaded', function () {
         const filas = Array.from(tbody.querySelectorAll('tr'));
 
         filas.forEach(function(fila) {
-            if (!fila.querySelector('td')) return; // fila de 'no hay resultados'
-
-            const textoFila = normalizar(fila.textContent);
+            if (!fila.querySelector('td')) return;
             const tipoCell = fila.cells[3];
             let tipoCliente = tipoCell ? normalizar(tipoCell.textContent) : '';
-
+            const textoFila = normalizar(fila.textContent);
             let mostrar = true;
             if (valorFiltro && valorFiltro !== '') mostrar = tipoCliente.includes(valorFiltro);
             if (mostrar && valorBuscador) mostrar = textoFila.includes(valorBuscador);
-
             fila.style.display = mostrar ? '' : 'none';
         });
     }
@@ -302,7 +465,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (buscador) buscador.addEventListener('keyup', realizarBusqueda);
     if (filtroTipo) filtroTipo.addEventListener('change', realizarBusqueda);
 
-    // editar / eliminar
+    // editar / eliminar helpers
     window.editarCliente = function(id) { window.location.href = "/admin/editar_cliente/" + id; };
     window.eliminarCliente = function(id, nombre) {
         if (confirm('¿Estás seguro de eliminar al cliente \"' + nombre + '\"?\n\nEsta acción no se puede deshacer.')) {
@@ -310,7 +473,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     };
 
-    // ordenar tabla
+    // ordenar tabla (simple)
     function sortTable(n) {
         if (!tabla) return;
         const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.style.display !== 'none');
@@ -319,28 +482,78 @@ document.addEventListener('DOMContentLoaded', function () {
         rows.sort(function(a, b) {
             let x = (a.cells[n] ? a.cells[n].textContent.trim().toLowerCase() : '');
             let y = (b.cells[n] ? b.cells[n].textContent.trim().toLowerCase() : '');
-
             if (n === 0) { x = parseInt(x) || 0; y = parseInt(y) || 0; return dir === 'asc' ? x - y : y - x; }
-            if (n === 6) {
-                const fa = new Date(x), fb = new Date(y);
-                if (!isNaN(fa) && !isNaN(fb)) return dir === 'asc' ? fa - fb : fb - fa;
-            }
             return dir === 'asc' ? x.localeCompare(y) : y.localeCompare(x);
         });
 
         rows.forEach(function(r) { tbody.appendChild(r); });
         tabla.setAttribute('data-sort-dir', dir);
     }
+    if (tabla) document.querySelectorAll('#tablaClientes th').forEach(function(th, index) {
+        if (index < 7) { th.style.cursor = 'pointer'; th.addEventListener('click', function() { sortTable(index); }); }
+    });
 
-    // activar eventos en headers
-    if (tabla) {
-        document.querySelectorAll('#tablaClientes th').forEach(function(th, index) {
-            if (index < 7) {
-                th.style.cursor = 'pointer';
-                th.addEventListener('click', function() { sortTable(index); });
-            }
-        });
+    // ---------- Envío AJAX para crear cliente (usa tu endpoint /api/crear_cliente) ----------
+    async function enviarCrearCliente(payload) {
+        try {
+            const resp = await fetch('/admin/api/crear_cliente', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const j = await resp.json();
+            return { status: resp.status, body: j };
+        } catch (err) {
+            console.error('Error enviando create:', err);
+            return { status: 500, body: { success:false, message: 'Error de conexión' } };
+        }
     }
+
+    window.crearCliente = async function(tipo, formId) {
+        // formId puede ser 'form-preferente' o 'form-discapacitado' (IDs en HTML)
+        const formEl = document.getElementById(formId) || document.querySelector('#' + formId);
+        if (!formEl) return alert('Formulario no encontrado');
+        const fd = new FormData(formEl);
+        // preparar payload
+        const payload = {
+            nombre: (fd.get('nombre') || '').trim(),
+            correo: (fd.get('correo') || '').trim().toLowerCase(),
+            contrasena: (fd.get('contrasena') || '') || undefined,
+            tipo_cliente: tipo,
+            telefono: (fd.get('telefono') || '').trim() || undefined,
+            placa: (fd.get('placa') || '').trim() || undefined,
+            tipo_vehiculo: (fd.get('tipo_vehiculo') || 'auto') || 'auto'
+        };
+
+        if (!payload.nombre || !payload.correo) {
+            return alert('Nombre y correo son obligatorios.');
+        }
+
+        // feedback visual
+        const submitBtn = formEl.querySelector('button[type="button"].btn-crear') || formEl.querySelector('.btn-crear');
+        const originalLabel = submitBtn ? submitBtn.innerHTML : null;
+        if (submitBtn) submitBtn.disabled = true;
+
+        // enviar a tu endpoint API
+        const result = await enviarCrearCliente(payload);
+        if (submitBtn) submitBtn.disabled = false;
+        if (result.status === 201 || (result.body && result.body.success)) {
+            // mostrar contraseña temporal si existe
+            let msg = result.body && result.body.message ? result.body.message : 'Cliente creado correctamente.';
+            if (result.body && result.body.contrasena_temporal) {
+                msg += '\n\nContraseña temporal: ' + result.body.contrasena_temporal + '\n\nSe recargará la página para mostrar la nueva fila.';
+                alert(msg);
+            } else {
+                alert(msg + '\n\nSe recargará la página para mostrar la nueva fila.');
+            }
+            // recargar para ver tabla actualizada
+            location.reload();
+        } else {
+            const errMsg = result.body && result.body.message ? result.body.message : 'Error al crear cliente';
+            alert('Error: ' + errMsg);
+        }
+    };
+
 });
 </script>
 {% endblock %}

@@ -6,6 +6,11 @@ from io import BytesIO
 import oracledb
 from datetime import datetime
 from contextlib import contextmanager
+from functools import wraps
+
+# para hashing de contraseñas y generación de password temporal
+from werkzeug.security import generate_password_hash
+import random, string
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -80,7 +85,6 @@ def fetch_registros_summary(cursor, limit=None):
 # ---------------------------
 # Decorador para checar admin
 # ---------------------------
-from functools import wraps
 def admin_required(view_func):
     @wraps(view_func)
     def wrapper(*args, **kwargs):
@@ -339,6 +343,142 @@ def eliminar_cliente(id):
             log_exc("Error eliminando cliente", e)
             flash(f'Error al eliminar cliente: {e}', 'danger')
     return redirect(url_for('admin.tabla_clientes'))
+
+# ---------------------------
+# NUEVO: Crear clientes por administrador (preferente / discapacitado / regular)
+# ---------------------------
+def _generar_password_temporal(length=8):
+    chars = string.ascii_letters + string.digits
+    return ''.join(random.choice(chars) for _ in range(length))
+
+@admin_bp.route('/nuevo_cliente', methods=['GET', 'POST'])
+@admin_required
+def nuevo_cliente():
+    """
+    Formulario para que el administrador cree un cliente.
+    Se puede crear tipo_cliente en ('regular','preferente','discapacitado').
+    Si no se proporciona 'contrasena' se genera una temporal y se muestra al admin.
+    """
+    if request.method == 'GET':
+        # renderiza un formulario (plantilla admin deberá contener campos:
+        # nombre, correo, contrasena (opcional), tipo_cliente, telefono, placa, tipo_vehiculo)
+        return render_template('administrador/nuevo_cliente.html')
+
+    # POST: crear
+    nombre = request.form.get('nombre', '').strip()
+    correo = request.form.get('correo', '').strip().lower()
+    contrasena = request.form.get('contrasena')
+    tipo_cliente = request.form.get('tipo_cliente', 'regular').strip().lower()
+    telefono = request.form.get('telefono', '').strip()
+    placa = request.form.get('placa', '').strip()
+    tipo_vehiculo = request.form.get('tipo_vehiculo', 'auto').strip().lower()
+
+    # validaciones básicas
+    if not nombre or not correo or tipo_cliente not in ('regular', 'preferente', 'discapacitado'):
+        flash('Nombre, correo y tipo de cliente válidos son obligatorios.', 'danger')
+        return redirect(url_for('admin.nuevo_cliente'))
+
+    # si no dan contraseña, generamos temporal
+    contrasena_generada = None
+    if not contrasena:
+        contrasena_generada = _generar_password_temporal(8)
+        contrasena = contrasena_generada
+
+    # hashear la contraseña (usa pbkdf2:sha256)
+    password_hash = generate_password_hash(contrasena, method='pbkdf2:sha256', salt_length=16)
+
+    with db_ctx() as (conexion, cursor):
+        if conexion is None:
+            flash('Error de conexión a la base de datos', 'danger')
+            return redirect(url_for('admin.tabla_clientes'))
+        try:
+            # comprobar correo único
+            cursor.execute("SELECT id_cliente FROM clientes WHERE correo_electronico = :correo", {'correo': correo})
+            if cursor.fetchone():
+                flash('El correo ya está registrado', 'danger')
+                return redirect(url_for('admin.nuevo_cliente'))
+
+            # insertar
+            cursor.execute("""
+                INSERT INTO clientes (nombre, correo_electronico, contrasena, tipo_cliente, telefono, placa_vehiculo, tipo_vehiculo, fecha_registro)
+                VALUES (:nombre, :correo, :contrasena, :tipo_cliente, :telefono, :placa, :tipo_vehiculo, SYSDATE)
+            """, {
+                'nombre': nombre,
+                'correo': correo,
+                'contrasena': password_hash,
+                'tipo_cliente': tipo_cliente,
+                'telefono': telefono or None,
+                'placa': placa or None,
+                'tipo_vehiculo': tipo_vehiculo or 'auto'
+            })
+            conexion.commit()
+            msg = f'Cliente "{nombre}" creado correctamente.'
+            if contrasena_generada:
+                msg += f' Contraseña temporal: {contrasena_generada} (entregar al usuario de forma segura).'
+            flash(msg, 'success')
+        except oracledb.Error as e:
+            conexion.rollback()
+            log_exc("Error creando cliente", e)
+            flash(f'Error al crear cliente: {e}', 'danger')
+
+    return redirect(url_for('admin.tabla_clientes'))
+
+@admin_bp.route('/api/crear_cliente', methods=['POST'])
+@admin_required
+def api_crear_cliente():
+    """
+    Endpoint JSON para crear cliente vía AJAX.
+    JSON esperado: { nombre, correo, contrasena (opcional), tipo_cliente, telefono, placa, tipo_vehiculo }
+    Responde con success + contraseña temporal si se generó.
+    """
+    data = request.get_json() or {}
+    nombre = (data.get('nombre') or '').strip()
+    correo = (data.get('correo') or '').strip().lower()
+    contrasena = data.get('contrasena')
+    tipo_cliente = (data.get('tipo_cliente') or 'regular').strip().lower()
+    telefono = (data.get('telefono') or '').strip()
+    placa = (data.get('placa') or '').strip()
+    tipo_vehiculo = (data.get('tipo_vehiculo') or 'auto').strip().lower()
+
+    if not nombre or not correo or tipo_cliente not in ('regular', 'preferente', 'discapacitado'):
+        return jsonify({'success': False, 'message': 'Campos inválidos.'}), 400
+
+    contrasena_generada = None
+    if not contrasena:
+        contrasena_generada = _generar_password_temporal(8)
+        contrasena = contrasena_generada
+
+    password_hash = generate_password_hash(contrasena, method='pbkdf2:sha256', salt_length=16)
+
+    with db_ctx() as (conexion, cursor):
+        if conexion is None:
+            return jsonify({'success': False, 'message': 'Error de conexión a BD.'}), 500
+        try:
+            cursor.execute("SELECT id_cliente FROM clientes WHERE correo_electronico = :correo", {'correo': correo})
+            if cursor.fetchone():
+                return jsonify({'success': False, 'message': 'El correo ya está registrado.'}), 400
+
+            cursor.execute("""
+                INSERT INTO clientes (nombre, correo_electronico, contrasena, tipo_cliente, telefono, placa_vehiculo, tipo_vehiculo, fecha_registro)
+                VALUES (:nombre, :correo, :contrasena, :tipo_cliente, :telefono, :placa, :tipo_vehiculo, SYSDATE)
+            """, {
+                'nombre': nombre,
+                'correo': correo,
+                'contrasena': password_hash,
+                'tipo_cliente': tipo_cliente,
+                'telefono': telefono or None,
+                'placa': placa or None,
+                'tipo_vehiculo': tipo_vehiculo or 'auto'
+            })
+            conexion.commit()
+            resp = {'success': True, 'message': 'Cliente creado correctamente.'}
+            if contrasena_generada:
+                resp['contrasena_temporal'] = contrasena_generada
+            return jsonify(resp), 201
+        except oracledb.Error as e:
+            conexion.rollback()
+            log_exc("Error API crear cliente", e)
+            return jsonify({'success': False, 'message': str(e)}), 500
 
 # ---------------------------
 # Administradores (listado)
@@ -689,7 +829,7 @@ def estadisticas():
                     SUM(CASE WHEN estado = 'reservado' THEN 1 ELSE 0 END) as reservados
                 FROM lugares_estacionamiento
             """)
-            row = cursor.fetchone() or (0,0,0,0)
+            row = cursor.fetchone() or (0, 0, 0, 0)
             total_lugares, ocupados, libres, reservados = row
 
             # Tiempo promedio
@@ -1023,3 +1163,5 @@ def api_tarifas():
         except oracledb.Error as e:
             log_exc("Error api tarifas", e)
             return jsonify({'success': False, 'message': str(e)}), 500
+
+# --- FIN DEL ARCHIVO ---
