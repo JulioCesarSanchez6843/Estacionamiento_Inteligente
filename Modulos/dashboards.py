@@ -7,7 +7,6 @@ from datetime import datetime
 
 dashboards_bp = Blueprint('dashboards', __name__)
 
-# ---------------- Helpers / Generadores de ejemplo ----------------
 
 def _generate_sample_lugares():
     """Genera datos de ejemplo cuando la BD está vacía (reutilizable)."""
@@ -83,8 +82,9 @@ def cargar_lugares_por_zona():
     if not conexion:
         return {}
 
-    cursor = conexion.cursor()
+    cursor = None
     try:
+        cursor = conexion.cursor()
         cursor.execute("""
             SELECT numero_lugar, estado, tipo_lugar, zona, tarifa_hora, reservado_para
             FROM lugares_estacionamiento
@@ -101,7 +101,6 @@ def cargar_lugares_por_zona():
         """)
         rows = cursor.fetchall()
         if not rows:
-            # indicar que no hay datos en BD para que la capa superior genere ejemplos
             return {}
 
         lugares_por_zona = {}
@@ -120,11 +119,22 @@ def cargar_lugares_por_zona():
         return lugares_por_zona
 
     except oracledb.Error as e:
-        print(f"Error cargando estacionamiento desde BD: {e}")
+        current_app = None
+        try:
+            from flask import current_app as _cap
+            current_app = _cap
+        except Exception:
+            pass
+        if current_app:
+            current_app.logger.error(f"[DASHBOARDS] Error cargando estacionamiento desde BD: {e}")
         return {}
     finally:
-        cursor.close()
-        conexion.close()
+        try:
+            if cursor:
+                cursor.close()
+            conexion.close()
+        except Exception:
+            pass
 
 
 def organizar_en_filas(lugares, lugares_por_fila=10):
@@ -172,8 +182,9 @@ def obtener_reserva_activa_cliente(id_cliente):
     conexion = obtener_conexion()
     if not conexion:
         return None
-    cursor = conexion.cursor()
+    cursor = None
     try:
+        cursor = conexion.cursor()
         cursor.execute("""
             SELECT r.id_reserva, r.id_lugar, l.numero_lugar, l.zona, l.tarifa_hora,
                    r.fecha_reserva, r.hora_expiracion, r.estado
@@ -200,11 +211,15 @@ def obtener_reserva_activa_cliente(id_cliente):
         print(f"Error obteniendo reserva activa: {e}")
         return None
     finally:
-        cursor.close()
-        conexion.close()
+        try:
+            if cursor:
+                cursor.close()
+            conexion.close()
+        except Exception:
+            pass
 
 
-# ---------------- Routes (los que solicitaste) ----------------
+# ---------------- Routes ----------------
 
 @dashboards_bp.route('/dashboard_admin')
 def dashboard_admin():
@@ -220,7 +235,6 @@ def dashboard_admin():
     if not lugares_por_zona:
         lugares_por_zona = _generate_sample_lugares()
 
-    # Organizar zonas en filas
     zonas_organizadas = {}
     for zona, lugares in lugares_por_zona.items():
         filas_por = 10
@@ -245,9 +259,9 @@ def dashboard_admin():
                                zonas_organizadas=zonas_organizadas,
                                estadisticas_zonas=estadisticas_zonas)
 
-    cursor = conexion.cursor()
+    cursor = None
     try:
-        # registros activos
+        cursor = conexion.cursor()
         cursor.execute("""
             SELECT r.id_registro, c.nombre, c.correo_electronico,
                    r.placa_vehiculo, r.tipo_vehiculo,
@@ -277,7 +291,6 @@ def dashboard_admin():
                 'observaciones': row[11] or ''
             })
 
-        # conteo lugares
         cursor.execute("""
             SELECT COUNT(*),
                    SUM(CASE WHEN estado = 'libre' THEN 1 ELSE 0 END),
@@ -321,11 +334,14 @@ def dashboard_admin():
                                zonas_organizadas=zonas_organizadas,
                                estadisticas_zonas=estadisticas_zonas)
     finally:
-        cursor.close()
-        conexion.close()
+        try:
+            if cursor:
+                cursor.close()
+            conexion.close()
+        except Exception:
+            pass
 
 
-# -------- Cliente: incluye motos dentro de su vista --------
 @dashboards_bp.route('/dashboard_cliente')
 def dashboard_cliente():
     """Dashboard para clientes regulares (incluye Zona Motos)."""
@@ -341,7 +357,6 @@ def dashboard_cliente():
     if not lugares_por_zona:
         lugares_por_zona = _generate_sample_lugares()
 
-    # preparar listas que espera la plantilla
     datos_generales = []
     datos_discapacitados = []
     datos_motos = []
@@ -362,36 +377,30 @@ def dashboard_cliente():
             'tiempo_restante': 15 if (es_mi_reserva and allow_reserve) else 0
         }
 
-    # General
     if 'General' in lugares_por_zona:
         for lugar in lugares_por_zona['General']:
             es_mi_reserva = (str(lugar['numero']) == str(lugar_reservado))
             datos_generales.append(formatear_lugar(lugar, es_mi_reserva, allow_reserve=True))
 
-    # Discapacitados (mostrar pero clientes regulares generalmente no reservan aquí)
     if 'Discapacitados' in lugares_por_zona:
         for lugar in lugares_por_zona['Discapacitados']:
             datos_discapacitados.append(formatear_lugar(lugar, False, allow_reserve=False))
 
-    # Motos (incluidas en la vista del cliente)
     if 'Motos' in lugares_por_zona:
         for lugar in lugares_por_zona['Motos']:
             es_mi_reserva = (str(lugar['numero']) == str(lugar_reservado))
             datos_motos.append(formatear_lugar(lugar, es_mi_reserva, allow_reserve=True))
 
-    # Preferente (mostrar, pero no priorizado para cliente regular)
     if 'Preferente' in lugares_por_zona:
         for lugar in lugares_por_zona['Preferente']:
             datos_preferentes.append(formatear_lugar(lugar, False, allow_reserve=False))
 
-    # Camiones (mostrar)
     if 'Camiones Carga' in lugares_por_zona:
         for lugar in lugares_por_zona['Camiones Carga']:
             datos_camiones.append(formatear_lugar(lugar, False, allow_reserve=False))
 
     horario_abierto = verificar_horario_apertura()
 
-    # <-- Cambiado: ahora la plantilla está en templates/usuarios/
     return render_template(
         'usuarios/dashboard_cliente.html',
         nombre=nombre_cliente,
@@ -405,25 +414,23 @@ def dashboard_cliente():
     )
 
 
-# -------- Preferente: incluye discapacitados y camiones --------
 @dashboards_bp.route('/dashboard_preferente')
 def dashboard_preferente():
-    """Dashboard para clientes preferentes (prioridad en Preferente; muestra Discapacitados y Camiones)."""
+    """Dashboard para clientes preferentes (solo Preferente y Camiones si están autorizados)."""
     if 'rol' not in session or session['rol'] != 'preferente':
         flash('Acceso denegado. Solo clientes preferentes pueden acceder.', 'danger')
         return redirect(url_for('auth.inicio'))
 
     id_cliente = session.get('id_cliente')
     nombre_cliente = session.get('nombre', 'Cliente Preferente')
+
     info_cliente = obtener_info_cliente(id_cliente) or {'tipo_cliente': 'preferente', 'placa': 'No registrada', 'tipo_vehiculo': 'Auto'}
+    autoriza_camiones = bool(info_cliente.get('autoriza_camiones', False))
 
     lugares_por_zona = cargar_lugares_por_zona()
     if not lugares_por_zona:
         lugares_por_zona = _generate_sample_lugares()
 
-    datos_generales = []
-    datos_discapacitados = []
-    datos_motos = []
     datos_preferentes = []
     datos_camiones = []
 
@@ -441,52 +448,29 @@ def dashboard_preferente():
             'tiempo_restante': 15 if (es_mi_reserva and allow_reserve) else 0
         }
 
-    # Preferente (prioridad)
     if 'Preferente' in lugares_por_zona:
         for lugar in lugares_por_zona['Preferente']:
             es_mi_reserva = (str(lugar['numero']) == str(lugar_reservado))
             datos_preferentes.append(formatear_lugar(lugar, es_mi_reserva, allow_reserve=True))
 
-    # General (disponible también)
-    if 'General' in lugares_por_zona:
-        for lugar in lugares_por_zona['General']:
-            es_mi_reserva = (str(lugar['numero']) == str(lugar_reservado))
-            datos_generales.append(formatear_lugar(lugar, es_mi_reserva, allow_reserve=True))
-
-    # Discapacitados (preferentes pueden ver y reservar donde aplique)
-    if 'Discapacitados' in lugares_por_zona:
-        for lugar in lugares_por_zona['Discapacitados']:
-            es_mi_reserva = (str(lugar['numero']) == str(lugar_reservado))
-            datos_discapacitados.append(formatear_lugar(lugar, es_mi_reserva, allow_reserve=True))
-
-    # Motos (mostrar)
-    if 'Motos' in lugares_por_zona:
-        for lugar in lugares_por_zona['Motos']:
-            datos_motos.append(formatear_lugar(lugar, False, allow_reserve=False))
-
-    # Camiones (preferentes pueden tener acceso/mostrar/ reservar si aplica)
     if 'Camiones Carga' in lugares_por_zona:
         for lugar in lugares_por_zona['Camiones Carga']:
             es_mi_reserva = (str(lugar['numero']) == str(lugar_reservado))
-            datos_camiones.append(formatear_lugar(lugar, es_mi_reserva, allow_reserve=True))
+            datos_camiones.append(formatear_lugar(lugar, es_mi_reserva, allow_reserve=autoriza_camiones))
 
     horario_abierto = verificar_horario_apertura()
 
-    # <-- Cambiado: plantilla en templates/usuarios/
     return render_template(
         'usuarios/dashboard_preferente.html',
         nombre=nombre_cliente,
         cliente_info=info_cliente,
-        datos_generales=datos_generales,
-        datos_discapacitados=datos_discapacitados,
-        datos_motos=datos_motos,
         datos_preferentes=datos_preferentes,
         datos_camiones=datos_camiones,
+        autoriza_camiones=autoriza_camiones,
         horario_abierto=horario_abierto
     )
 
 
-# -------- Invitado: solo puede reservar en General (reglas en front-end) --------
 @dashboards_bp.route('/dashboard_invitado')
 def dashboard_invitado():
     """Dashboard para invitados temporales."""
@@ -514,7 +498,7 @@ def dashboard_invitado():
             'tipo': lugar_dict['tipo'],
             'zona': lugar_dict['zona'],
             'tarifa': lugar_dict['tarifa'],
-            'es_mi_reserva': False,  # invitados no tienen reserva persistente
+            'es_mi_reserva': False,
             'tiempo_restante': 0
         }
 
@@ -540,7 +524,6 @@ def dashboard_invitado():
 
     horario_abierto = verificar_horario_apertura()
 
-    # <-- Cambiado: plantilla en templates/usuarios/
     return render_template(
         'usuarios/dashboard_invitado.html',
         nombre=nombre_invitado,
@@ -554,7 +537,7 @@ def dashboard_invitado():
     )
 
 
-# ---------------- API endpoints (mantengo) ----------------
+# ---------------- API endpoints ----------------
 
 @dashboards_bp.route('/actualizar_estado_lugar/<numero_lugar>/<estado>')
 def actualizar_estado_lugar(numero_lugar, estado):
@@ -569,8 +552,9 @@ def actualizar_estado_lugar(numero_lugar, estado):
     if not conexion:
         return jsonify({'success': False, 'error': 'Error de conexión'}), 500
 
-    cursor = conexion.cursor()
+    cursor = None
     try:
+        cursor = conexion.cursor()
         cursor.execute("""
             UPDATE lugares_estacionamiento
             SET estado = :estado
@@ -579,12 +563,20 @@ def actualizar_estado_lugar(numero_lugar, estado):
         conexion.commit()
         return jsonify({'success': True, 'message': f'Estado actualizado a {estado}'}), 200
     except Exception as e:
-        conexion.rollback()
+        if cursor:
+            try:
+                conexion.rollback()
+            except Exception:
+                pass
         print(f"Error actualizando estado: {e}")
         return jsonify({'success': False, 'error': str(e)}), 500
     finally:
-        cursor.close()
-        conexion.close()
+        try:
+            if cursor:
+                cursor.close()
+            conexion.close()
+        except Exception:
+            pass
 
 
 @dashboards_bp.route('/obtener_info_lugar/<numero_lugar>')
@@ -597,8 +589,9 @@ def obtener_info_lugar(numero_lugar):
     if not conexion:
         return jsonify({'success': False, 'error': 'Error de conexión'}), 500
 
-    cursor = conexion.cursor()
+    cursor = None
     try:
+        cursor = conexion.cursor()
         cursor.execute("""
             SELECT numero_lugar, estado, tipo_lugar, zona, tarifa_hora, reservado_para
             FROM lugares_estacionamiento
@@ -642,8 +635,12 @@ def obtener_info_lugar(numero_lugar):
         print(f"Error obteniendo información: {e}")
         return jsonify({'success': False, 'error': str(e)}), 500
     finally:
-        cursor.close()
-        conexion.close()
+        try:
+            if cursor:
+                cursor.close()
+            conexion.close()
+        except Exception:
+            pass
 
 
 @dashboards_bp.route('/obtener_estadisticas_tiempo_real')
@@ -656,8 +653,9 @@ def obtener_estadisticas_tiempo_real():
     if not conexion:
         return jsonify({'success': False, 'error': 'Error de conexión'}), 500
 
-    cursor = conexion.cursor()
+    cursor = None
     try:
+        cursor = conexion.cursor()
         cursor.execute("""
             SELECT COUNT(*),
                    SUM(CASE WHEN estado = 'libre' THEN 1 ELSE 0 END),
@@ -691,5 +689,9 @@ def obtener_estadisticas_tiempo_real():
         print(f"Error obteniendo estadísticas: {e}")
         return jsonify({'success': False, 'error': str(e)}), 500
     finally:
-        cursor.close()
-        conexion.close()
+        try:
+            if cursor:
+                cursor.close()
+            conexion.close()
+        except Exception:
+            pass
