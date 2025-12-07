@@ -41,7 +41,7 @@
         border-bottom: 3px solid var(--azul-borde) !important;
         display: flex;
         align-items: center;
-        padding: 15px 30px; /* Cambiado a 15px 30px como admin */
+        padding: 14px 22px;
       }
 
       .header-left { width: 200px; /* contenedor vacío para mantener maquetación */ }
@@ -50,9 +50,9 @@
       header h1 {
         flex: 1;
         text-align: center;
-        color: white !important; /* Cambiado a white como admin */
+        color: var(--texto-blanco) !important;
         margin: 0;
-        font-size: 24px; /* Cambiado a 24px como admin */
+        font-size: 20px;
         font-family: 'Montserrat', sans-serif;
         font-weight: 700;
       }
@@ -66,7 +66,7 @@
       }
 
       .usuario-info { margin-right: 8px; text-align: right; }
-      .bienvenida { color: white; margin: 0; font-size: 14px; }
+      .bienvenida { color: var(--texto-blanco); margin: 0; font-size: 14px; }
 
       /* Botón principal del dropdown (estética coherente con admin, pero sin iconos innecesarios) */
       .logout-btn, .dropbtn {
@@ -125,30 +125,18 @@
       footer.footer {
         margin-top: auto;
         background-color: var(--azul-oscuro);
-        color: white;
+        color: var(--texto-blanco);
         border-top: 3px solid var(--azul-borde);
         padding: 16px 0;
         text-align: center;
       }
-      .footer-bottom { 
-        padding: 8px; 
-        color: #eaf3ff; /* Cambiado a #eaf3ff como admin */
-        font-size: 0.9rem; 
-      }
+      .footer-bottom { padding: 8px; color: rgba(234,243,255,0.95); font-size: 0.9rem; }
 
       /* Responsive */
       @media (max-width: 720px) {
-        header { 
-          flex-direction: column; 
-          gap: 10px; /* Cambiado a 10px como admin */
-          text-align: center; 
-          padding: 14px; /* Cambiado a 14px como admin */
-        }
+        header { flex-direction: column; gap:8px; padding: 12px; text-align:center; }
         .header-left, .usuario-sesion { width: 100%; justify-content:center; }
-        header h1 { 
-          font-size: 1.1rem; /* Ajustado para responsive */
-          order: 2; 
-        }
+        header h1 { font-size: 1.05rem; order: 2; }
         .usuario-sesion { order: 3; }
         main.main-container { padding: 12px; margin: 12px; }
       }
@@ -168,7 +156,7 @@
       </div>
 
       <div class="dropdown" id="user-dropdown">
-        <button id="dropdown-btn" class="logout-btn dropbtn" aria-haspopup="true" aria-expanded="false">Opciones ▼</button>
+        <button id="dropdown-btn" class="dropbtn" aria-haspopup="true" aria-expanded="false">Opciones ▾</button>
 
         <nav id="dropdown-content" class="dropdown-content" role="menu" aria-hidden="true">
           {# Los enlaces que pediste: Estacionamiento (principal), Tarifas, Mi perfil, Cerrar sesión #}
@@ -192,34 +180,44 @@
     <div class="footer-bottom">
       <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
       <p>Desarrollado para el curso de Tecnologías de la Información II</p>
-      <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
+      <p>Por: Julio César Sánchez Méndez y Jesus Elian Peralta Chave<</p>
     </div>
   </footer>
   <!-- /FOOTER -->
 
-  <!-- JS global -->
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-
   <!-- JS común: toggle dropdown (compatible con scripts existentes que esperan ids dropdown-btn / dropdown-content) -->
   <script>
-    // Toggle del dropdown compartido (igual comportamiento que tenías)
-    document.addEventListener('click', function(event) {
-        const dropdown = document.getElementById('dropdown-content');
-        const dropdownBtn = document.getElementById('dropdown-btn');
-        if (!dropdown || !dropdownBtn) return;
+    (function(){
+      const btn = document.getElementById('dropdown-btn');
+      const menu = document.getElementById('dropdown-content');
+      if (!btn || !menu) return;
 
-        if (dropdownBtn.contains(event.target)) {
-            event.stopPropagation();
-            dropdown.classList.toggle('show');
-            dropdown.setAttribute('aria-hidden', String(!dropdown.classList.contains('show')));
-            return;
-        }
+      function openMenu(){
+        menu.classList.add('show');
+        menu.setAttribute('aria-hidden','false');
+        btn.setAttribute('aria-expanded','true');
+      }
+      function closeMenu(){
+        menu.classList.remove('show');
+        menu.setAttribute('aria-hidden','true');
+        btn.setAttribute('aria-expanded','false');
+      }
 
-        if (!dropdown.contains(event.target)) {
-            dropdown.classList.remove('show');
-            dropdown.setAttribute('aria-hidden', 'true');
-        }
-    });
+      btn.addEventListener('click', function(e){
+        e.stopPropagation();
+        if (menu.classList.contains('show')) closeMenu(); else openMenu();
+      });
+
+      // cerrar si se hace clic fuera
+      document.addEventListener('click', function(e){
+        if (!btn.contains(e.target) && !menu.contains(e.target)) closeMenu();
+      });
+
+      // cerrar con Escape
+      document.addEventListener('keydown', function(e){
+        if (e.key === 'Escape') closeMenu();
+      });
+    })();
   </script>
 
   {% block scripts %}{% endblock %}

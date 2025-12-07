@@ -1,5 +1,5 @@
 # Modulos/dashboards.py
-from flask import Blueprint, render_template, session, redirect, url_for, flash, jsonify, request
+from flask import Blueprint, render_template, session, redirect, url_for, flash, jsonify, request, current_app
 from database.conexion import obtener_conexion
 from utils.helpers import obtener_estadisticas_rapidas, obtener_info_cliente, verificar_horario_apertura
 import oracledb
@@ -119,14 +119,10 @@ def cargar_lugares_por_zona():
         return lugares_por_zona
 
     except oracledb.Error as e:
-        current_app = None
         try:
-            from flask import current_app as _cap
-            current_app = _cap
-        except Exception:
-            pass
-        if current_app:
             current_app.logger.error(f"[DASHBOARDS] Error cargando estacionamiento desde BD: {e}")
+        except Exception:
+            print(f"[DASHBOARDS] Error cargando estacionamiento desde BD: {e}")
         return {}
     finally:
         try:
@@ -208,7 +204,10 @@ def obtener_reserva_activa_cliente(id_cliente):
             }
         return None
     except oracledb.Error as e:
-        print(f"Error obteniendo reserva activa: {e}")
+        try:
+            current_app.logger.error(f"[DASHBOARDS] Error obteniendo reserva activa: {e}")
+        except Exception:
+            print(f"Error obteniendo reserva activa: {e}")
         return None
     finally:
         try:
@@ -322,7 +321,7 @@ def dashboard_admin():
                                estadisticas_zonas=estadisticas_zonas)
 
     except Exception as e:
-        print(f"Error en dashboard_admin: {e}")
+        current_app.logger.error(f"Error en dashboard_admin: {e}")
         flash(f'Error al cargar datos: {e}', 'danger')
         return render_template('administrador/dashboard_admin.html',
                                estadisticas=estadisticas,
@@ -352,6 +351,17 @@ def dashboard_cliente():
     id_cliente = session.get('id_cliente')
     nombre_cliente = session.get('nombre', 'Cliente')
     info_cliente = obtener_info_cliente(id_cliente) or {'tipo_cliente': 'regular', 'placa': 'No registrada', 'tipo_vehiculo': 'Auto'}
+
+    # Construimos un objeto cliente que las plantillas esperan (nombre, correo_electronico, telefono, placa_vehiculo, tipo_vehiculo, tipo_cliente, fecha_registro)
+    cliente = {
+        'nombre': nombre_cliente,
+        'correo_electronico': info_cliente.get('correo') or info_cliente.get('correo_electronico', ''),
+        'telefono': info_cliente.get('telefono', ''),
+        'placa_vehiculo': info_cliente.get('placa') or info_cliente.get('placa_vehiculo', ''),
+        'tipo_vehiculo': info_cliente.get('tipo_vehiculo', 'auto'),
+        'tipo_cliente': info_cliente.get('tipo_cliente', 'regular'),
+        'fecha_registro': info_cliente.get('fecha_registro', '')
+    }
 
     lugares_por_zona = cargar_lugares_por_zona()
     if not lugares_por_zona:
@@ -404,6 +414,7 @@ def dashboard_cliente():
     return render_template(
         'usuarios/dashboard_cliente.html',
         nombre=nombre_cliente,
+        cliente=cliente,
         cliente_info=info_cliente,
         datos_generales=datos_generales,
         datos_discapacitados=datos_discapacitados,
@@ -426,6 +437,16 @@ def dashboard_preferente():
 
     info_cliente = obtener_info_cliente(id_cliente) or {'tipo_cliente': 'preferente', 'placa': 'No registrada', 'tipo_vehiculo': 'Auto'}
     autoriza_camiones = bool(info_cliente.get('autoriza_camiones', False))
+
+    cliente = {
+        'nombre': nombre_cliente,
+        'correo_electronico': info_cliente.get('correo') or info_cliente.get('correo_electronico', ''),
+        'telefono': info_cliente.get('telefono', ''),
+        'placa_vehiculo': info_cliente.get('placa') or info_cliente.get('placa_vehiculo', ''),
+        'tipo_vehiculo': info_cliente.get('tipo_vehiculo', 'auto'),
+        'tipo_cliente': info_cliente.get('tipo_cliente', 'preferente'),
+        'fecha_registro': info_cliente.get('fecha_registro', '')
+    }
 
     lugares_por_zona = cargar_lugares_por_zona()
     if not lugares_por_zona:
@@ -463,10 +484,71 @@ def dashboard_preferente():
     return render_template(
         'usuarios/dashboard_preferente.html',
         nombre=nombre_cliente,
+        cliente=cliente,
         cliente_info=info_cliente,
         datos_preferentes=datos_preferentes,
         datos_camiones=datos_camiones,
         autoriza_camiones=autoriza_camiones,
+        horario_abierto=horario_abierto
+    )
+
+
+@dashboards_bp.route('/dashboard_discapacitado')
+def dashboard_discapacitado():
+    """Dashboard específico para clientes con discapacidad — sólo muestra los cajones Discapacitados."""
+    if 'rol' not in session or session['rol'] != 'discapacitado':
+        flash('Acceso denegado. Solo clientes con discapacidad pueden acceder.', 'danger')
+        return redirect(url_for('auth.inicio'))
+
+    id_cliente = session.get('id_cliente')
+    nombre_cliente = session.get('nombre', 'Cliente Discapacitado')
+
+    info_cliente = obtener_info_cliente(id_cliente) or {'tipo_cliente': 'discapacitado', 'placa': 'No registrada', 'tipo_vehiculo': 'Auto'}
+
+    cliente = {
+        'nombre': nombre_cliente,
+        'correo_electronico': info_cliente.get('correo') or info_cliente.get('correo_electronico', ''),
+        'telefono': info_cliente.get('telefono', ''),
+        'placa_vehiculo': info_cliente.get('placa') or info_cliente.get('placa_vehiculo', ''),
+        'tipo_vehiculo': info_cliente.get('tipo_vehiculo', 'auto'),
+        'tipo_cliente': info_cliente.get('tipo_cliente', 'discapacitado'),
+        'fecha_registro': info_cliente.get('fecha_registro', '')
+    }
+
+    lugares_por_zona = cargar_lugares_por_zona()
+    if not lugares_por_zona:
+        lugares_por_zona = _generate_sample_lugares()
+
+    datos_discapacitados = []
+
+    reserva_activa = obtener_reserva_activa_cliente(id_cliente)
+    lugar_reservado = reserva_activa['numero_lugar'] if reserva_activa else None
+
+    def formatear_lugar(lugar_dict, es_mi_reserva=False, allow_reserve=True):
+        return {
+            'numero': lugar_dict['numero'],
+            'estado': lugar_dict['estado'],
+            'tipo': lugar_dict['tipo'],
+            'zona': lugar_dict['zona'],
+            'tarifa': lugar_dict['tarifa'],
+            'es_mi_reserva': es_mi_reserva if allow_reserve else False,
+            'tiempo_restante': 15 if (es_mi_reserva and allow_reserve) else 0
+        }
+
+    if 'Discapacitados' in lugares_por_zona:
+        for lugar in lugares_por_zona['Discapacitados']:
+            es_mi_reserva = (str(lugar['numero']) == str(lugar_reservado))
+            # Para discapacitados permitimos reservar (allow_reserve=True)
+            datos_discapacitados.append(formatear_lugar(lugar, es_mi_reserva, allow_reserve=True))
+
+    horario_abierto = verificar_horario_apertura()
+
+    return render_template(
+        'usuarios/dashboard_discapacitado.html',
+        nombre=nombre_cliente,
+        cliente=cliente,
+        cliente_info=info_cliente,
+        datos_discapacitados=datos_discapacitados,
         horario_abierto=horario_abierto
     )
 
@@ -563,12 +645,11 @@ def actualizar_estado_lugar(numero_lugar, estado):
         conexion.commit()
         return jsonify({'success': True, 'message': f'Estado actualizado a {estado}'}), 200
     except Exception as e:
-        if cursor:
-            try:
-                conexion.rollback()
-            except Exception:
-                pass
-        print(f"Error actualizando estado: {e}")
+        try:
+            conexion.rollback()
+        except Exception:
+            pass
+        current_app.logger.error(f"Error actualizando estado: {e}")
         return jsonify({'success': False, 'error': str(e)}), 500
     finally:
         try:
@@ -632,7 +713,7 @@ def obtener_info_lugar(numero_lugar):
 
         return jsonify({'success': True, 'lugar': info_lugar}), 200
     except Exception as e:
-        print(f"Error obteniendo información: {e}")
+        current_app.logger.error(f"Error obteniendo información: {e}")
         return jsonify({'success': False, 'error': str(e)}), 500
     finally:
         try:
@@ -686,7 +767,7 @@ def obtener_estadisticas_tiempo_real():
         }
         return jsonify({'success': True, 'estadisticas': estadisticas}), 200
     except Exception as e:
-        print(f"Error obteniendo estadísticas: {e}")
+        current_app.logger.error(f"Error obteniendo estadísticas: {e}")
         return jsonify({'success': False, 'error': str(e)}), 500
     finally:
         try:

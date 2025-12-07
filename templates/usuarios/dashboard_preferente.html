@@ -13,59 +13,293 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 
     <style>
-        /* --- estilos (resumidos y coherentes con tu diseño) --- */
-        :root { --azul-oscuro:#1a4b8c; --amarillo:#f1c40f; --amarillo-osc:#f39c12; }
+        /* --- Estilos generales --- */
+        :root {
+            --azul-oscuro: #1a4b8c;
+            --azul-borde: #2c6ab1;
+            --amarillo: #f1c40f;
+            --amarillo-osc: #f39c12;
+            --texto-blanco: #ffffff;
+            --texto-oscuro: #1a1a1a;
+        }
 
-        html,body{margin:0;font-family:'Roboto',sans-serif;background:#f4f6f8;color:#2c3e50;}
-        header{background:var(--azul-oscuro);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px}
-        .header-left{width:160px}
-        .logo{height:40px;display:inline-block}
-        header h1{flex:1;text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;margin:0;font-size:18px}
-        .usuario-sesion{width:260px;display:flex;justify-content:flex-end;align-items:center;gap:10px}
-        .bienvenida{margin:0;color:#fff;font-size:14px}
-        .logout-btn,.dropbtn{background:var(--amarillo);border:1px solid var(--amarillo-osc);color:#111;padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:700}
-        .dropdown{position:relative}
-        .dropdown-content{display:none;position:absolute;right:0;background:#fff;min-width:200px;box-shadow:0 8px 16px rgba(0,0,0,0.18);z-index:1000;border-radius:6px;overflow:hidden}
-        .dropdown-content a{display:block;padding:10px 14px;color:#333;text-decoration:none;border-bottom:1px solid #eee}
-        .dropdown-content a:hover{background:#f7fbff;color:var(--azul-oscuro)}
-        main.main-container{max-width:1150px;margin:18px auto;padding:18px;box-sizing:border-box}
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background: #f4f6f8;
+            color: #2c3e50;
+            display: flex;
+            flex-direction: column;
+        }
 
-        /* Preferente specific */
-        .info-preferente{background:#fff;border-radius:10px;padding:18px;box-shadow:0 4px 8px rgba(0,0,0,0.06);border-left:5px solid #9b59b6;margin-bottom:18px}
-        .beneficios-preferente{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-        .beneficio-item{background:#f8f9fa;padding:10px;border-radius:6px;border-left:3px solid #9b59b6}
-        .leyenda-lugares{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;background:#ecf0f1;padding:10px;border-radius:6px;margin-bottom:18px}
-        .cuadro-leyenda{width:18px;height:18px;border-radius:4px;display:inline-block}
-        .libre{background:#27ae60}.ocupado{background:#e74c3c}.reservado{background:#f39c12}.preferente{background:#9b59b6}.discapacitado{background:#3498db}.motos{background:#16a085}.camiones{background:#8e44ad}
+        /* Header similar al layout general - SIN IMÁGENES */
+        header {
+            background-color: var(--azul-oscuro) !important;
+            border-bottom: 3px solid var(--azul-borde) !important;
+            display: flex;
+            align-items: center;
+            padding: 14px 22px;
+        }
 
-        .mapa-estacionamiento{background:#fff;padding:14px;border-radius:10px;border:1px solid #e6e6e6}
-        .zona-contenedor{margin-bottom:18px;padding:12px;background:#fff;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.04)}
-        .zona-titulo{font-weight:700;margin-bottom:8px;color:#2c3e50}
-        .fila-lugares{display:flex;flex-wrap:wrap;gap:8px}
-        .lugar{width:60px;height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;cursor:pointer;position:relative}
-        .lugar.libre{background:#27ae60}.lugar.ocupado{background:#e74c3c;opacity:0.75;cursor:not-allowed}.lugar.reservado{background:#f39c12}
-        .lugar.preferente{border:3px solid #9b59b6}.lugar.camiones{border:3px solid #8e44ad}
-        .lugar.mi-reserva::after{content:"★";position:absolute;top:-6px;right:-6px;background:#f39c12;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:12px}
+        .header-left {
+            width: 50px; /* espacio mínimo para alineación */
+        }
+
+        header h1 {
+            flex: 1;
+            text-align: center;
+            color: var(--texto-blanco) !important;
+            margin: 0;
+            font-size: 20px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+        }
+
+        .usuario-sesion {
+            width: 260px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .usuario-info {
+            margin-right: 8px;
+            text-align: right;
+        }
+
+        .bienvenida {
+            color: var(--texto-blanco);
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* Botón principal del dropdown */
+        .logout-btn, .dropbtn {
+            background-color: var(--amarillo) !important;
+            border: 1px solid var(--amarillo-osc) !important;
+            color: var(--texto-oscuro);
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .logout-btn:hover, .dropbtn:hover {
+            background-color: var(--amarillo-osc) !important;
+            color: #fff;
+        }
+
+        /* Dropdown */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.18);
+            z-index: 1000;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            overflow: hidden;
+        }
+
+        .dropdown-content.show {
+            display: block;
+        }
+
+        .dropdown-content a {
+            color: #333;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            border-bottom: 1px solid #f2f4f7;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f7fbff;
+            color: var(--azul-oscuro);
+        }
+
+        .dropdown-content a:last-child {
+            border-bottom: none;
+        }
+
+        /* Main container */
+        main.main-container {
+            padding: 18px;
+            max-width: 1150px;
+            margin: 18px auto;
+            box-sizing: border-box;
+            width: 100%;
+            flex: 1;
+        }
+
+        /* Footer igual al layout general */
+        footer.footer {
+            margin-top: auto;
+            background-color: var(--azul-oscuro);
+            color: var(--texto-blanco);
+            border-top: 3px solid var(--azul-borde);
+            padding: 16px 0;
+            text-align: center;
+        }
+
+        .footer-bottom {
+            padding: 8px;
+            color: rgba(234,243,255,0.95);
+            font-size: 0.9rem;
+        }
+
+        /* Estilos específicos del dashboard preferente */
+        .leyenda-lugares {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: #ecf0f1;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+        }
+
+        .cuadro-leyenda {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .libre { background: #27ae60; }
+        .ocupado { background: #e74c3c; }
+        .reservado { background: #f39c12; }
+
+        .mapa-estacionamiento {
+            background: #fff;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid #e6e6e6;
+        }
+
+        .zona-contenedor {
+            margin-bottom: 18px;
+            padding: 12px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+
+        .zona-titulo {
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .fila-lugares {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .lugar {
+            width: 60px;
+            height: 40px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #fff;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .lugar.libre { background: #27ae60; }
+        .lugar.ocupado { background: #e74c3c; opacity: 0.75; cursor: not-allowed; }
+        .lugar.reservado { background: #f39c12; }
+
+        .lugar.preferente { border: 3px solid #9b59b6; }
+        .lugar.camiones { border: 3px solid #8e44ad; }
+
+        .lugar.mi-reserva::after {
+            content: "★";
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #f39c12;
+            color: #fff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
 
         /* Modal basic */
-        .modal{display:none;position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.4);align-items:center;justify-content:center;z-index:1200}
-        .modal .modal-content{background:#fff;padding:16px;border-radius:8px;max-width:520px;width:95%}
-        .close-btn{float:right;cursor:pointer;font-size:18px;padding:6px}
+        .modal {
+            display: none;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            align-items: center;
+            justify-content: center;
+            z-index: 1200;
+        }
 
-        footer.footer{background:var(--azul-oscuro);color:#fff;padding:18px;text-align:center;border-top:3px solid #2c6ab1;margin-top:18px}
-        @media(max-width:780px){ .lugar{width:50px;height:36px;font-size:12px} header h1{font-size:15px} }
+        .modal .modal-content {
+            background: #fff;
+            padding: 16px;
+            border-radius: 8px;
+            max-width: 520px;
+            width: 95%;
+        }
+
+        .close-btn {
+            float: right;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 6px;
+        }
+
+        @media (max-width: 780px) {
+            .lugar { width: 50px; height: 36px; font-size: 12px; }
+            header h1 { font-size: 15px; }
+        }
+
+        @media (max-width: 720px) {
+            header { flex-direction: column; gap:8px; padding: 12px; text-align:center; }
+            .header-left, .usuario-sesion { width: 100%; justify-content:center; }
+            .header-left { display: none; } /* En móviles no es necesario */
+            header h1 { font-size: 1.05rem; order: 1; }
+            .usuario-sesion { order: 2; }
+            main.main-container { padding: 12px; margin: 12px; }
+        }
     </style>
 </head>
 <body>
 
 <header role="banner">
     <div class="header-left" aria-hidden="true">
-        <img src="{{ url_for('static', filename='imagenes/plaza_mayor_logo.png') }}" alt="Plaza Mayor" class="logo" />
+        <!-- Sin imagen - solo texto -->
     </div>
 
     <h1>Centro Comercial Plaza Mayor — Panel Preferente</h1>
 
-    <div class="usuario-sesion" role="navigation">
+    <div class="usuario-sesion" role="navigation" aria-label="Opciones de usuario">
         <div class="usuario-info">
             <p class="bienvenida">Bienvenido, <strong>{{ nombre }}</strong></p>
         </div>
@@ -73,33 +307,20 @@
         <div class="dropdown" id="user-dropdown">
             <button id="dropdown-btn" class="dropbtn" aria-haspopup="true" aria-expanded="false">Opciones ▾</button>
             <nav id="dropdown-content" class="dropdown-content" role="menu" aria-hidden="true">
-                <!-- Sólo las opciones que solicitaste: Mi perfil, Estacionamiento (este dash), Cerrar sesión -->
-                <a href="#" id="abrir-perfil"><i class="fa fa-user" style="margin-right:8px;"></i>Mi perfil</a>
-                <a href="{{ url_for('dashboards.dashboard_preferente') }}"><i class="fa fa-car" style="margin-right:8px;"></i>Estacionamiento</a>
-                <a href="{{ url_for('auth.logout') }}"><i class="fa fa-sign-out-alt" style="margin-right:8px;"></i>Cerrar sesión</a>
+                <a href="#" id="abrir-perfil">Mi perfil</a>
+                <a href="{{ url_for('dashboards.dashboard_preferente') }}">Estacionamiento</a>
+                <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
             </nav>
         </div>
     </div>
 </header>
 
 <main class="main-container" role="main">
-    <!-- Info preferente -->
-    <div class="info-preferente" role="region" aria-label="Información preferente">
-        <h3>Beneficios Cliente Preferente</h3>
-        <div class="beneficios-preferente">
-            <div class="beneficio-item"><strong>Tarifa Preferente</strong><div>$10.00 / hora (si aplica)</div></div>
-            <div class="beneficio-item"><strong>Reserva Prioritaria</strong><div>Acceso preferente a cajones reservados.</div></div>
-            <div class="beneficio-item"><strong>Descuentos</strong><div>Descuentos en tiendas participantes.</div></div>
-            <div class="beneficio-item"><strong>Vehículo</strong><div>{{ cliente_info.tipo_vehiculo|title if cliente_info.tipo_vehiculo else 'No especificado' }} — {{ cliente_info.placa_vehiculo or 'Sin placa' }}</div></div>
-        </div>
-    </div>
-
+    <!-- Leyenda -->
     <div class="leyenda-lugares" aria-hidden="false">
         <div><span class="cuadro-leyenda libre" aria-hidden="true"></span> Libre</div>
         <div><span class="cuadro-leyenda ocupado" aria-hidden="true"></span> Ocupado</div>
         <div><span class="cuadro-leyenda reservado" aria-hidden="true"></span> Reservado</div>
-        <div><span class="cuadro-leyenda preferente" aria-hidden="true"></span> Preferente</div>
-        <div><span class="cuadro-leyenda camiones" aria-hidden="true"></span> Camiones carga</div>
     </div>
 
     <!-- Mapa: SOLO ZONAS que el preferente puede usar - Preferente y Camiones -->
@@ -220,8 +441,11 @@ Reservado para: Camiones de carga">
 </div>
 
 <footer class="footer" role="contentinfo">
-    <div>© 2025 Centro Comercial Plaza Mayor — Sistema de Estacionamiento Inteligente.</div>
-    <div>Desarrollado para el curso de Tecnologías de la Información II</div>
+    <div class="footer-bottom">
+        <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
+        <p>Desarrollado para el curso de Tecnologías de la Información II</p>
+        <p>Por: Julio César Sánchez Méndez y Jesus Elian Peralta Chave<</p>
+    </div>
 </footer>
 
 <!-- Scripts -->
@@ -366,17 +590,58 @@ $(document).ready(function(){
     actualizarMapa();
     setInterval(actualizarMapa, 10000);
 
-    /* Dropdown toggle (header) */
-    $('#dropdown-btn').on('click', function(e){
-        e.stopPropagation();
-        $('#dropdown-content').toggle();
-    });
-    $(document).on('click', function(e){
-        if (!$('#user-dropdown').has(e.target).length) $('#dropdown-content').hide();
-    });
+    /* Dropdown toggle con JavaScript puro - FUNCIONA COMO TOGGLE */
+    const dropdownBtn = document.getElementById('dropdown-btn');
+    const dropdownContent = document.getElementById('dropdown-content');
+    
+    if (dropdownBtn && dropdownContent) {
+        dropdownBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isVisible = dropdownContent.classList.contains('show');
+            
+            // Cerrar todos los dropdowns primero (por si hay varios)
+            document.querySelectorAll('.dropdown-content.show').forEach(function(menu) {
+                if (menu !== dropdownContent) {
+                    menu.classList.remove('show');
+                    const btn = menu.previousElementSibling;
+                    if (btn && btn.classList.contains('dropbtn')) {
+                        btn.setAttribute('aria-expanded', 'false');
+                    }
+                }
+            });
+            
+            // Alternar el estado actual
+            if (isVisible) {
+                dropdownContent.classList.remove('show');
+                this.setAttribute('aria-expanded', 'false');
+            } else {
+                dropdownContent.classList.add('show');
+                this.setAttribute('aria-expanded', 'true');
+            }
+        });
+        
+        // Cerrar el dropdown si se hace clic fuera
+        document.addEventListener('click', function(e) {
+            if (!dropdownBtn.contains(e.target) && !dropdownContent.contains(e.target)) {
+                dropdownContent.classList.remove('show');
+                dropdownBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+        
+        // Cerrar con la tecla Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                dropdownContent.classList.remove('show');
+                dropdownBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
 
     /* Abrir modal perfil */
-    $('#abrir-perfil').on('click', function(e){ e.preventDefault(); showModal(perfilModal); });
+    $('#abrir-perfil').on('click', function(e){ 
+        e.preventDefault(); 
+        showModal(perfilModal); 
+    });
 
     /* Cancel perfil */
     $('#cancelPerfil').on('click', function(){ hideModal(perfilModal); });

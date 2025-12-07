@@ -102,6 +102,17 @@
         }
         .crear-form .submit-row { display:flex; gap:12px; justify-content:flex-end; margin-top:6px; }
 
+        /* Mensajes de error en formularios */
+        .field-error {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 4px;
+            display: none;
+        }
+        .field-error.show {
+            display: block;
+        }
+
         /* Tabla */
         .table-container { overflow-x: auto; margin-top: 6px; }
         table { width: 100%; border-collapse: collapse; margin-top: 6px; }
@@ -208,34 +219,40 @@
 
         {# Formularios (sub-menús) #}
         <div id="formPreferente" class="crear-form" role="region" aria-hidden="true" aria-labelledby="btnPreferente">
-            <form id="form-preferente" autocomplete="off">
+            <form id="form-preferente" autocomplete="off" onsubmit="return false;">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
                     <div style="flex:1; min-width:220px;">
-                        <label for="pref-nombre">Nombre completo</label>
+                        <label for="pref-nombre">Nombre completo <span style="color:red;">*</span></label>
                         <input id="pref-nombre" name="nombre" required placeholder="Ej. Proveedor S.A." />
+                        <div id="pref-nombre-error" class="field-error">Este campo es obligatorio</div>
                     </div>
                     <div style="flex:1; min-width:220px;">
-                        <label for="pref-correo">Correo electrónico</label>
+                        <label for="pref-correo">Correo electrónico <span style="color:red;">*</span></label>
                         <input id="pref-correo" name="correo" type="email" required placeholder="proveedor@ejemplo.com" />
+                        <div id="pref-correo-error" class="field-error">Ingrese un correo electrónico válido</div>
                     </div>
                     <div style="flex:1; min-width:180px;">
-                        <label for="pref-placa">Placa (opcional)</label>
-                        <input id="pref-placa" name="placa" placeholder="PRO001" />
+                        <label for="pref-placa">Placa <span style="color:red;">*</span></label>
+                        <input id="pref-placa" name="placa" required placeholder="PRO001" />
+                        <div id="pref-placa-error" class="field-error">Este campo es obligatorio</div>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col">
-                        <label for="pref-telefono">Teléfono</label>
-                        <input id="pref-telefono" name="telefono" placeholder="555-000-0000" />
+                        <label for="pref-telefono">Teléfono <span style="color:red;">*</span></label>
+                        <input id="pref-telefono" name="telefono" required placeholder="555-000-0000" />
+                        <div id="pref-telefono-error" class="field-error">Este campo es obligatorio</div>
                     </div>
                     <div class="col">
-                        <label for="pref-tipo_vehiculo">Tipo de vehículo</label>
-                        <select id="pref-tipo_vehiculo" name="tipo_vehiculo">
+                        <label for="pref-tipo_vehiculo">Tipo de vehículo <span style="color:red;">*</span></label>
+                        <select id="pref-tipo_vehiculo" name="tipo_vehiculo" required>
+                            <option value="" disabled selected>Seleccione un tipo</option>
                             <option value="auto">Auto</option>
                             <option value="moto">Moto</option>
                             <option value="camion_carga">Camión carga</option>
                         </select>
+                        <div id="pref-tipo_vehiculo-error" class="field-error">Seleccione un tipo de vehículo</div>
                     </div>
                     <div class="col">
                         <label for="pref-contrasena">Contraseña (opcional)</label>
@@ -244,7 +261,7 @@
                 </div>
 
                 <div class="submit-row">
-                    <div class="small-note">Al crear un cliente preferente, marca su cuenta como <strong>preferente</strong> y se le puede entregar la contraseña temporal.</div>
+                    <div class="small-note"><span style="color:red;">*</span> Campos obligatorios. Al crear un cliente preferente, marca su cuenta como <strong>preferente</strong> y se le puede entregar la contraseña temporal.</div>
                     <div>
                         <button type="button" class="btn-crear btn-preferente" onclick="crearCliente('preferente', 'form-preferente')">
                             <i class="fas fa-check"></i> Crear Preferente
@@ -256,33 +273,38 @@
         </div>
 
         <div id="formDiscapacitado" class="crear-form" role="region" aria-hidden="true" aria-labelledby="btnDiscapacitado">
-            <form id="form-discapacitado" autocomplete="off">
+            <form id="form-discapacitado" autocomplete="off" onsubmit="return false;">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
                     <div style="flex:1; min-width:220px;">
-                        <label for="disc-nombre">Nombre completo</label>
+                        <label for="disc-nombre">Nombre completo <span style="color:red;">*</span></label>
                         <input id="disc-nombre" name="nombre" required placeholder="Ej. Juan Pérez" />
+                        <div id="disc-nombre-error" class="field-error">Este campo es obligatorio</div>
                     </div>
                     <div style="flex:1; min-width:220px;">
-                        <label for="disc-correo">Correo electrónico</label>
+                        <label for="disc-correo">Correo electrónico <span style="color:red;">*</span></label>
                         <input id="disc-correo" name="correo" type="email" required placeholder="usuario@ejemplo.com" />
+                        <div id="disc-correo-error" class="field-error">Ingrese un correo electrónico válido</div>
                     </div>
                     <div style="flex:1; min-width:180px;">
-                        <label for="disc-placa">Placa (opcional)</label>
-                        <input id="disc-placa" name="placa" placeholder="DIS001" />
+                        <label for="disc-placa">Placa <span style="color:red;">*</span></label>
+                        <input id="disc-placa" name="placa" required placeholder="DIS001" />
+                        <div id="disc-placa-error" class="field-error">Este campo es obligatorio</div>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col">
-                        <label for="disc-telefono">Teléfono</label>
-                        <input id="disc-telefono" name="telefono" placeholder="555-000-000" />
+                        <label for="disc-telefono">Teléfono <span style="color:red;">*</span></label>
+                        <input id="disc-telefono" name="telefono" required placeholder="555-000-000" />
+                        <div id="disc-telefono-error" class="field-error">Este campo es obligatorio</div>
                     </div>
                     <div class="col">
                         <label for="disc-tipo_vehiculo">Tipo de vehículo</label>
-                        <select id="disc-tipo_vehiculo" name="tipo_vehiculo">
-                            <option value="auto">Auto</option>
-                            <option value="moto">Moto</option>
-                        </select>
+                        <!-- CAMBIO: Tipo de vehículo fijo como "auto" para discapacitados -->
+                        <input type="hidden" id="disc-tipo_vehiculo" name="tipo_vehiculo" value="auto" />
+                        <div style="padding:10px 12px; background:#f0f6fb; border-radius:6px; border:1px solid #cfdfe9; color:#333;">
+                            Auto (fijo para discapacitados)
+                        </div>
                     </div>
                     <div class="col">
                         <label for="disc-contrasena">Contraseña (opcional)</label>
@@ -291,7 +313,7 @@
                 </div>
 
                 <div class="submit-row">
-                    <div class="small-note">Estas cuentas se marcarán como <strong>discapacitado</strong>. Entregar contraseña de forma segura.</div>
+                    <div class="small-note"><span style="color:red;">*</span> Campos obligatorios. Estas cuentas se marcarán como <strong>discapacitado</strong>. Entregar contraseña de forma segura.</div>
                     <div>
                         <button type="button" class="btn-crear btn-discap" onclick="crearCliente('discapacitado','form-discapacitado')">
                             <i class="fas fa-check"></i> Crear Discapacitado
@@ -409,6 +431,8 @@ document.addEventListener('DOMContentLoaded', function () {
             if (f !== formEl) {
                 f.classList.remove('show');
                 f.setAttribute('aria-hidden','true');
+                // Limpiar errores al cerrar
+                limpiarErroresFormulario(f.id);
             }
         });
         // toggle
@@ -431,7 +455,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     window.cerrarForm = function(id) {
         const el = document.getElementById(id);
-        if (el) { el.classList.remove('show'); el.setAttribute('aria-hidden','true'); }
+        if (el) { 
+            el.classList.remove('show'); 
+            el.setAttribute('aria-hidden','true');
+            // Limpiar errores al cerrar
+            limpiarErroresFormulario(id);
+        }
     };
 
     // Buscar / filtrar
@@ -493,6 +522,133 @@ document.addEventListener('DOMContentLoaded', function () {
         if (index < 7) { th.style.cursor = 'pointer'; th.addEventListener('click', function() { sortTable(index); }); }
     });
 
+    // ---------- Funciones para manejo de errores ----------
+    function mostrarError(elementoId, mensaje) {
+        const errorEl = document.getElementById(elementoId + '-error');
+        if (errorEl) {
+            errorEl.textContent = mensaje;
+            errorEl.classList.add('show');
+        }
+    }
+    
+    function limpiarError(elementoId) {
+        const errorEl = document.getElementById(elementoId + '-error');
+        if (errorEl) {
+            errorEl.classList.remove('show');
+        }
+    }
+    
+    function limpiarErroresFormulario(formId) {
+        // Limpiar todos los errores del formulario
+        const form = document.getElementById(formId);
+        if (form) {
+            const errores = form.querySelectorAll('.field-error');
+            errores.forEach(error => error.classList.remove('show'));
+        }
+    }
+
+    // ---------- Validación de formularios ----------
+    function validarFormularioDiscapacitado() {
+        let valido = true;
+        
+        // Validar nombre
+        const nombre = document.getElementById('disc-nombre').value.trim();
+        if (!nombre) {
+            mostrarError('disc-nombre', 'Este campo es obligatorio');
+            valido = false;
+        } else {
+            limpiarError('disc-nombre');
+        }
+        
+        // Validar correo
+        const correo = document.getElementById('disc-correo').value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!correo) {
+            mostrarError('disc-correo', 'Este campo es obligatorio');
+            valido = false;
+        } else if (!emailRegex.test(correo)) {
+            mostrarError('disc-correo', 'Ingrese un correo electrónico válido');
+            valido = false;
+        } else {
+            limpiarError('disc-correo');
+        }
+        
+        // Validar placa
+        const placa = document.getElementById('disc-placa').value.trim();
+        if (!placa) {
+            mostrarError('disc-placa', 'Este campo es obligatorio');
+            valido = false;
+        } else {
+            limpiarError('disc-placa');
+        }
+        
+        // Validar teléfono
+        const telefono = document.getElementById('disc-telefono').value.trim();
+        if (!telefono) {
+            mostrarError('disc-telefono', 'Este campo es obligatorio');
+            valido = false;
+        } else {
+            limpiarError('disc-telefono');
+        }
+        
+        return valido;
+    }
+    
+    function validarFormularioPreferente() {
+        let valido = true;
+        
+        // Validar nombre
+        const nombre = document.getElementById('pref-nombre').value.trim();
+        if (!nombre) {
+            mostrarError('pref-nombre', 'Este campo es obligatorio');
+            valido = false;
+        } else {
+            limpiarError('pref-nombre');
+        }
+        
+        // Validar correo
+        const correo = document.getElementById('pref-correo').value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!correo) {
+            mostrarError('pref-correo', 'Este campo es obligatorio');
+            valido = false;
+        } else if (!emailRegex.test(correo)) {
+            mostrarError('pref-correo', 'Ingrese un correo electrónico válido');
+            valido = false;
+        } else {
+            limpiarError('pref-correo');
+        }
+        
+        // Validar placa
+        const placa = document.getElementById('pref-placa').value.trim();
+        if (!placa) {
+            mostrarError('pref-placa', 'Este campo es obligatorio');
+            valido = false;
+        } else {
+            limpiarError('pref-placa');
+        }
+        
+        // Validar teléfono
+        const telefono = document.getElementById('pref-telefono').value.trim();
+        if (!telefono) {
+            mostrarError('pref-telefono', 'Este campo es obligatorio');
+            valido = false;
+        } else {
+            limpiarError('pref-telefono');
+        }
+        
+        // Validar tipo de vehículo
+        const tipoVehiculo = document.getElementById('pref-tipo_vehiculo').value;
+        if (!tipoVehiculo) {
+            mostrarError('pref-tipo_vehiculo', 'Seleccione un tipo de vehículo');
+            valido = false;
+        } else {
+            limpiarError('pref-tipo_vehiculo');
+        }
+        
+        return valido;
+    }
+
     // ---------- Envío AJAX para crear cliente (usa tu endpoint /api/crear_cliente) ----------
     async function enviarCrearCliente(payload) {
         try {
@@ -510,6 +666,19 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     window.crearCliente = async function(tipo, formId) {
+        // Validar formulario antes de enviar
+        let valido = false;
+        if (tipo === 'discapacitado') {
+            valido = validarFormularioDiscapacitado();
+        } else if (tipo === 'preferente') {
+            valido = validarFormularioPreferente();
+        }
+        
+        if (!valido) {
+            alert('Por favor, complete todos los campos obligatorios correctamente.');
+            return;
+        }
+        
         // formId puede ser 'form-preferente' o 'form-discapacitado' (IDs en HTML)
         const formEl = document.getElementById(formId) || document.querySelector('#' + formId);
         if (!formEl) return alert('Formulario no encontrado');
@@ -525,8 +694,13 @@ document.addEventListener('DOMContentLoaded', function () {
             tipo_vehiculo: (fd.get('tipo_vehiculo') || 'auto') || 'auto'
         };
 
-        if (!payload.nombre || !payload.correo) {
-            return alert('Nombre y correo son obligatorios.');
+        // Validaciones adicionales
+        if (!payload.nombre || !payload.correo || !payload.telefono || !payload.placa) {
+            return alert('Todos los campos obligatorios deben ser completados.');
+        }
+
+        if (tipo === 'preferente' && !payload.tipo_vehiculo) {
+            return alert('Debe seleccionar un tipo de vehículo para preferentes.');
         }
 
         // feedback visual
