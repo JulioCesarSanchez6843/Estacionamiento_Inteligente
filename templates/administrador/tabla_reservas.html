@@ -1,190 +1,67 @@
-{# templates/administrador/tabla_registros.html - ahora heredando de layout_administrador.html #}
+{# templates/administrador/registros.html #}
 {% extends 'administrador/layout_administrador.html' %}
 
-{% block title %}Panel Administrativo - Registros de Estacionamiento - Plaza Mayor{% endblock %}
+{% block title %}Registros de Estacionamiento - Plaza Mayor{% endblock %}
 
 {% block head_extra %}
-    <!-- Fuentes y estilos específicos de esta página -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- fuentes adicionales usadas por esta página -->
+    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
 
     <style>
-        /* --- Estilos de la página (mantuve tus reglas originales) --- */
-        html, body {
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
+        /* ==========================
+           Página: Registros (estilos específicos)
+           ========================== */
+        /* Ocultar completamente el mensaje de bienvenida en el header */
+        .usuario-info {
+            display: none !important;
         }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: #f4f6f8;
-            color: #2c3e50;
-        }
-
-        .topnav {
-            background-color: #00703C;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 30px;
-            border-bottom-left-radius: 15px;
-            border-bottom-right-radius: 15px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-        }
-
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .header-left .logo {
-            height: 60px;
+        
+        /* Ajustar header para compensar la eliminación del mensaje de bienvenida */
+        .usuario-sesion {
             width: auto;
+            min-width: 140px;
+            margin-left: auto;
         }
-
-        .header-title {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.8em;
-            font-weight: 700;
-            color: white;
-            margin: 0;
-            text-align: center;
-        }
-
-        .menu { 
-            position: relative; 
-            z-index: 1000;
-        }
-
-        .dropbtn {
-            background: linear-gradient(45deg, #f5deb3, #f0c98d);
-            color: white;
-            font-family: 'Poppins', sans-serif;
-            font-size: 1em;
-            font-weight: 600;
-            padding: 10px 18px;
-            border-radius: 8px;
-            cursor: pointer;
-            border: none;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            min-width: 120px;
-        }
-
-        .dropbtn.active { 
-            background: linear-gradient(45deg, #f0c98d, #f5deb3);
-        }
-
-        .dropdown-content {
+        
+        /* Ajustar espacio del header-left para balancear */
+        .header-left {
             display: none;
-            position: absolute;
-            top: 120%;
-            right: 0;
-            background-color: #f7f1e1;
-            min-width: 200px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-            z-index: 1000;
-            flex-direction: column;
-            animation: fadeIn 0.2s ease;
-            padding: 10px 0;
+        }
+        
+        /* Ajustar título principal del header */
+        header h1 {
+            font-size: 22px;
+            text-align: center;
+            margin: 0 auto;
         }
 
-        .dropdown-content.show {
-            display: flex;
-        }
-
-        .dropdown-content a {
-            padding: 12px 16px;
-            margin: 0 10px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 600;
-            color: #333;
-            background: linear-gradient(45deg, #f5deb3, #f0c98d);
-            transition: all 0.3s ease;
-            font-size: 0.95em;
-        }
-
-        .dropdown-content a:hover { 
-            background: linear-gradient(45deg, #f0c98d, #f5deb3); 
-            transform: translateY(-2px);
-            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
+        /* Mantengo los selectores tal cual para evitar romper dependencias */
         .container {
             max-width: 98%;
-            margin: 40px auto;
+            margin: 20px auto;
             background: white;
             border-radius: 12px;
-            padding: 30px;
+            padding: 25px;
             box-shadow: 0 6px 15px rgba(0,0,0,0.1);
-            flex: 1;  
-            display: flex; 
-            flex-direction: column; 
+            display: flex;
+            flex-direction: column;
         }
 
         .titulo-barra {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
             flex-wrap: wrap;
-            gap: 20px;
+            gap: 15px;
         }
 
-        .titulo-wrapper {
-            flex-grow: 1;
-            text-align: center;
-        }
+        .titulo-wrapper { flex-grow: 1; text-align: center; }
+        .titulo-wrapper h2 { color: #004d40; font-size: 1.6em; margin: 0; }
+        .titulo-wrapper p { color: #666; margin-top: 5px; font-size: 0.95em; }
 
-        .titulo-barra h2 {
-            color: #004d40;
-            font-size: 1.7em;
-            margin: 0;
-        }
-
-        .buscador {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .buscador input {
-            padding: 10px 14px;
-            border: 2px solid #004d40;
-            border-radius: 8px;
-            font-size: 0.95em;
-            width: 220px;
-            transition: 0.3s ease;
-        }
-
-        .buscador input:focus {
-            border-color: #00bfa5;
-            outline: none;
-            box-shadow: 0 0 6px rgba(0,191,165,0.4);
-        }
-
-        .export-buttons {
-            display: flex;
-            gap: 10px;
-        }
-
+        .export-buttons { display: flex; gap: 10px; }
         .export-btn {
             padding: 8px 12px;
             background: linear-gradient(135deg, #00796b, #004d40);
@@ -195,259 +72,351 @@
             font-size: 0.9em;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
             transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        .export-btn:hover { transform: translateY(-2px); }
+
+        .buscador { display: flex; gap: 10px; align-items: center; }
+        .buscador input {
+            padding: 10px 14px;
+            border: 2px solid #004d40;
+            border-radius: 8px;
+            font-size: 0.95em;
+            width: 220px;
+            transition: 0.3s ease;
+        }
+        .buscador input:focus { border-color: #00bfa5; outline: none; box-shadow: 0 0 6px rgba(0,191,165,0.4); }
+
+        .table-container { overflow-x: auto; margin-top: 15px; }
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            background-color: #004d40;
+            color: white;
+            text-transform: uppercase;
+            padding: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        td { padding: 10px; text-align: center; font-size: 0.9em; border-bottom: 1px solid #eee; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        tr:hover { background-color: #f0f7f5; transition: 0.3s ease; }
+
+        .badge { display:inline-block; padding:4px 8px; border-radius:12px; font-size:0.8em; font-weight:600; text-transform:uppercase; }
+        .badge-regular { background-color:#e3f2fd; color:#1565c0; }
+        .badge-preferente { background-color:#f3e5f5; color:#7b1fa2; }
+        .badge-discapacitado { background-color:#e8f5e9; color:#2e7d32; }
+        .badge-invitado { background-color:#fff3e0; color:#ef6c00; }
+        .zona-badge { background-color:#e0f2f1; color:#00695c; padding:3px 8px; border-radius:4px; font-size:0.8em; font-weight:600; }
+
+        .estado-activo {
+            color: #00703C;
+            font-weight: 700;
+            background-color: #e8f5e9;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .estado-finalizado {
+            color: #b71c1c;
+            font-weight: 700;
+            background-color: #ffebee;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .estado-pendiente {
+            color: #ff9800;
+            font-weight: 700;
+            background-color: #fff3e0;
+            padding: 4px 8px;
+            border-radius: 4px;
         }
 
-        .export-btn:hover {
-            background: linear-gradient(135deg, #004d40, #00796b);
-            transform: translateY(-2px);
-        }
-
-        .export-btn i { font-size: 0.9em; }
-
-        table { width: 100%; border-collapse: collapse; overflow: hidden; margin-top: 20px; }
-        th { background-color: #004d40; color: white; text-transform: uppercase; padding: 14px; font-size: 0.85em; font-weight: 600; text-align:center; white-space: nowrap; }
-        td { padding: 12px; text-align: center; font-size: 0.9em; border-bottom: 1px solid #eee; }
-        tr:nth-child(even) { background-color: #f9f9f9; } tr:hover { background-color: #f0f7f5; transition: 0.3s ease; }
-
-        .estado-activo { color:#00703C; font-weight:700; background-color:#e8f5e9; padding:4px 8px; border-radius:4px; }
-        .estado-finalizado { color:#b71c1c; font-weight:700; background-color:#ffebee; padding:4px 8px; border-radius:4px; }
-        .estado-pendiente { color:#ff9800; font-weight:700; background-color:#fff3e0; padding:4px 8px; border-radius:4px; }
-
-        .action-buttons { display:flex; gap:5px; justify-content:center; }
-        .btn-view { color:#2196f3; background:none; border:none; cursor:pointer; font-size:1.2em; }
-        .btn-delete { color:#f44336; background:none; border:none; cursor:pointer; font-size:1.2em; }
-
-        .footer { text-align:center; background-color:#00703C; color:white; font-size:0.9em; padding:20px; opacity:0.9; }
-
-        .alert { padding: 15px; margin: 20px 0; border-radius: 8px; font-weight:600; text-align:center; }
+        .alert { padding:15px; margin:15px 0; border-radius:8px; font-weight:600; text-align:center; }
         .alert-success { background-color:#d4edda; color:#155724; border:1px solid #c3e6cb; }
         .alert-danger { background-color:#f8d7da; color:#721c24; border:1px solid #f5c6cb; }
+        
+        .action-buttons { display: flex; justify-content: center; gap: 8px; }
+        .btn-delete {
+            background: #c0392b;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 10px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .btn-delete:hover { background: #a93226; }
 
+        /* Responsive tweaks */
         @media (max-width: 768px) {
-            .header-title { position: static; transform: none; margin: 10px 0; order:3; width:100%; }
-            .topnav { flex-wrap: wrap; }
-            .header-left { order:1; }
-            .menu { order:2; }
-            .titulo-barra { flex-direction:column; align-items:stretch; }
-            .buscador { width:100%; justify-content:center; }
-            .buscador input { flex-grow:1; }
-            .export-buttons { justify-content:center; }
-            .table-container { font-size:0.85em; }
-            th, td { padding:8px 4px; font-size:0.8em; }
+            .titulo-wrapper { order: 2; width:100%; text-align:center; }
+            .export-buttons { order: 1; width:100%; justify-content:center; margin-bottom:10px; }
+            .buscador { order: 3; width:100%; justify-content:center; }
+            th, td { padding: 8px; font-size:0.85em; }
+            
+            /* Ajustes del header en móvil */
+            header h1 { font-size: 18px; }
+            .usuario-sesion { width: 100%; justify-content:center; }
+        }
+        
+        @media (max-width: 480px) {
+            .container { padding: 15px; margin: 15px auto; }
+            .titulo-barra { gap: 10px; }
+            .titulo-wrapper h2 { font-size: 1.4em; }
+            .export-btn { padding: 6px 10px; font-size: 0.8em; }
+            .buscador input { width: 180px; padding: 8px 12px; }
         }
     </style>
 {% endblock %}
 
 {% block content %}
-    {# Mensajes flash (usa layout para header/footer) #}
+<div class="container">
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-            <div class="container" style="margin-top: 20px;">
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category }}">{{ message }}</div>
-                {% endfor %}
-            </div>
+            {% for category, message in messages %}
+                <!-- Filtro para NO mostrar el mensaje de bienvenida -->
+                {% if not (category == 'success' and message == '¡Bienvenido Administrador!') %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endif %}
+            {% endfor %}
         {% endif %}
     {% endwith %}
 
-    <div class="container">
-        <div class="titulo-barra">
-            <div class="export-buttons">
-                <a href="{{ url_for('admin.exportar_xlsx') }}" class="export-btn"><i class="fas fa-file-excel"></i> Excel</a>
-                <a href="{{ url_for('admin.exportar_pdf') }}" class="export-btn"><i class="fas fa-file-pdf"></i> PDF</a>
-                <a href="{{ url_for('admin.exportar_docx') }}" class="export-btn"><i class="fas fa-file-word"></i> Word</a>
-            </div>
-
-            <div class="titulo-wrapper">
-                <h2>Registros de Estacionamiento</h2>
-                <p style="color: #666; margin-top: 5px;">Total de registros: {{ registros|length }}</p>
-            </div>
-
-            <div class="buscador">
-                <input type="text" id="buscador" placeholder="Buscar en cualquier campo...">
-                <button class="export-btn" onclick="clearSearch()"><i class="fas fa-times"></i> Limpiar</button>
-            </div>
+    <div class="titulo-barra">
+        <div class="export-buttons">
+            <a href="{{ url_for('admin.exportar_xlsx') }}" class="export-btn">
+                <i class="fas fa-file-excel"></i> Excel
+            </a>
+            <a href="{{ url_for('admin.exportar_pdf') }}" class="export-btn">
+                <i class="fas fa-file-pdf"></i> PDF
+            </a>
+            <a href="{{ url_for('admin.exportar_docx') }}" class="export-btn">
+                <i class="fas fa-file-word"></i> Word
+            </a>
         </div>
 
-        <div class="table-container">
-            <table id="tablaRegistros">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Cliente</th>
-                        <th>Tipo Cliente</th>
-                        <th>Lugar / Zona</th>
-                        <th>Placa / Vehículo</th>
-                        <th>Hora Entrada</th>
-                        <th>Hora Salida</th>
-                        <th>Tiempo Total</th>
-                        <th>Monto a Pagar</th>
-                        <th>Método Pago</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for registro in registros %}
-                    <tr>
-                        <td>{{ registro.id_registro }}</td>
-                        <td>
-                            <strong>{{ registro.nombre_cliente }}</strong><br>
-                            <small>{{ registro.correo_cliente }}</small>
-                        </td>
-                        <td>
-                            {% if registro.tipo_cliente == 'regular' %}
-                                <span class="badge badge-regular">Regular</span>
-                            {% elif registro.tipo_cliente == 'preferente' %}
-                                <span class="badge badge-preferente">Preferente</span>
-                            {% elif registro.tipo_cliente == 'discapacitado' %}
-                                <span class="badge badge-discapacitado">Discapacitado</span>
-                            {% else %}
-                                <span class="badge badge-invitado">{{ registro.tipo_cliente }}</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            Lugar {{ registro.numero_lugar }}<br>
-                            <span class="zona-badge">{{ registro.zona }}</span><br>
-                            <small>{{ registro.tipo_lugar }}</small>
-                        </td>
-                        <td>
-                            <strong>{{ registro.placa_vehiculo }}</strong><br>
-                            <small>{{ registro.tipo_vehiculo }}</small>
-                        </td>
-                        <td>{{ registro.hora_entrada }}</td>
-                        <td>{{ registro.hora_salida }}</td>
-                        <td>{{ registro.tiempo_total }}</td>
-                        <td>
-                            <strong>{{ registro.monto_pagar }}</strong><br>
-                            <small>Desc: {{ registro.monto_descuento }}</small>
-                        </td>
-                        <td>
-                            {% if registro.metodo_pago == 'efectivo' %}
-                                <span style="color: #4caf50; font-weight: 600;">Efectivo</span>
-                            {% elif registro.metodo_pago == 'tarjeta' %}
-                                <span style="color: #2196f3; font-weight: 600;">Tarjeta</span>
-                            {% elif registro.metodo_pago == 'transferencia' %}
-                                <span style="color: #9c27b0; font-weight: 600;">Transferencia</span>
-                            {% else %}
-                                {{ registro.metodo_pago|default('Pendiente', true) }}
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if registro.estado == 'activo' %}
-                                <span class="estado-activo">Activo</span>
-                            {% elif registro.estado == 'finalizado' %}
-                                <span class="estado-finalizado">Finalizado</span>
-                            {% else %}
-                                <span class="estado-pendiente">{{ registro.estado }}</span>
-                            {% endif %}
-                        </td>
-                        <td class="action-buttons">
-                            <button class="btn-view" onclick="viewDetails('{{ registro.id_registro }}')" title="Ver detalles"><i class="fas fa-eye"></i></button>
-                            <button class="btn-delete" onclick="confirmDelete('{{ registro.id_registro }}', '{{ registro.nombre_cliente|e }}', '{{ registro.numero_lugar|e }}')" title="Eliminar registro"><i class="fas fa-trash"></i></button>
-                        </td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="12" style="text-align: center; padding: 40px; color: #666;">
-                            <i class="fas fa-database" style="font-size: 3em; color: #ddd; margin-bottom: 10px;"></i><br>
-                            No hay registros de estacionamiento
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="titulo-wrapper">
+            <h2>Registros de Estacionamiento</h2>
+            <p>Total de registros: {{ registros|length }}</p>
+        </div>
+
+        <div class="buscador">
+            <input type="text" id="buscador" placeholder="Buscar en cualquier campo...">
+            <button class="export-btn" onclick="clearSearch()">
+                <i class="fas fa-times"></i> Limpiar
+            </button>
         </div>
     </div>
+
+    <div class="table-container">
+        <table id="tablaRegistros">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Tipo Cliente</th>
+                    <th>Lugar / Zona</th>
+                    <th>Placa / Vehículo</th>
+                    <th>Hora Entrada</th>
+                    <th>Hora Salida</th>
+                    <th>Tiempo Total</th>
+                    <th>Monto a Pagar</th>
+                    <th>Método Pago</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for registro in registros %}
+                <tr>
+                    <td>{{ registro.id_registro }}</td>
+                    <td style="text-align:left;">
+                        <strong>{{ registro.nombre_cliente }}</strong><br>
+                        <small style="color:#666;">{{ registro.correo_cliente }}</small>
+                    </td>
+                    <td>
+                        {% if registro.tipo_cliente == 'regular' %}
+                            <span class="badge badge-regular">Regular</span>
+                        {% elif registro.tipo_cliente == 'preferente' %}
+                            <span class="badge badge-preferente">Preferente</span>
+                        {% elif registro.tipo_cliente == 'discapacitado' %}
+                            <span class="badge badge-discapacitado">Discapacitado</span>
+                        {% else %}
+                            <span class="badge badge-invitado">{{ registro.tipo_cliente }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        Lugar {{ registro.numero_lugar }}<br>
+                        <span class="zona-badge">{{ registro.zona }}</span><br>
+                        <small>{{ registro.tipo_lugar }}</small>
+                    </td>
+                    <td>
+                        <strong>{{ registro.placa_vehiculo }}</strong><br>
+                        <small>{{ registro.tipo_vehiculo }}</small>
+                    </td>
+                    <td>{{ registro.hora_entrada }}</td>
+                    <td>{{ registro.hora_salida }}</td>
+                    <td>{{ registro.tiempo_total }}</td>
+                    <td>
+                        <strong>{{ registro.monto_pagar }}</strong><br>
+                        <small>Desc: {{ registro.monto_descuento }}</small>
+                    </td>
+                    <td>
+                        {% if registro.metodo_pago == 'efectivo' %}
+                            <span style="color: #4caf50; font-weight: 600;">Efectivo</span>
+                        {% elif registro.metodo_pago == 'app' %}
+                            <span style="color: #2196f3; font-weight: 600;">App</span>
+                        {% elif registro.metodo_pago == 'exento' %}
+                            <span style="color: #9c27b0; font-weight: 600;">Exento</span>
+                        {% elif registro.metodo_pago == 'gratis' %}
+                            <span style="color: #7b1fa2; font-weight: 600;">Gratis</span>
+                        {% else %}
+                            {{ registro.metodo_pago|default('Pendiente', true) }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if registro.estado == 'activo' %}
+                            <span class="estado-activo">Activo</span>
+                        {% elif registro.estado == 'finalizado' %}
+                            <span class="estado-finalizado">Finalizado</span>
+                        {% else %}
+                            <span class="estado-pendiente">{{ registro.estado }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="action-buttons">
+                        <!-- Solo botón de eliminar (ojito eliminado) -->
+                        <button class="btn-delete" onclick="confirmDelete('{{ registro.id_registro }}', '{{ registro.nombre_cliente|e }}', '{{ registro.numero_lugar|e }}')" title="Eliminar registro">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="12" style="text-align: center; padding: 40px; color: #666;">
+                        <i class="fas fa-database" style="font-size: 3em; color: #ddd; margin-bottom: 10px;"></i><br>
+                        No hay registros de estacionamiento
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-// Nota: ahora usamos los ids de dropdown que declara el layout ('dropdown-btn' / 'dropdown-content')
+    // Compatibilidad: el layout usa ids 'dropdown-btn' / 'dropdown-content'
+    // Algunas plantillas antiguas usan 'dropdownBtn' / 'dropdownContent' -> soportamos ambos
+    const dropdownBtn = document.getElementById('dropdownBtn') || document.getElementById('dropdown-btn');
+    const dropdownContent = document.getElementById('dropdownContent') || document.getElementById('dropdown-content');
 
-function normalizar(texto) {
-    return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g,'').toLowerCase() : '';
-}
-
-const buscador = document.getElementById('buscador');
-const filas = document.querySelectorAll('#tablaRegistros tbody tr');
-if (buscador) {
-    buscador.addEventListener('keyup', function() {
-        const valor = normalizar(this.value);
-        filas.forEach(fila => {
-            const textoFila = normalizar(fila.textContent);
-            fila.style.display = textoFila.includes(valor) ? '' : 'none';
-        });
-    });
-}
-
-function clearSearch() {
-    if (buscador) buscador.value = '';
-    filas.forEach(fila => fila.style.display = '');
-}
-
-// Dropdown: usa los ids del layout
-(function(){
-    const dropdownBtn = document.getElementById('dropdown-btn');
-    const dropdownContent = document.getElementById('dropdown-content');
-    if (!dropdownBtn || !dropdownContent) return;
-
-    dropdownBtn.addEventListener('click', function(e){
-        e.stopPropagation();
-        dropdownContent.classList.toggle('show');
-        dropdownBtn.classList.toggle('active');
-    });
-
-    document.addEventListener('click', function(e){
-        if (!dropdownBtn.contains(e.target) && !dropdownContent.contains(e.target)){
-            dropdownContent.classList.remove('show');
-            dropdownBtn.classList.remove('active');
-        }
-    });
-})();
-
-function viewDetails(id) {
-    alert('Detalles del registro ID: ' + id + '\nEsta funcionalidad puede extenderse para mostrar más información.');
-}
-
-function confirmDelete(id, nombre, lugar) {
-    if (confirm(`¿Estás seguro de eliminar el registro del cliente "${nombre}" del lugar ${lugar}?\n\nEsta acción liberará el lugar si está activo y no se puede deshacer.`)) {
-        window.location.href = "{{ url_for('admin.eliminar_registro', id_registro=0) }}".replace('0', id);
+    // búsqueda y filtrado
+    function normalizar(texto) {
+        return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g,'').toLowerCase() : '';
     }
-}
 
-// Ordenar tabla
-function sortTable(n) {
-    var table = document.getElementById("tablaRegistros");
-    if (!table) return;
-    var switching = true, dir = "asc", switchcount = 0;
+    const buscador = document.getElementById('buscador');
+    const tabla = document.getElementById('tablaRegistros');
+    let filas = [];
+    if (tabla) filas = Array.from(tabla.querySelectorAll('tbody tr'));
 
-    while (switching) {
-        switching = false;
-        var rows = table.rows;
-        for (var i = 1; i < (rows.length - 1); i++) {
-            var shouldSwitch = false;
-            var x = rows[i].getElementsByTagName("TD")[n];
-            var y = rows[i + 1].getElementsByTagName("TD")[n];
-            if (!x || !y) continue;
-            if (dir == "asc") {
-                if (x.innerText.toLowerCase() > y.innerText.toLowerCase()) { shouldSwitch = true; break; }
+    if (buscador) {
+        buscador.addEventListener('keyup', function() {
+            const valor = normalizar(this.value);
+            filas.forEach(fila => {
+                const textoFila = normalizar(fila.textContent);
+                fila.style.display = textoFila.includes(valor) ? '' : 'none';
+            });
+        });
+    }
+
+    function clearSearch() {
+        if (buscador) buscador.value = '';
+        filas.forEach(fila => {
+            fila.style.display = '';
+        });
+    }
+
+    // Dropdown usuario (si el layout ya lo maneja, esto no rompe porque chequeamos existencia)
+    if (dropdownBtn && dropdownContent) {
+        dropdownBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            dropdownContent.classList.toggle('show');
+            // aria attribute control if exists
+            const aria = dropdownContent.getAttribute('aria-hidden');
+            if (aria !== null) dropdownContent.setAttribute('aria-hidden', String(!dropdownContent.classList.contains('show')));
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!dropdownBtn.contains(e.target) && !dropdownContent.contains(e.target)) {
+                dropdownContent.classList.remove('show');
+                if (dropdownContent.getAttribute('aria-hidden') !== null) dropdownContent.setAttribute('aria-hidden', 'true');
+            }
+        });
+    }
+
+    // Eliminar registro (usa la ruta de tu app)
+    function confirmDelete(id, nombre, lugar) {
+        if (confirm(`¿Estás seguro de eliminar el registro del cliente "${nombre}" del lugar ${lugar}?\n\nEsta acción liberará el lugar si está activo y no se puede deshacer.`)) {
+            // Reemplazamos el 0 por el id real en la URL generada por Flask
+            window.location.href = "{{ url_for('admin.eliminar_registro', id_registro=0) }}".replace('0', id);
+        }
+    }
+
+    // Ordenar tabla por columnas (rehuso tu implementación original)
+    function sortTable(n) {
+        var table = document.getElementById("tablaRegistros");
+        if (!table) return;
+        var switching = true;
+        var dir = "asc";
+        var switchcount = 0;
+
+        while (switching) {
+            switching = false;
+            var rows = table.rows;
+            for (var i = 1; i < (rows.length - 1); i++) {
+                var shouldSwitch = false;
+                var x = rows[i].getElementsByTagName("TD")[n];
+                var y = rows[i + 1].getElementsByTagName("TD")[n];
+                if (!x || !y) continue;
+
+                if (dir == "asc") {
+                    if (x.innerText.toLowerCase() > y.innerText.toLowerCase()) {
+                        shouldSwitch = true;
+                        break;
+                    }
+                } else if (dir == "desc") {
+                    if (x.innerText.toLowerCase() < y.innerText.toLowerCase()) {
+                        shouldSwitch = true;
+                        break;
+                    }
+                }
+            }
+            if (shouldSwitch) {
+                rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+                switching = true;
+                switchcount ++;
             } else {
-                if (x.innerText.toLowerCase() < y.innerText.toLowerCase()) { shouldSwitch = true; break; }
+                if (switchcount == 0 && dir == "asc") {
+                    dir = "desc";
+                    switching = true;
+                }
             }
         }
-        if (shouldSwitch) { rows[i].parentNode.insertBefore(rows[i + 1], rows[i]); switching = true; switchcount++; }
-        else { if (switchcount == 0 && dir == "asc") { dir = "desc"; switching = true; } }
     }
-}
 
-document.addEventListener('DOMContentLoaded', function(){
-    document.querySelectorAll('#tablaRegistros th').forEach((th, index) => {
-        th.style.cursor = 'pointer';
-        th.addEventListener('click', () => sortTable(index));
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('#tablaRegistros th').forEach((th, index) => {
+            th.style.cursor = 'pointer';
+            th.addEventListener('click', () => sortTable(index));
+        });
     });
-});
 </script>
 {% endblock %}

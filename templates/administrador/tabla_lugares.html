@@ -1,72 +1,27 @@
 {# templates/tabla_lugares.html #}
 {% extends 'administrador/layout_administrador.html' %}
 
-{% block title %}Panel Administrativo - Lugares - Plaza Mayor{% endblock %}
+{% block title %}Panel Administrativo - Cajones - Plaza Mayor{% endblock %}
 
-{# estilos y recursos específicos de esta página (se insertan en <head>) #}
+{# estilos y recursos específicos de esta página #}
 {% block head_extra %}
-    <!-- Fuentes/add-ons específicos de la página -->
-    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
+    <!-- Fuentes/estilos específicos de esta página -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* Header / Footer (match clientes) - se mantiene aquí como estilos,
-           la generación del header/footer ya la hace el layout */
-        header {
-            background-color: #1a4b8c !important;
-            border-bottom: 3px solid #2c6ab1 !important;
-            display: flex;
-            align-items: center;
-            padding: 15px 30px;
-        }
-        .header-left { width: 200px; }
-        .logo { display:none; }
-        header h1 { flex:1; text-align:center; color:white !important; margin:0; font-size:24px; font-family:'Montserrat',sans-serif; }
-        .usuario-sesion { width:200px; display:flex; justify-content:flex-end; align-items:center; }
-        .usuario-info { margin-right:15px; text-align:right; }
-        .bienvenida { color:white; margin:0; font-size:14px; }
+        /* =======================
+           Estilos específicos de tabla_lugares (ajustados para igualar tabla_clientes)
+           ======================= */
 
-        .logout-btn, .dropbtn {
-            background-color: #2c6ab1 !important;
-            border: 1px solid #4a8ed9 !important;
-            color: white;
-            padding: 8px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-        .logout-btn:hover, .dropbtn:hover { background-color:#4a8ed9 !important; }
-
-        .dropdown { position:relative; display:inline-block; }
-        .dropdown-content {
-            display:none; position:absolute; right:0; background:white; min-width:200px;
-            box-shadow:0 8px 16px rgba(0,0,0,0.2); z-index:1000; border-radius:5px; border:1px solid #ddd;
-        }
-        .dropdown-content.show { display:block; }
-        .dropdown-content a { color:#333; padding:12px 16px; text-decoration:none; display:block; border-bottom:1px solid #eee; font-size:14px; }
-        .dropdown-content a:hover { background:#e6f0fa; color:#1a4b8c; }
-        .dropdown-content a:last-child { border-bottom:none; }
-
-        /* Page layout (match clientes) */
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: #f4f6f8;
-            margin: 0;
-            padding: 0;
-            color: #2c3e50;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
+        body { font-family: 'Poppins', sans-serif; background: #f4f6f8; color: #2c3e50; }
 
         .container {
-            max-width: 98%;
-            margin: 18px auto;
+            max-width: 1180px;
+            margin: 12px auto;
             background: white;
             border-radius: 10px;
-            padding: 22px;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.08);
-            flex: 1;
+            padding: 18px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.06);
             display: flex;
             flex-direction: column;
         }
@@ -75,89 +30,147 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            margin-bottom: 18px;
             gap: 12px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
         }
-        .titulo-barra h2 { color:#004d40; font-size:1.25rem; margin:0; text-align:left; flex-grow:1; }
 
-        .controles { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+        .titulo-barra h2 {
+            color: #004d40;
+            font-size: 1.25rem;
+            margin: 0;
+            flex-grow: 1;
+        }
 
-        .buscador { position:relative; }
+        .controles { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+        .buscador { position: relative; }
         .buscador input {
-            padding: 8px 12px; padding-right:36px; border:2px solid #004d40; border-radius:8px; font-size:0.92em; width:220px;
+            padding: 8px 12px;
+            padding-right: 36px;
+            border: 2px solid #004d40;
+            border-radius: 8px;
+            font-size: 0.92em;
+            width: 220px;
+            transition: 0.18s ease;
         }
-        .buscador i { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:#666; }
+        .buscador i { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #666; }
 
         .filtros select {
-            padding:8px; border-radius:8px; border:2px solid #004d40; background:white; color:#004d40; font-weight:600; min-width:160px;
+            padding: 8px;
+            border-radius: 8px;
+            border: 2px solid #004d40;
+            background-color: white;
+            color: #004d40;
+            font-weight: 600;
+            min-width: 180px;
         }
 
-        .table-container { overflow-x:auto; margin-top:8px; }
-        table { width:100%; border-collapse:collapse; margin-top:8px; }
-        th { background-color:#004d40; color:white; text-transform:uppercase; padding:10px; font-size:0.82em; font-weight:600; text-align:center; white-space:nowrap; }
-        td { padding:10px; text-align:center; font-size:0.88em; border-bottom:1px solid #eee; vertical-align:middle; }
-        tr:nth-child(even){ background:#fafafa; } tr:hover { background:#f0f7f5; transition:0.18s ease; }
-
-        .action-buttons { display:flex; gap:10px; justify-content:center; align-items:center; }
-        .btn-delete{ color:#f44336; cursor:pointer; font-size:1.05em; border:none; background:none; }
-
-        /* small badges and cards */
-        .zona-badge { background:#e0f2f1; color:#00695c; padding:4px 8px; border-radius:6px; font-size:0.8rem; font-weight:600; display:inline-block; }
-        .tarifa { font-weight:700; color:#004d40; }
-
-        .estado-libre { color:#27ae60; font-weight:700; }
-        .estado-ocupado { color:#e74c3c; font-weight:700; }
-        .estado-reservado { color:#f39c12; font-weight:700; }
-        .estado-mant { color:#7f8c8d; font-weight:700; }
-
+        /* Tarjetas de estadísticas - Igual que clientes */
         .stats-card {
             background: linear-gradient(135deg, #00bfa5, #00796b);
             color: white;
-            padding: 10px 12px;
+            padding: 8px 12px;
             border-radius: 8px;
-            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            min-width: 120px;
+        }
+        .stats-count { font-size: 1.2rem; font-weight: 800; margin-top: 4px; }
+        .stats-label { font-size: 0.85rem; font-weight: 600; }
+
+        /* Tabla */
+        .table-container { overflow-x: auto; margin-top: 6px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+        th {
+            background-color: #004d40;
+            color: white;
+            text-transform: uppercase;
+            padding: 10px;
+            font-size: 0.82em;
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
+        }
+        td {
+            padding: 10px;
+            text-align: center;
+            font-size: 0.88em;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+        tr:nth-child(even) { background-color: #fafafa; }
+        tr:hover { background-color: #f0f7f5; transition: 0.18s ease; }
+
+        .action-buttons { display: flex; gap: 10px; justify-content: center; align-items: center; }
+        .btn-delete { color: #f44336; cursor: pointer; font-size: 1.05em; border: none; background: none; }
+
+        /* Badges y estilos específicos de lugares */
+        .zona-badge { background: #e0f2f1; color: #00695c; padding: 4px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-block; }
+        .tarifa { font-weight: 700; color: #004d40; }
+
+        .estado-libre { color: #27ae60; font-weight: 700; }
+        .estado-ocupado { color: #e74c3c; font-weight: 700; }
+        .estado-reservado { color: #f39c12; font-weight: 700; }
+        .estado-mant { color: #7f8c8d; font-weight: 700; }
+
+        /* Alertas */
+        .alert {
+            padding: 12px;
+            margin: 6px 0 12px 0;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-danger  { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        /* Layout para estadísticas - igual que clientes */
+        .stats-container {
             display: flex;
             justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .stats-left {
+            display: flex;
+            gap: 12px;
             align-items: center;
-            width: 320px;
+            flex-wrap: wrap;
         }
-        .stats-count { font-size: 1.15rem; font-weight:700; }
 
-        .alert { padding:12px; margin:14px 0; border-radius:8px; font-weight:600; text-align:center; }
-        .alert-success { background-color:#d4edda; color:#155724; border:1px solid #c3e6cb; }
-        .alert-danger  { background-color:#f8d7da; color:#721c24; border:1px solid #f5c6cb; }
-
-        footer.footer {
-            background-color:#1a4b8c !important; color:white !important; border-top:3px solid #2c6ab1 !important; padding:20px 0; text-align:center;
-        }
-        .footer-bottom { padding:15px; border-top:1px solid rgba(255,255,255,0.2); }
-
-        @media (max-width:768px) {
-            header { flex-direction:column; text-align:center; padding:15px; }
-            .header-left, .usuario-sesion { width:100%; justify-content:center; margin:10px 0; }
-            .container { margin:12px auto; padding:14px; }
-            .buscador input { width:100%; }
-            .filtros select { width:100%; }
-            th, td { font-size:0.82em; padding:8px; }
+        /* Responsive */
+        @media (max-width: 920px) {
+            .container { margin: 8px; padding: 12px; }
+            .buscador input { width: 100%; }
+            .filtros select { width: 100%; }
+            .stats-card { min-width: 100px; }
+            th, td { font-size: 0.82em; padding: 8px; }
+            .stats-container { flex-direction: column; }
+            .stats-left { justify-content: space-between; width: 100%; }
         }
     </style>
 {% endblock %}
 
-{# contenido principal (ahora se inyecta dentro del <main> del layout) #}
+{# contenido principal #}
 {% block content %}
-    <!-- Flashes -->
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="container" style="margin-top:12px;">
-          {% for category, message in messages %}
-            <div class="alert alert-{{ category }}">{{ message }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-    {% endwith %}
+    <div class="container" role="main" aria-live="polite">
+        <!-- Flashes - Filtramos mensajes de bienvenida como en clientes -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div style="margin-bottom: 12px;">
+              {% for category, message in messages %}
+                {% if 'Bienven' not in message and 'bienven' not in message %}
+                  <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
 
-    <div class="container" role="main">
         {# Compute quick counts using Jinja #}
         {% set total = lugares|length %}
         {% set ocupados = 0 %}
@@ -167,48 +180,54 @@
             {% if l.estado == 'ocupado' %}{% set ocupados = ocupados + 1 %}{% elif l.estado == 'libre' %}{% set libres = libres + 1 %}{% elif l.estado == 'reservado' %}{% set reservados = reservados + 1 %}{% endif %}
         {% endfor %}
 
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
-            <div class="stats-card" title="Total de lugares">
-                <div style="font-size:0.9rem; font-weight:600;">Total de Lugares</div>
-                <div class="stats-count">{{ total }}</div>
-            </div>
-
-            <div style="display:flex; gap:12px; align-items:center;">
-                <div class="stats-card" style="width:auto; padding:8px 10px; background:linear-gradient(135deg,#00796b,#004d40);" title="Libres">
-                    <div style="font-weight:600; margin-right:8px;">Libres</div><div class="stats-count">{{ libres }}</div>
-                </div>
-                <div class="stats-card" style="width:auto; padding:8px 10px; background:linear-gradient(135deg,#f39c12,#e67e22);" title="Ocupados">
-                    <div style="font-weight:600; margin-right:8px;">Ocupados</div><div class="stats-count">{{ ocupados }}</div>
-                </div>
-                <div class="stats-card" style="width:auto; padding:8px 10px; background:linear-gradient(135deg,#00acc1,#00838f);" title="Reservados">
-                    <div style="font-weight:600; margin-right:8px;">Reservados</div><div class="stats-count">{{ reservados }}</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="titulo-barra" style="margin-top:10px;">
-            <h2>Lista de Lugares</h2>
+        <div class="titulo-barra">
+            <h2>Cajones</h2>
 
             <div class="controles" aria-hidden="false">
                 <div class="filtros">
-                    <select id="filtroTipoLugar" aria-label="Filtrar por tipo de lugar">
+                    <select id="filtroTipoLugar" aria-label="Filtrar por tipo de cajón">
                         <option value="">Todos los tipos</option>
                         <option value="general">General</option>
                         <option value="discapacitado">Discapacitado</option>
-                        <option value="motos">Motos</option>
                         <option value="preferente">Preferente</option>
-                        <option value="camion_carga">Camión</option>
                     </select>
                 </div>
 
-                <div class="buscador" role="search" aria-label="Buscar lugar">
+                <div class="buscador" role="search" aria-label="Buscar cajón">
                     <input type="text" id="buscador" placeholder="Buscar por número, zona, estado...">
                     <i class="fas fa-search"></i>
                 </div>
             </div>
         </div>
 
-        <div class="table-container">
+        <!-- Estadísticas - Diseño igual a clientes -->
+        <div class="stats-container">
+            <div class="stats-left">
+                <!-- Tarjetas individuales como en clientes -->
+                <div class="stats-card" style="background: linear-gradient(135deg, #00796b, #004d40);" title="Libres">
+                    <div class="stats-label">Libres</div>
+                    <div class="stats-count">{{ libres }}</div>
+                </div>
+                
+                <div class="stats-card" style="background: linear-gradient(135deg, #f39c12, #e67e22);" title="Ocupados">
+                    <div class="stats-label">Ocupados</div>
+                    <div class="stats-count">{{ ocupados }}</div>
+                </div>
+                
+                <div class="stats-card" style="background: linear-gradient(135deg, #00acc1, #00838f);" title="Reservados">
+                    <div class="stats-label">Reservados</div>
+                    <div class="stats-count">{{ reservados }}</div>
+                </div>
+            </div>
+
+            <!-- Total de Cajones - a la derecha como en clientes -->
+            <div class="stats-card" title="Total de cajones" style="background: linear-gradient(135deg, #00bfa5, #00796b); min-width: 140px;">
+                <div class="stats-label">Total de Cajones</div>
+                <div class="stats-count">{{ total }}</div>
+            </div>
+        </div>
+
+        <div class="table-container" style="margin-top: 6px;">
             <table id="tablaLugares" data-sort-dir="asc">
                 <thead>
                     <tr>
@@ -248,15 +267,15 @@
                             {% if has_eliminar %}
                                 <button class="btn-delete" title="Eliminar" onclick="confirmDeleteLugar('{{ lugar.id_lugar }}','{{ lugar.numero_lugar|e }}')"><i class="fas fa-trash"></i></button>
                             {% else %}
-                                <button class="btn-delete" title="Eliminar (no disponible)" style="opacity:0.5; pointer-events:none;"><i class="fas fa-trash"></i></button>
+                                <button class="btn-delete" title="Eliminar (no disponible)" style="opacity: 0.5; pointer-events: none;"><i class="fas fa-trash"></i></button>
                             {% endif %}
                         </td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="9" style="text-align:center; padding:40px; color:#666;">
-                            <i class="fas fa-parking" style="font-size:2.5em; color:#ddd; margin-bottom:8px;"></i><br>
-                            No hay lugares registrados
+                        <td colspan="9" style="text-align: center; padding: 40px; color: #666;">
+                            <i class="fas fa-parking" style="font-size: 2.5em; color: #ddd; margin-bottom: 8px;"></i><br>
+                            No hay cajones registrados
                         </td>
                     </tr>
                     {% endfor %}
@@ -266,78 +285,92 @@
     </div>
 {% endblock %}
 
-{# scripts específicos de la página (se insertan al final por el layout) #}
+{# scripts específicos de la página #}
 {% block scripts %}
 <script>
-    // Dropdown behavior
-    let dropdownAbierto = false;
-    function toggleDropdown() {
-        const dropdown = document.getElementById('dropdown-content');
-        if (!dropdown) return;
-        dropdownAbierto = !dropdownAbierto;
-        dropdown.classList.toggle('show', dropdownAbierto);
-    }
-    document.getElementById('dropdown-btn')?.addEventListener('click', function(e){ e.stopPropagation(); toggleDropdown(); });
-    document.addEventListener('click', function(e){
-        const d = document.getElementById('dropdown-content'); const btn = document.getElementById('dropdown-btn');
-        if (d && btn && !d.contains(e.target) && !btn.contains(e.target)) { d.classList.remove('show'); dropdownAbierto=false; }
-    });
+    document.addEventListener('DOMContentLoaded', function () {
+        // Buscar / filtrar
+        const buscador = document.getElementById('buscador');
+        const filtroTipo = document.getElementById('filtroTipoLugar');
+        const tabla = document.getElementById('tablaLugares');
+        const tbody = tabla ? tabla.querySelector('tbody') : null;
 
-    // Search + filter
-    function normalizar(texto){ return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g,'').toLowerCase() : ''; }
-    const buscador = document.getElementById('buscador');
-    const filtroTipo = document.getElementById('filtroTipoLugar');
-
-    function getFilas(){ return Array.from(document.querySelectorAll('#tablaLugares tbody tr')); }
-
-    function aplicarFiltros(){
-        const val = normalizar(buscador.value || '');
-        const tipo = (filtroTipo && filtroTipo.value) ? filtroTipo.value.toLowerCase() : '';
-        getFilas().forEach(row=>{
-            if (!row.querySelector('td')) return;
-            const txt = normalizar(row.textContent || '');
-            const tipoCell = row.cells[3] ? normalizar(row.cells[3].textContent) : '';
-            let mostrar = true;
-            if (tipo) mostrar = tipoCell.indexOf(tipo) !== -1;
-            if (mostrar && val) mostrar = txt.indexOf(val) !== -1;
-            row.style.display = mostrar ? '' : 'none';
-        });
-    }
-
-    if (buscador) buscador.addEventListener('keyup', aplicarFiltros);
-    if (filtroTipo) filtroTipo.addEventListener('change', aplicarFiltros);
-
-    // Delete action (build URL replacing trailing 0)
-    const eliminarBase = "{{ eliminar_base or '' }}";
-
-    function confirmDeleteLugar(id, numero){
-        if (!eliminarBase) { alert('La acción de eliminar no está disponible (ruta no registrada).'); return; }
-        if (confirm('¿Eliminar lugar ' + numero + ' (ID ' + id + ')? Esta acción es irreversible.')) {
-            window.location.href = eliminarBase.replace('0', id);
+        function normalizar(texto) {
+            return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g, '').toLowerCase() : '';
         }
-    }
 
-    // Simple sortable table (same pattern as clientes)
-    function sortTable(n){
-        const table = document.getElementById("tablaLugares");
-        const tbody = table.querySelector('tbody');
-        const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.style.display !== 'none');
-        const dir = table.getAttribute('data-sort-dir') === 'asc' ? 'desc' : 'asc';
+        function realizarBusqueda() {
+            if (!tbody) return;
+            const valorBuscador = normalizar(buscador ? buscador.value : '');
+            const valorFiltro = filtroTipo ? filtroTipo.value : '';
+            const filas = Array.from(tbody.querySelectorAll('tr'));
 
-        rows.sort(function(a,b){
-            let x = (a.cells[n] ? a.cells[n].textContent.trim().toLowerCase() : '');
-            let y = (b.cells[n] ? b.cells[n].textContent.trim().toLowerCase() : '');
+            filas.forEach(function(fila) {
+                if (!fila.querySelector('td')) return;
+                const tipoCell = fila.cells[3];
+                let tipoLugar = tipoCell ? normalizar(tipoCell.textContent) : '';
+                const textoFila = normalizar(fila.textContent);
+                let mostrar = true;
+                if (valorFiltro && valorFiltro !== '') mostrar = tipoLugar.includes(valorFiltro);
+                if (mostrar && valorBuscador) mostrar = textoFila.includes(valorBuscador);
+                fila.style.display = mostrar ? '' : 'none';
+            });
+        }
 
-            if (n === 0){ x = parseInt(x) || 0; y = parseInt(y) || 0; return dir === 'asc' ? x - y : y - x; }
+        if (buscador) buscador.addEventListener('keyup', realizarBusqueda);
+        if (filtroTipo) filtroTipo.addEventListener('change', realizarBusqueda);
 
-            return dir === 'asc' ? x.localeCompare(y) : y.localeCompare(x);
-        });
+        // Función de eliminación
+        window.confirmDeleteLugar = function(id, numero) {
+            const eliminarBase = "{{ eliminar_base or '' }}";
+            
+            if (!eliminarBase) { 
+                alert('La acción de eliminar no está disponible (ruta no registrada).'); 
+                return; 
+            }
+            
+            if (confirm('¿Eliminar cajón ' + numero + ' (ID ' + id + ')? Esta acción es irreversible.')) {
+                window.location.href = eliminarBase.replace('0', id);
+            }
+        };
 
-        rows.forEach(r => tbody.appendChild(r));
-        table.setAttribute('data-sort-dir', dir);
-    }
-    document.querySelectorAll('#tablaLugares th').forEach(function(th, idx){
-        if (idx < 8){ th.style.cursor = 'pointer'; th.addEventListener('click', function(){ sortTable(idx); }); }
+        // Ordenar tabla (simple)
+        function sortTable(n) {
+            if (!tabla) return;
+            const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.style.display !== 'none');
+            const dir = tabla.getAttribute('data-sort-dir') === 'asc' ? 'desc' : 'asc';
+
+            rows.sort(function(a, b) {
+                let x = (a.cells[n] ? a.cells[n].textContent.trim().toLowerCase() : '');
+                let y = (b.cells[n] ? b.cells[n].textContent.trim().toLowerCase() : '');
+                
+                if (n === 0) { 
+                    x = parseInt(x) || 0; 
+                    y = parseInt(y) || 0; 
+                    return dir === 'asc' ? x - y : y - x; 
+                }
+                
+                if (n === 4) { // Columna de tarifa
+                    x = parseFloat(x.replace(/[^\d.-]/g, '')) || 0;
+                    y = parseFloat(y.replace(/[^\d.-]/g, '')) || 0;
+                    return dir === 'asc' ? x - y : y - x;
+                }
+                
+                return dir === 'asc' ? x.localeCompare(y) : y.localeCompare(x);
+            });
+
+            rows.forEach(function(r) { tbody.appendChild(r); });
+            tabla.setAttribute('data-sort-dir', dir);
+        }
+
+        if (tabla) {
+            document.querySelectorAll('#tablaLugares th').forEach(function(th, index) {
+                if (index < 8) { 
+                    th.style.cursor = 'pointer'; 
+                    th.addEventListener('click', function() { sortTable(index); }); 
+                }
+            });
+        }
     });
 </script>
 {% endblock %}

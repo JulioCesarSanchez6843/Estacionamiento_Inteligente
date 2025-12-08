@@ -1557,4 +1557,5 @@ def simular_cambio_estado(numero_lugar):
     
     return redirect(url_for('admin.estado_reservas'))
 
+
 # --- FIN DEL ARCHIVO ---

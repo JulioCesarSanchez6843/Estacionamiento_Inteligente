@@ -11,215 +11,269 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
-    {# Bloque para que las plantillas hijas añadan <head> extra (scripts/estilos locales) #}
     {% block head_extra %}{% endblock %}
 
     <style>
-      /* --- Estilos del header/foot usuarios (basados en el estilo admin pero sin imágenes) --- */
+      /* VARIABLES IGUALES A ADMIN */
       :root {
-        --azul-oscuro: #1a4b8c;
-        --azul-borde: #2c6ab1;
-        --amarillo: #f1c40f;
-        --amarillo-osc: #f39c12;
-        --texto-blanco: #ffffff;
-        --texto-oscuro: #1a1a1a;
+        --azul-oscuro:#1a4b8c;
+        --azul-borde:#2c6ab1;
+        --amarillo:#f1c40f;
+        --amarillo-osc:#f39c12;
+        --texto:#1a1a1a;
+        --azul-claro:#e8f2ff;
+        --azul-hover:#2a7ae2;
+        --sombra:0 4px 12px rgba(0,0,0,0.1);
       }
 
       html, body {
-        height: 100%;
-        margin: 0;
-        font-family: 'Roboto', Arial, sans-serif;
-        background: #f4f6f8;
-        color: #2c3e50;
-        display: flex;
-        flex-direction: column;
+        height:100%;
+        margin:0;
+        font-family:'Roboto', Arial, sans-serif;
+        background:#f4f6f8;
+        color:#2c3e50;
+        display:flex;
+        flex-direction:column;
       }
 
-      /* Header muy similar al layout administrador (azul), sin logos (ocultos) */
+      /* HEADER (estilo administrador) */
       header {
-        background-color: var(--azul-oscuro) !important;
-        border-bottom: 3px solid var(--azul-borde) !important;
-        display: flex;
-        align-items: center;
-        padding: 14px 22px;
+          background-color: var(--azul-oscuro) !important;
+          border-bottom: 3px solid var(--azul-borde) !important;
+          display: flex;
+          align-items: center;
+          padding: 15px 30px;
       }
-
-      .header-left { width: 200px; /* contenedor vacío para mantener maquetación */ }
-      .logo { display: none; } /* no mostrar imágenes, tal como pediste */
-
+      .header-left { width: 200px; }
+      .logo { display: none; }
       header h1 {
-        flex: 1;
-        text-align: center;
-        color: var(--texto-blanco) !important;
-        margin: 0;
-        font-size: 20px;
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 700;
+          flex: 1;
+          text-align: center;
+          color: white !important;
+          margin: 0;
+          font-size: 22px;
+          font-family: 'Montserrat', sans-serif;
       }
-
       .usuario-sesion {
-        width: 260px;
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 10px;
+          width: 260px;
+          display: flex;
+          justify-content: flex-end;
+          align-items: center;
+          gap: 10px;
       }
-
       .usuario-info { margin-right: 8px; text-align: right; }
-      .bienvenida { color: var(--texto-blanco); margin: 0; font-size: 14px; }
+      .bienvenida { color: white; margin: 0; font-size: 14px; }
 
-      /* Botón principal del dropdown (estética coherente con admin, pero sin iconos innecesarios) */
-      .logout-btn, .dropbtn {
-        background-color: var(--amarillo) !important;
-        border: 1px solid var(--amarillo-osc) !important;
-        color: var(--texto-oscuro);
-        padding: 8px 14px;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 14px;
-        font-weight: 700;
+      /* BOTÓN ESTILO ADMIN */
+      .dropbtn {
+          background-color: var(--amarillo) !important;
+          border: 1px solid var(--amarillo-osc) !important;
+          color: var(--texto);
+          padding: 10px 18px;
+          border-radius: 8px;
+          cursor: pointer;
+          font-size: 15px;
+          font-weight: 700;
+          transition: all 0.3s ease;
+          box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+          position: relative;
+          min-width: 140px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
       }
-      .logout-btn:hover, .dropbtn:hover {
-        background-color: var(--amarillo-osc) !important;
-        color: #fff;
+      .dropbtn:hover {
+          background-color: var(--amarillo-osc) !important;
+          color: #fff;
+          transform: translateY(-2px);
+          box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      }
+      .dropbtn:active { transform: translateY(0); box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+
+      .dropbtn::after {
+          content: "▼";
+          font-size: 12px;
+          margin-left: 8px;
+          transition: transform 0.3s ease;
       }
 
-      /* Dropdown */
+      /* CONTENEDOR DROPDOWN */
       .dropdown { position: relative; display: inline-block; }
+      .dropdown.active .dropbtn::after { transform: rotate(180deg); }
+
       .dropdown-content {
-        display: none;
-        position: absolute;
-        right: 0;
-        background-color: white;
-        min-width: 220px;
-        box-shadow: 0 8px 16px rgba(0,0,0,0.18);
-        z-index: 1000;
-        border-radius: 6px;
-        border: 1px solid #ddd;
-        overflow: hidden;
+          display: none;
+          position: absolute;
+          right: 0;
+          background-color: white;
+          min-width: 240px;
+          box-shadow: var(--sombra);
+          z-index: 1000;
+          border-radius: 10px;
+          border: 1px solid #e1e8f0;
+          overflow: hidden;
+          margin-top: 8px;
+          animation: fadeIn 0.18s ease-out;
+      }
+      @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(-8px); }
+          to { opacity: 1; transform: translateY(0); }
       }
       .dropdown-content.show { display: block; }
+
       .dropdown-content a {
-        color: #333;
-        padding: 12px 16px;
-        text-decoration: none;
-        display: block;
-        border-bottom: 1px solid #f2f4f7;
-        font-size: 14px;
-        font-weight: 600;
+          color: #2c3e50;
+          padding: 14px 18px;
+          text-decoration: none;
+          display: block;
+          border-bottom: 1px solid #f0f4f8;
+          font-size: 15px;
+          font-weight: 500;
+          transition: all 0.2s ease;
+          position: relative;
       }
-      .dropdown-content a:hover { background-color: #f7fbff; color: var(--azul-oscuro); }
-      .dropdown-content a:last-child { border-bottom: none; }
-
-      /* Main container usado por vistas hijas */
-      main.main-container {
-        padding: 18px;
-        max-width: 1150px;
-        margin: 18px auto;
-        box-sizing: border-box;
-        width: 100%;
-        flex: 1;
+      .dropdown-content a:hover {
+          background-color: var(--azul-claro);
+          color: var(--azul-hover);
+          padding-left: 22px;
+          font-weight: 600;
+      }
+      .dropdown-content a:hover::before {
+          content: "";
+          position: absolute;
+          left: 0;
+          top: 0;
+          bottom: 0;
+          width: 4px;
+          background-color: var(--azul-hover);
+          border-radius: 0 2px 2px 0;
+      }
+      .dropdown-content a:last-child {
+          border-bottom: none;
+          color: #d63031;
+          font-weight: 600;
+      }
+      .dropdown-content a:last-child:hover {
+          background-color: #ffeaea;
+          color: #c0392b;
       }
 
-      /* Footer idéntico al admin (azul) */
-      footer.footer {
-        margin-top: auto;
-        background-color: var(--azul-oscuro);
-        color: var(--texto-blanco);
-        border-top: 3px solid var(--azul-borde);
-        padding: 16px 0;
-        text-align: center;
+      /* MAIN */
+      main {
+          padding: 18px;
+          max-width: 1150px;
+          margin: 18px auto;
+          box-sizing: border-box;
+          width: 100%;
+          flex: 1;
       }
-      .footer-bottom { padding: 8px; color: rgba(234,243,255,0.95); font-size: 0.9rem; }
 
-      /* Responsive */
-      @media (max-width: 720px) {
-        header { flex-direction: column; gap:8px; padding: 12px; text-align:center; }
-        .header-left, .usuario-sesion { width: 100%; justify-content:center; }
-        header h1 { font-size: 1.05rem; order: 2; }
-        .usuario-sesion { order: 3; }
-        main.main-container { padding: 12px; margin: 12px; }
+      /* FOOTER */
+      footer {
+          margin-top: auto;
+          background-color: var(--azul-oscuro);
+          color: white;
+          border-top: 3px solid var(--azul-borde);
+          padding: 16px 0;
+          text-align: center;
+      }
+      .footer-bottom { padding: 8px; color: #eaf3ff; font-size: 0.9rem; }
+
+      /* RESPONSIVE */
+      @media (max-width:720px) {
+          header { flex-direction: column; gap:10px; text-align:center; padding:14px; }
+          .usuario-sesion { width: 100%; justify-content:center; }
+          .dropbtn { min-width: 120px; padding: 8px 14px; }
+          .dropdown-content { min-width: 200px; }
       }
     </style>
 </head>
 <body>
 
-  <!-- HEADER compartido para usuarios (igual apariencia que admin, sin imágenes) -->
-  <header role="banner">
-    <div class="header-left" aria-hidden="true"></div>
+<header>
+    <div class="header-left"></div>
 
     <h1>{% block header_title %}Centro Comercial Plaza Mayor - Área de Usuarios{% endblock %}</h1>
 
     <div class="usuario-sesion" role="navigation" aria-label="Opciones de usuario">
-      <div class="usuario-info">
-        <p class="bienvenida">Bienvenido, <strong>{{ nombre or session.get('nombre','Usuario') }}</strong>.</p>
-      </div>
+        <div class="usuario-info">
+            <p class="bienvenida">Bienvenido, <strong>{{ nombre or session.get('nombre','Usuario') }}</strong>.</p>
+        </div>
 
-      <div class="dropdown" id="user-dropdown">
-        <button id="dropdown-btn" class="dropbtn" aria-haspopup="true" aria-expanded="false">Opciones ▾</button>
+        <div class="dropdown" id="dropdown-container">
+            <button class="dropbtn" id="dropdown-btn" aria-haspopup="true" aria-expanded="false">Opciones</button>
 
-        <nav id="dropdown-content" class="dropdown-content" role="menu" aria-hidden="true">
-          {# Los enlaces que pediste: Estacionamiento (principal), Tarifas, Mi perfil, Cerrar sesión #}
-          <a href="{{ url_for('dashboards.dashboard_cliente') }}"><i class="fa fa-car" style="margin-right:8px;"></i> Estacionamiento</a>
-          <a href="{{ url_for('tarifas.mostrar_tarifas') }}"><i class="fa fa-ticket" style="margin-right:8px;"></i> Tarifas</a>
-          <a href="{{ url_for('usuarios.perfil') }}"><i class="fa fa-user" style="margin-right:8px;"></i> Mi perfil</a>
-          <a href="{{ url_for('auth.logout') }}"><i class="fa fa-sign-out-alt" style="margin-right:8px;"></i> Cerrar sesión</a>
-        </nav>
-      </div>
+            <nav class="dropdown-content" id="dropdown-content" role="menu" aria-hidden="true" tabindex="-1">
+                <!-- SIN ICONOS: solo texto -->
+                <a href="{{ url_for('dashboards.dashboard_cliente') }}" role="menuitem">Estacionamiento</a>
+                <a href="{{ url_for('tarifas.mostrar_tarifas') }}" role="menuitem">Tarifas</a>
+                <a href="{{ url_for('usuarios.perfil') }}" role="menuitem">Mi perfil</a>
+                <a href="{{ url_for('auth.logout') }}" role="menuitem">Cerrar sesión</a>
+            </nav>
+        </div>
     </div>
-  </header>
-  <!-- /HEADER -->
+</header>
 
-  <!-- Contenedor principal que rellenarán las vistas hijas -->
-  <main role="main" class="main-container">
+<main role="main" class="main-container">
     {% block content %}{% endblock %}
-  </main>
+</main>
 
-  <!-- FOOTER compartido para usuarios (igual apariencia que admin) -->
-  <footer class="footer" role="contentinfo">
+<footer role="contentinfo">
     <div class="footer-bottom">
-      <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
-      <p>Desarrollado para el curso de Tecnologías de la Información II</p>
-      <p>Por: Julio César Sánchez Méndez y Jesus Elian Peralta Chave<</p>
+        <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
+        <p>Desarrollado para el curso de Tecnologías de la Información II</p>
+        <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
     </div>
-  </footer>
-  <!-- /FOOTER -->
+</footer>
 
-  <!-- JS común: toggle dropdown (compatible con scripts existentes que esperan ids dropdown-btn / dropdown-content) -->
-  <script>
+<!-- JS: mismo comportamiento que el layout admin (toggle limpio, cierra al hacer click fuera) -->
+<script>
     (function(){
-      const btn = document.getElementById('dropdown-btn');
-      const menu = document.getElementById('dropdown-content');
-      if (!btn || !menu) return;
+        const dropdownBtn = document.getElementById('dropdown-btn');
+        const dropdown = document.getElementById('dropdown-content');
+        const container = document.getElementById('dropdown-container');
 
-      function openMenu(){
-        menu.classList.add('show');
-        menu.setAttribute('aria-hidden','false');
-        btn.setAttribute('aria-expanded','true');
-      }
-      function closeMenu(){
-        menu.classList.remove('show');
-        menu.setAttribute('aria-hidden','true');
-        btn.setAttribute('aria-expanded','false');
-      }
+        if (!dropdownBtn || !dropdown || !container) return;
 
-      btn.addEventListener('click', function(e){
-        e.stopPropagation();
-        if (menu.classList.contains('show')) closeMenu(); else openMenu();
-      });
+        function openDropdown(){
+            dropdown.classList.add('show');
+            dropdown.setAttribute('aria-hidden','false');
+            dropdownBtn.setAttribute('aria-expanded','true');
+            container.classList.add('active');
+            try { dropdown.focus(); } catch(e){}
+        }
+        function closeDropdown(){
+            dropdown.classList.remove('show');
+            dropdown.setAttribute('aria-hidden','true');
+            dropdownBtn.setAttribute('aria-expanded','false');
+            container.classList.remove('active');
+        }
 
-      // cerrar si se hace clic fuera
-      document.addEventListener('click', function(e){
-        if (!btn.contains(e.target) && !menu.contains(e.target)) closeMenu();
-      });
+        dropdownBtn.addEventListener('click', function(ev){
+            ev.stopPropagation(); // evita que el click suba y active handlers globales
+            if (dropdown.classList.contains('show')) closeDropdown();
+            else openDropdown();
+        });
 
-      // cerrar con Escape
-      document.addEventListener('keydown', function(e){
-        if (e.key === 'Escape') closeMenu();
-      });
+        // cerrar si se hace clic fuera
+        document.addEventListener('click', function(ev){
+            if (!container.contains(ev.target)) closeDropdown();
+        });
+
+        // cerrar con Escape
+        document.addEventListener('keydown', function(ev){
+            if (ev.key === 'Escape') closeDropdown();
+        });
+
+        // cerrar al clicar una opción (mejora UX)
+        dropdown.querySelectorAll('a[role="menuitem"]').forEach(function(a){
+            a.addEventListener('click', function(){
+                closeDropdown();
+            });
+        });
     })();
-  </script>
+</script>
 
-  {% block scripts %}{% endblock %}
+{% block scripts %}{% endblock %}
 </body>
 </html>

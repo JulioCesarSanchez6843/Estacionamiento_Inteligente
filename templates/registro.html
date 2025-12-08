@@ -261,8 +261,8 @@
                 <label for="tipo_vehiculo">Tipo de vehículo:</label>
                 <select id="tipo_vehiculo" name="tipo_vehiculo">
                     <option value="auto" selected>Automóvil</option>
-                    <option value="moto">Motocicleta</option>
-                    <option value="camion_carga">Camión de carga</option>
+                    <option value="moto">Moto</option>
+                    <!-- eliminado camion_carga -->
                 </select>
 
                 <label for="contraseña">Contraseña:</label>
@@ -305,7 +305,6 @@
     <script>
         function togglePassword(inputId) {
             const input = document.getElementById(inputId);
-            // el icono está inmediatamente después en el DOM en este markup
             const icon = input.nextElementSibling;
 
             if (!input || !icon) return;
@@ -321,15 +320,16 @@
             }
         }
 
-        // Accessible keyboard support for the eye icons
         document.addEventListener('keyup', function(e) {
-            if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.classList.contains('toggle-password')) {
+            if ((e.key === 'Enter' || e.key === ' ') &&
+                document.activeElement &&
+                document.activeElement.classList.contains('toggle-password')) {
+
                 const nextInput = document.activeElement.previousElementSibling;
                 if (nextInput && nextInput.id) togglePassword(nextInput.id);
             }
         });
 
-        // Validación del formulario (igual que la tuya; no se modifica la lógica)
         document.querySelector('.registro-form').addEventListener('submit', function(event) {
             const contraseña = document.getElementById('contraseña').value;
             const confirmar = document.getElementById('confirmar').value;
@@ -371,5 +371,6 @@
             }, 5000);
         });
     </script>
+
 </body>
 </html>

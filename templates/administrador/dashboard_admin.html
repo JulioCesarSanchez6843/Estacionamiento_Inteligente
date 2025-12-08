@@ -211,10 +211,29 @@
         /* small tweaks */
         .zona-estacionamiento + .zona-estacionamiento { margin-top: 6px; }
 
+        /* Modal para detalles del lugar */
+        .modal-lugar { display:none; position:fixed; inset:0; background: rgba(0,0,0,0.45); justify-content:center; align-items:center; z-index:2000; }
+        .modal-lugar-contenido { background:white; width:480px; max-width:95%; border-radius:12px; padding:24px; box-shadow:0 12px 36px rgba(0,0,0,0.25); }
+        .modal-lugar-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:15px; border-bottom:2px solid #eaeaea; }
+        .modal-lugar-header h3 { margin:0; color:#004d40; font-size:1.4rem; }
+        .modal-lugar-close { font-size:28px; cursor:pointer; color:#d63031; background:none; border:none; line-height:1; }
+        .modal-lugar-close:hover { color:#c0392b; }
+        
+        .lugar-detalles-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px; }
+        .detalle-lugar-item { padding:12px; background:#f8fafc; border-radius:8px; border-left:4px solid #3498db; }
+        .detalle-lugar-item.full-width { grid-column:1 / span 2; }
+        .detalle-lugar-label { font-size:0.85rem; color:#7f8c8d; font-weight:600; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px; }
+        .detalle-lugar-valor { font-size:1.1rem; color:#2c3e50; font-weight:600; }
+        .detalle-lugar-valor.estado-libre { color:#27ae60; }
+        .detalle-lugar-valor.estado-ocupado { color:#e74c3c; }
+        .detalle-lugar-valor.estado-reservado { color:#f39c12; }
+
         /* responsive: convertir sidebar abajo en pantallas estrechas */
         @media (max-width: 980px) {
             .dashboard-grid { grid-template-columns: 1fr 320px; gap:12px; }
             .lugar { width:54px; height:38px; font-size:11px; }
+            .lugar-detalles-grid { grid-template-columns:1fr; }
+            .detalle-lugar-item.full-width { grid-column:1; }
         }
 
         @media (max-width: 720px) {
@@ -222,6 +241,7 @@
             .sidebar { position: relative; top: auto; }
             .estadisticas-rapidas { flex-direction: row; flex-wrap: wrap; gap:8px; }
             .tarjeta-estadistica { flex: 1 1 calc(50% - 8px); }
+            .modal-lugar-contenido { padding:16px; }
         }
     </style>
 {% endblock %}
@@ -254,7 +274,8 @@
                                  data-tarifa="{{ lugar.tarifa }}"
                                  data-zona="{{ lugar.zona }}"
                                  data-reservado="{{ lugar.reservado_para|default('') }}"
-                                 title="Lugar: {{ lugar.numero }} | Zona: {{ lugar.zona }} | Estado: {{ lugar.estado|upper }}">
+                                 title="Lugar: {{ lugar.numero }} | Zona: {{ lugar.zona }} | Estado: {{ lugar.estado|upper }}"
+                                 onclick="mostrarDetallesLugar(this)">
                                 {{ lugar.numero }}
                             </div>
                             {% endfor %}
@@ -324,6 +345,39 @@
             </div>
         </aside>
     </div>
+
+    <!-- Modal para detalles del lugar (NUEVO) -->
+    <div class="modal-lugar" id="modalDetallesLugar" aria-hidden="true" role="dialog">
+        <div class="modal-lugar-contenido">
+            <div class="modal-lugar-header">
+                <h3 id="detallesLugarTitulo">Detalles del Lugar</h3>
+                <button class="modal-lugar-close" id="cerrarLugarModal" aria-label="Cerrar">&times;</button>
+            </div>
+            
+            <div class="lugar-detalles-grid" id="detallesLugarContenido">
+                <div class="detalle-lugar-item">
+                    <div class="detalle-lugar-label">Número</div>
+                    <div class="detalle-lugar-valor" id="det-lugar-numero">-</div>
+                </div>
+                <div class="detalle-lugar-item">
+                    <div class="detalle-lugar-label">Estado</div>
+                    <div class="detalle-lugar-valor" id="det-lugar-estado">-</div>
+                </div>
+                <div class="detalle-lugar-item full-width">
+                    <div class="detalle-lugar-label">Zona</div>
+                    <div class="detalle-lugar-valor" id="det-lugar-zona">-</div>
+                </div>
+                <div class="detalle-lugar-item full-width">
+                    <div class="detalle-lugar-label">Tarifa</div>
+                    <div class="detalle-lugar-valor" id="det-lugar-tarifa">-</div>
+                </div>
+                <div class="detalle-lugar-item full-width" id="det-lugar-reservado-container" style="display:none;">
+                    <div class="detalle-lugar-label">Reservado Para</div>
+                    <div class="detalle-lugar-valor" id="det-lugar-reservado">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}
 
 {% block scripts %}
@@ -349,15 +403,64 @@
         }
     });
 
-    // Mostrar info del lugar en un modal o alert (actual igual que antes)
-    function mostrarInfoLugar(lugarData) {
-        let mensaje = `Lugar: ${lugarData.numero}\n`;
-        mensaje += `Zona: ${lugarData.zona}\n`;
-        mensaje += `Tipo: ${lugarData.tipo}\n`;
-        mensaje += `Estado: ${lugarData.estado.toUpperCase()}\n`;
-        mensaje += `Tarifa: ${lugarData.tarifa > 0 ? '$' + lugarData.tarifa + '/hora' : 'Gratis'}\n`;
-        if (lugarData.reservado) mensaje += `Reservado para: ${lugarData.reservado}\n`;
-        alert(mensaje);
+    // Mostrar info del lugar en un modal (nuevo)
+    function mostrarDetallesLugar(elemento) {
+        const modalLugar = document.getElementById('modalDetallesLugar');
+        const titulo = document.getElementById('detallesLugarTitulo');
+        
+        // Obtener datos del elemento
+        const numero = elemento.getAttribute('data-lugar');
+        const tarifa = elemento.getAttribute('data-tarifa');
+        const zona = elemento.getAttribute('data-zona');
+        const reservado = elemento.getAttribute('data-reservado');
+        
+        // Determinar estado basado en las clases
+        let estado = 'Desconocido';
+        let estadoClase = '';
+        if (elemento.classList.contains('libre')) {
+            estado = 'Libre';
+            estadoClase = 'estado-libre';
+        } else if (elemento.classList.contains('ocupado')) {
+            estado = 'Ocupado';
+            estadoClase = 'estado-ocupado';
+        } else if (elemento.classList.contains('reservado')) {
+            estado = 'Reservado';
+            estadoClase = 'estado-reservado';
+        }
+        
+        // Formatear tarifa
+        const tarifaFormatted = tarifa ? '$' + parseFloat(tarifa).toFixed(2) + '/hora' : 'Gratis';
+        
+        // Actualizar contenido del modal
+        titulo.textContent = 'Lugar: ' + numero;
+        document.getElementById('det-lugar-numero').textContent = numero;
+        
+        const detEstado = document.getElementById('det-lugar-estado');
+        detEstado.textContent = estado;
+        detEstado.className = 'detalle-lugar-valor ' + estadoClase;
+        
+        document.getElementById('det-lugar-zona').textContent = zona;
+        document.getElementById('det-lugar-tarifa').textContent = tarifaFormatted;
+        
+        // Mostrar/ocultar sección de reservado
+        const reservadoContainer = document.getElementById('det-lugar-reservado-container');
+        if (reservado && reservado.trim() !== '') {
+            document.getElementById('det-lugar-reservado').textContent = reservado;
+            reservadoContainer.style.display = 'block';
+        } else {
+            reservadoContainer.style.display = 'none';
+        }
+        
+        // Mostrar modal
+        modalLugar.style.display = 'flex';
+        modalLugar.setAttribute('aria-hidden', 'false');
+    }
+    
+    // Función para cerrar el modal del lugar
+    function cerrarModalLugar() {
+        const modalLugar = document.getElementById('modalDetallesLugar');
+        modalLugar.style.display = 'none';
+        modalLugar.setAttribute('aria-hidden', 'true');
     }
 
     // Inicialización (usa jQuery ya incluido en el layout)
@@ -370,19 +473,18 @@
             });
         }
 
-        $('.lugar').on('click', function() {
-            const $this = $(this);
-            const lugarData = {
-                numero: $this.data('lugar'),
-                tipo: $this.data('tipo'),
-                estado: $this.hasClass('libre') ? 'libre' :
-                       $this.hasClass('ocupado') ? 'ocupado' :
-                       $this.hasClass('reservado') ? 'reservado' : 'libre',
-                tarifa: $this.data('tarifa'),
-                zona: $this.data('zona'),
-                reservado: $this.data('reservado')
-            };
-            mostrarInfoLugar(lugarData);
+        // Eventos para el modal del lugar
+        const cerrarLugarBtn = document.getElementById('cerrarLugarModal');
+        const modalLugar = document.getElementById('modalDetallesLugar');
+        
+        if (cerrarLugarBtn) {
+            cerrarLugarBtn.addEventListener('click', cerrarModalLugar);
+        }
+        
+        window.addEventListener('click', function(e) {
+            if (e.target === modalLugar) {
+                cerrarModalLugar();
+            }
         });
 
         // Recarga automática opcional (puedes comentar si no quieres reload)
