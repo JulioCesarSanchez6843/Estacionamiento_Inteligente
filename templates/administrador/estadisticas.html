@@ -4,15 +4,11 @@
 {% block title %}Panel Administrativo - Centro Comercial Plaza Mayor{% endblock %}
 
 {% block head_extra %}
-    <!-- Fuentes adicionales usadas por esta página -->
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
-
-    <!-- Chart.js (necesario para los gráficos de esta página) -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        /* ---------- HEADER / FOOTER (Plaza Mayor) ---------- */
         header {
             background-color: #1a4b8c !important;
             border-bottom: 3px solid #2c6ab1 !important;
@@ -22,7 +18,7 @@
             gap: 10px;
         }
         .header-left { width: 200px; }
-        .logo { display: none; } /* activa si quieres mostrar logos */
+        .logo { display: none; } 
         header h1 {
             flex: 1;
             text-align: center;
@@ -71,8 +67,6 @@
         }
         .dropdown-content a:hover { background:#e6f0fa; color:#1a4b8c; }
         .dropdown-content a:last-child { border-bottom: none; }
-
-        /* ---------- CONTENIDO ---------- */
         .main-container {
             max-width: 1400px;
             margin: 22px auto;
@@ -80,8 +74,6 @@
             font-family: 'Roboto', sans-serif;
             color: #2c3e50;
         }
-
-        /* Tarjetas de resumen rápido */
         .estadisticas-rapidas {
             display:flex;
             justify-content:space-between;
@@ -105,31 +97,21 @@
         .tarjeta-estadistica.lugares .valor { color:#e74c3c; }
         .tarjeta-estadistica.registros { border-left-color:#f39c12; }
         .tarjeta-estadistica.registros .valor { color:#f39c12; }
-
-        /* Panel principal de estadísticas (grid optimizado para gráficos) */
         .panel-estadisticas {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 18px;
             align-items: start;
         }
-        /* tarjetas de gráficos */
         .estadistica-card {
             background:#fff; border-radius:12px; padding:14px; box-shadow:0 6px 14px rgba(0,0,0,0.06);
             text-align:center; display:flex; flex-direction:column;
         }
         .estadistica-card h3 { margin:0 0 8px; font-size:16px; color:#1a4b8c; }
         .estadistica-numero { font-size:22px; font-weight:700; color:#1a4b8c; margin:8px 0; }
-
-        /* Mejor uso del espacio de gráficos: contenedores más altos y adaptativos */
         .grafico-container { width:100%; height:280px; margin-top:10px; display:block; }
-
-        /* full width card (lugares más usados) */
         .full-width { grid-column: 1 / -1; }
-
         .estadistica-subtitulo { color:#666; font-size:0.9em; margin-top:10px; }
-
-        /* footer estilo Plaza Mayor */
         .footer {
             background-color: #1a4b8c !important;
             color: white !important;
@@ -139,8 +121,6 @@
             margin-top: 26px;
         }
         .footer p { margin:6px 0; font-size:13px; }
-
-        /* Responsive */
         @media (max-width: 1100px) {
             .panel-estadisticas { grid-template-columns: repeat(2, 1fr); }
             .grafico-container { height:240px; }
@@ -158,7 +138,6 @@
 {% block content %}
 <div class="usuario-body">
     <main class="main-container">
-        <!-- Resumen rápido -->
         <div class="estadisticas-rapidas">
             <div class="tarjeta-estadistica ingresos">
                 <h4>Ingresos Hoy</h4>
@@ -190,10 +169,7 @@
                 <div class="etiqueta">En curso</div>
             </div>
         </div>
-
-        <!-- Panel de gráficos -->
         <div class="panel-estadisticas">
-            <!-- Total de clientes -->
             <div class="estadistica-card">
                 <h3>Total de Clientes</h3>
                 <div class="estadistica-numero">{{ total_clientes|default(0) }}</div>
@@ -201,8 +177,6 @@
                     <canvas id="totalClientesChart"></canvas>
                 </div>
             </div>
-
-            <!-- Clientes por tipo -->
             <div class="estadistica-card">
                 <h3>Clientes por Tipo</h3>
                 <div class="grafico-container">
@@ -212,8 +186,6 @@
                     Regular: {{ clientes_regulares|default(0) }} | Preferente: {{ clientes_preferentes|default(0) }} | Discapacitados: {{ clientes_discapacitados|default(0) }}
                 </div>
             </div>
-
-            <!-- Ocupación -->
             <div class="estadistica-card">
                 <h3>Estado de Lugares</h3>
                 <div class="grafico-container">
@@ -223,8 +195,6 @@
                     Total: {{ total_lugares|default(0) }} | Ocupados: {{ ocupados|default(0) }} | Libres: {{ libres|default(0) }} | Reservados: {{ reservados|default(0) }}
                 </div>
             </div>
-
-            <!-- Tiempo promedio -->
             <div class="estadistica-card">
                 <h3>Tiempo Promedio de Uso</h3>
                 <div class="estadistica-numero">{{ tiempo_promedio|default(0) }} min</div>
@@ -233,8 +203,6 @@
                 </div>
                 <div class="estadistica-subtitulo">Tiempo promedio por vehículo</div>
             </div>
-
-            <!-- Ingresos hoy -->
             <div class="estadistica-card">
                 <h3>Ingresos Hoy</h3>
                 <div class="estadistica-numero">${{ ingresos_hoy|default(0)|round(2) }}</div>
@@ -243,8 +211,6 @@
                 </div>
                 <div class="estadistica-subtitulo">Total recaudado hoy</div>
             </div>
-
-            <!-- Ingresos mes -->
             <div class="estadistica-card">
                 <h3>Ingresos Este Mes</h3>
                 <div class="estadistica-numero">${{ ingresos_mes|default(0)|round(2) }}</div>
@@ -253,8 +219,6 @@
                 </div>
                 <div class="estadistica-subtitulo">Total recaudado este mes</div>
             </div>
-
-            <!-- Métodos de pago -->
             <div class="estadistica-card">
                 <h3>Métodos de Pago</h3>
                 <div class="grafico-container">
@@ -262,8 +226,6 @@
                 </div>
                 <div class="estadistica-subtitulo">Distribución de métodos de pago</div>
             </div>
-
-            <!-- Tipos de vehículo -->
             <div class="estadistica-card">
                 <h3>Tipos de Vehículo</h3>
                 <div class="grafico-container">
@@ -271,8 +233,6 @@
                 </div>
                 <div class="estadistica-subtitulo">Vehículos por tipo</div>
             </div>
-
-            <!-- Lugares más usados: ocupa todo el ancho -->
             <div class="estadistica-card full-width">
                 <h3>Lugares Más Utilizados</h3>
                 <div class="grafico-container">
@@ -290,7 +250,6 @@
 
 {% block scripts %}
 <script>
-    // Dropdown usuario
     let dropdownOpen = false;
     document.getElementById('dropdown-btn')?.addEventListener('click', function(e){
         e.stopPropagation();
@@ -306,13 +265,9 @@
             dropdownOpen = false;
         }
     });
-
-    // Helper para parsear JSON seguro
     function safeParse(j) {
         try { return JSON.parse(j); } catch(e) { return j; }
     }
-
-    // 1. Total clientes (doughnut)
     (function(){
         const totalClientes = safeParse('{{ [total_clientes]|tojson|safe }}');
         const ctx = document.getElementById('totalClientesChart')?.getContext('2d');
@@ -323,8 +278,6 @@
             options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } }
         });
     })();
-
-    // 2. Clientes por tipo (pie)
     (function(){
         const data = safeParse('{{ [clientes_regulares, clientes_preferentes, clientes_discapacitados]|tojson|safe }}');
         const ctx = document.getElementById('clientesTipoChart')?.getContext('2d');
@@ -335,8 +288,6 @@
             options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } } }
         });
     })();
-
-    // 3. Ocupación (doughnut)
     (function(){
         const data = safeParse('{{ [ocupados, libres, reservados]|tojson|safe }}');
         const ctx = document.getElementById('ocupacionChart')?.getContext('2d');
@@ -347,8 +298,6 @@
             options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } } }
         });
     })();
-
-    // 4. Tiempo promedio (bar)
     (function(){
         const data = safeParse('{{ [tiempo_promedio]|tojson|safe }}');
         const ctx = document.getElementById('tiempoChart')?.getContext('2d');
@@ -359,8 +308,6 @@
             options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } }
         });
     })();
-
-    // 5. Ingresos hoy (doughnut)
     (function(){
         const data = safeParse('{{ [ingresos_hoy]|tojson|safe }}');
         const ctx = document.getElementById('ingresosHoyChart')?.getContext('2d');
@@ -371,8 +318,6 @@
             options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } }
         });
     })();
-
-    // 6. Ingresos mes (doughnut)
     (function(){
         const data = safeParse('{{ [ingresos_mes]|tojson|safe }}');
         const ctx = document.getElementById('ingresosMesChart')?.getContext('2d');
@@ -383,8 +328,6 @@
             options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } }
         });
     })();
-
-    // 7. Métodos de pago (pie)
     (function(){
         const raw = safeParse('{{ metodos_pago|tojson|safe }}') || [];
         const labels = raw.map(i => i[0] || 'No especificado');
@@ -397,8 +340,6 @@
             options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } } }
         });
     })();
-
-    // 8. Tipos de vehículo (bar)
     (function(){
         const raw = safeParse('{{ tipos_vehiculo|tojson|safe }}') || [];
         const labels = raw.map(i => i[0] || 'No especificado');
@@ -411,8 +352,6 @@
             options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } }
         });
     })();
-
-    // 9. Lugares más usados (horizontal -> indexAxis:'y')
     (function(){
         const raw = safeParse('{{ lugares_mas_usados|tojson|safe }}') || [];
         const labels = raw.map(i => `Lugar ${i[0]}`);
@@ -431,8 +370,5 @@
             }
         });
     })();
-
-    // opcional: auto-refresh (comenta si no quieres)
-    // setInterval(()=> location.reload(), 15000);
 </script>
 {% endblock %}

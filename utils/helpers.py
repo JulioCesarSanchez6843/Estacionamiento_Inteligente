@@ -30,7 +30,6 @@ def obtener_id_cliente_sesion():
     if 'id_cliente' in session:
         return session['id_cliente']
     
-    # Intentar obtener por correo si no hay id_cliente
     correo = session.get('correo_institucional')
     if correo:
         conexion = obtener_conexion()
@@ -125,20 +124,17 @@ def calcular_tarifa(tipo_vehiculo, minutos, tiene_descuento=False):
                 maximo_diario = tarifa_data[2]
                 descuento_tienda = tarifa_data[3] or Config.DESCUENTO_TIENDA
             else:
-                # Usar valores por defecto si no hay tarifa en BD
                 primera_hora = Config.TARIFA_AUTO_PRIMERA_HORA if tipo_vehiculo == 'auto' else Config.TARIFA_MOTO_PRIMERA_HORA
                 horas_siguientes = Config.TARIFA_AUTO_HORAS_SIGUIENTES if tipo_vehiculo == 'auto' else Config.TARIFA_MOTO_HORAS_SIGUIENTES
                 descuento_tienda = Config.DESCUENTO_TIENDA
         except Exception as e:
             print(f"Error obteniendo tarifas: {e}")
-            # Usar valores por defecto en caso de error
             primera_hora = Config.TARIFA_AUTO_PRIMERA_HORA if tipo_vehiculo == 'auto' else Config.TARIFA_MOTO_PRIMERA_HORA
             horas_siguientes = Config.TARIFA_AUTO_HORAS_SIGUIENTES if tipo_vehiculo == 'auto' else Config.TARIFA_MOTO_HORAS_SIGUIENTES
         finally:
             cursor.close()
             conexion.close()
     else:
-        # Usar tarifas por defecto si no hay conexión
         if tipo_vehiculo == 'auto':
             primera_hora = Config.TARIFA_AUTO_PRIMERA_HORA
             horas_siguientes = Config.TARIFA_AUTO_HORAS_SIGUIENTES
@@ -149,18 +145,15 @@ def calcular_tarifa(tipo_vehiculo, minutos, tiene_descuento=False):
             primera_hora = Config.TARIFA_AUTO_PRIMERA_HORA
             horas_siguientes = Config.TARIFA_AUTO_HORAS_SIGUIENTES
     
-    # Calcular monto
     horas = minutos / 60.0
     if horas <= 1:
         monto_total = primera_hora
     else:
         monto_total = primera_hora + (horas_siguientes * (horas - 1))
     
-    # Aplicar máximo diario si existe
     if maximo_diario and monto_total > maximo_diario:
         monto_total = maximo_diario
     
-    # Aplicar descuento por tienda si corresponde
     if tiene_descuento:
         monto_descuento = monto_total * (descuento_tienda / 100.0)
         monto_final = monto_total - monto_descuento
@@ -186,7 +179,6 @@ def normalizar_texto(texto):
     texto = texto.encode('ascii', 'ignore').decode('utf-8')
     return texto
 
-# Alias para compatibilidad con código existente
 def normalizar(texto):
     """Alias de normalizar_texto para compatibilidad"""
     return normalizar_texto(texto)
@@ -218,7 +210,6 @@ def obtener_estadisticas_rapidas():
     cursor = conexion.cursor()
     
     try:
-        # Obtener múltiples estadísticas en una consulta
         cursor.execute("""
             SELECT 
                 (SELECT COUNT(*) FROM lugares_estacionamiento WHERE estado = 'libre') as libres,

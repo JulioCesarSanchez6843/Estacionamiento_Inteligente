@@ -94,7 +94,7 @@ def enviar_correo_cliente(destinatario, nombre_cliente, tipo_correo, datos=None)
             Centro Comercial Plaza Mayor
             """
         
-        else:  # correo genérico
+        else:  
             msg['Subject'] = f"Centro Comercial Plaza Mayor - Comunicación"
             cuerpo = datos.get('mensaje', 'Sin mensaje')
         

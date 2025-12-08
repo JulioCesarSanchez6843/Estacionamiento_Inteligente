@@ -16,7 +16,7 @@ def api_estacionamiento():
     cursor = conexion.cursor()
     
     try:
-        # Obtener todos los lugares con su estado actual INCLUYENDO DATOS DE RESERVA
+        # Obtener todos los lugares con su estado actual 
         cursor.execute("""
             SELECT 
                 numero_lugar,
@@ -42,16 +42,14 @@ def api_estacionamiento():
         
         lugares = cursor.fetchall()
         
-        # Formatear los datos para el frontend
         datos = []
         for lugar in lugares:
             # Calcular tiempo restante para reservas
             tiempo_restante_min = 0
-            if lugar[2] == 'reservado' and lugar[6]:  # estado = 'reservado' y fecha_reserva no es NULL
+            if lugar[2] == 'reservado' and lugar[6]:  
                 fecha_reserva = lugar[6]
                 minutos_reserva = lugar[7] or 5  # default 5 minutos
                 
-                # Calcular diferencia en minutos
                 if isinstance(fecha_reserva, datetime):
                     tiempo_transcurrido = (datetime.now() - fecha_reserva).total_seconds() / 60
                     tiempo_restante_min = max(0, minutos_reserva - tiempo_transcurrido)
@@ -225,7 +223,6 @@ def api_estadisticas_tiempo_real():
         for cliente in cursor.fetchall():
             clientes_tipo[cliente[0]] = cliente[1]
         
-        # RESERVAS ACTIVAS - CORREGIDO: Usando lugares_estacionamiento en lugar de tabla reservas
         cursor.execute("""
             SELECT COUNT(*) as reservas_activas
             FROM lugares_estacionamiento

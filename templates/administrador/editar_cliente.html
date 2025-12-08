@@ -1,13 +1,9 @@
 {% extends 'administrador/layout_administrador.html' %}
 
 {% block head_extra %}
-    <!-- Agrega aquí los estilos y scripts adicionales -->
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
     <style>
-        /* =======================
-           ESTILOS ESPECÍFICOS PARA EDITAR CLIENTE
-           ======================= */
         .main-content {
             flex: 1;
             padding: 30px;
@@ -42,8 +38,6 @@
             margin: 0;
             font-size: 14px;
         }
-
-        /* Información del cliente (solo lectura) */
         .cliente-info {
             background-color: #f8fafc;
             border-radius: 8px;
@@ -83,8 +77,6 @@
             color: #2c3e50;
             font-weight: 500;
         }
-
-        /* Formulario de edición */
         .form-section {
             margin-bottom: 25px;
         }
@@ -142,8 +134,6 @@
         .required {
             color: #e74c3c;
         }
-
-        /* Botones */
         .button-group {
             display: flex;
             gap: 15px;
@@ -187,8 +177,6 @@
             transform: translateY(-2px);
             box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
         }
-
-        /* Flash messages */
         .alert {
             padding: 12px 15px;
             border-radius: 5px;
@@ -225,8 +213,6 @@
                 <h2>Editar Cliente</h2>
                 <p>Actualiza la información del cliente. Solo los campos marcados con <span class="required">*</span> son obligatorios.</p>
             </div>
-
-            <!-- Información del cliente (solo lectura) -->
             <div class="cliente-info">
                 <h3>Información del Cliente</h3>
                 <div class="info-grid">

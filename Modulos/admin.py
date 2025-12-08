@@ -814,7 +814,7 @@ def toggle_administrador(id):
             return jsonify({'success': False, 'message': str(e)}), 500
 
 # ---------------------------
-# Lugares - CON RUTA PARA OBSERVACIONES AGREGADA
+# Lugares 
 # ---------------------------
 @admin_bp.route('/tabla_lugares')
 @admin_required
@@ -967,7 +967,6 @@ def eliminar_lugar(id):
             flash(f'Error al eliminar lugar: {e}', 'danger')
     return redirect(url_for('admin.tabla_lugares'))
 
-# NUEVA RUTA PARA GUARDAR OBSERVACIONES
 @admin_bp.route('/guardar_observacion', methods=['POST'])
 @admin_required
 def guardar_observacion():
@@ -1603,5 +1602,3 @@ def simular_cambio_estado(numero_lugar):
     
     return redirect(url_for('admin.estado_reservas'))
 
-
-# --- FIN DEL ARCHIVO ---

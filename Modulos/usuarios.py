@@ -9,9 +9,7 @@ import typing
 
 usuarios_bp = Blueprint('usuarios', __name__, template_folder='../templates/usuarios')
 
-# ---------------------
 # Helpers de rol / seguridad
-# ---------------------
 VALID_CLIENT_ROLES = ('regular', 'preferente', 'discapacitado')
 
 
@@ -39,10 +37,8 @@ def _is_safe_redirect(target: typing.Optional[str]) -> bool:
     parsed = urlparse(target)
     return (not parsed.netloc) and (parsed.path.startswith('/'))
 
-
-# ---------------------
 # DB helpers
-# ---------------------
+
 def _obtener_cliente_db(id_cliente):
     """Devuelve un dict con los datos del cliente desde la BD o None."""
     if not id_cliente:
@@ -102,12 +98,9 @@ def _sincronizar_sesion_desde_cliente(cliente):
     session['nombre'] = cliente.get('nombre') or session.get('nombre')
     session['tipo_vehiculo'] = cliente.get('tipo_vehiculo') or session.get('tipo_vehiculo')
     session['placa_vehiculo'] = cliente.get('placa_vehiculo') or session.get('placa_vehiculo')
-    # Conservamos session['rol'] y session['id_cliente'] tal cual.
 
-
-# ---------------------
 # Rutas
-# ---------------------
+
 @usuarios_bp.route('/perfil', methods=['GET'])
 @require_client_role
 def perfil():
@@ -123,7 +116,6 @@ def perfil():
     cliente = _obtener_cliente_db(id_cliente)
     if cliente is None:
         flash('Error al cargar datos del usuario.', 'danger')
-        # Crear un cliente vacío para mostrar
         cliente = {'nombre': 'Usuario', 'tipo_cliente': 'regular'}
 
     # Determinar qué plantilla usar según el rol
@@ -134,7 +126,7 @@ def perfil():
     elif rol == 'preferente':
         # Redirigir a la ruta específica para preferentes
         return redirect(url_for('usuarios.perfil_preferentes'))
-    else:  # regular
+    else:  
         return render_template('usuarios/perfil.html', cliente=cliente)
 
 
@@ -198,7 +190,7 @@ def actualizar_datos():
     telefono = request.form.get('telefono', '').strip()
     placa = request.form.get('placa', '').strip()
     tipo_vehiculo = request.form.get('tipo_vehiculo') or 'auto'
-    next_url = request.form.get('next')  # opcional
+    next_url = request.form.get('next')  
 
     if not nombre:
         flash('El nombre es obligatorio.', 'danger')
@@ -253,11 +245,9 @@ def actualizar_datos():
         except Exception:
             pass
 
-    # Determinar a dónde redirigir según el rol
     if next_url and _is_safe_redirect(next_url):
         return redirect(next_url)
     
-    # Redirigir a la página de perfil correspondiente según el rol
     rol = session.get('rol')
     if rol == 'preferente':
         return redirect(url_for('usuarios.perfil_preferentes'))
@@ -348,7 +338,7 @@ def cambiar_contrasena():
     actual = request.form.get('actual', '')
     nueva = request.form.get('nueva', '')
     confirmar = request.form.get('confirmar', '')
-    next_url = request.form.get('next')  # Capturar next_url del formulario
+    next_url = request.form.get('next')  
 
     if not all([actual, nueva, confirmar]):
         flash('Todos los campos son obligatorios para cambiar la contraseña.', 'danger')

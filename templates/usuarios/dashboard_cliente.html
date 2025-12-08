@@ -4,15 +4,11 @@
 {% block title %}Dashboard Cliente - Plaza Mayor{% endblock %}
 
 {% block head_extra %}
-    <!-- jQuery (necesario para los scripts de la página) -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 
-    <!-- Estilos específicos para el mapa (basados en dashboard admin pero limitados a esta vista) -->
     <style>
-        /* Contenedor general */
         .contenedor-zonas { display: flex; flex-direction: column; gap: 20px; margin-top: 8px; }
 
-        /* Zona card */
         .zona-estacionamiento { 
             background: white; 
             border-radius: 10px; 
@@ -24,7 +20,6 @@
         .zona-flex { display: flex; gap: 18px; align-items: flex-start; }
         .contenido-zona { flex: 1; display: flex; flex-direction: column; gap: 14px; }
 
-        /* Sidebar reserva */
         .reserva-sidebar { 
             width: 240px; min-width: 200px; 
             background: #f8fafc; border: 1px solid #e6eef3; 
@@ -41,7 +36,6 @@
 
         /* Fila y lugares */
         .fila-lugares { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
-        /* ADAPTADO: estilo de cajones idéntico a administradores */
         .lugar {
             width: 58px;
             height: 42px;
@@ -62,7 +56,6 @@
             border:2px solid #d1d5db;
         }
 
-        /* Libre: verde degradado + texto blanco (igual admin) */
         .lugar.libre {
             border-color: #1e9b4a;
             color: #ffffff;
@@ -119,7 +112,6 @@
         .modal .modal-content h3 { margin:0 0 12px 0; color:#004d40; font-size:1.2rem; }
         .modal .modal-content .nota-modal { color:#475569; margin-top:12px; }
 
-        /* estilizar botón de cierre (X) dentro de modal para que se vea igual a admin */
         .modal .close-btn {
             position: absolute;
             right: 14px;
@@ -139,7 +131,6 @@
         .modal #contador-reserva { margin-top:12px; text-align:center; }
         .modal #contador-reserva h2 { margin:6px 0 0 0; font-size:1.8rem; color:#1a4b8c; }
 
-        /* NUEVO: Modal informativo flotante (reemplaza alert) con estilo admin */
         #infoModal { display:none; position:fixed; inset:0; background: rgba(0,0,0,0.45); justify-content:center; align-items:center; z-index:2100; }
         #infoModal .info-content {
             background: white;
@@ -158,7 +149,6 @@
             background: linear-gradient(180deg,#2c6ab1,#1a4b8c);
             color:white; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:700;
         }
-        /* cerrar info modal con X (estético) */
         #infoModal .info-close {
             position:absolute; right:12px; top:10px; font-size:18px; color:#9ca3af; background:none; border:none; cursor:pointer;
         }

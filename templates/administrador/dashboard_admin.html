@@ -4,12 +4,10 @@
 {% block title %}Panel Administrativo - Centro Comercial Plaza Mayor{% endblock %}
 
 {% block head_extra %}
-    <!-- fuentes opcionales usadas por esta página -->
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
 
     <style>
-        /* --- Layout general: grid con main + sidebar --- */
         .dashboard-grid {
             display: grid;
             grid-template-columns: 1fr 340px;
@@ -18,7 +16,6 @@
             margin-top: 18px;
         }
 
-        /* Hacer que la sidebar quede "sticky" para siempre visible */
         .sidebar {
             position: sticky;
             top: 20px;
@@ -26,7 +23,6 @@
             height: fit-content;
         }
 
-        /* Estadísticas rápidas convertidas a bloque en la sidebar */
         .estadisticas-rapidas {
             display: flex;
             flex-direction: column;
@@ -55,7 +51,6 @@
             letter-spacing: 0.6px;
         }
 
-        /* Etiqueta y valor en negro para mejor contraste (cambios solicitados) */
         .tarjeta-estadistica .etiqueta {
             color: #111111;
             font-size: 12px;
@@ -64,14 +59,13 @@
         .tarjeta-estadistica .valor {
             font-size: 20px;
             font-weight: 800;
-            color: #111111; /* negro */
+            color: #111111; 
         }
 
         .tarjeta-estadistica.ingresos { border-left-color: #27ae60; }
         .tarjeta-estadistica.ingresos .valor { color: #111111; }
         .tarjeta-estadistica.lugares { border-left-color: #e74c3c; }
 
-        /* Leyenda y grupos en sidebar */
         .leyenda-lugares {
             display:flex;
             flex-direction: column;
@@ -93,24 +87,22 @@
         .cuadro-leyenda.ocupado::before { content:''; position:absolute; inset:3px; background:#e74c3c; border-radius:2px; }
         .cuadro-leyenda.reservado::before { content:''; position:absolute; inset:3px; background:#f39c12; border-radius:2px; }
 
-        /* --- Main: mapa de cajones --- */
+
         .contenedor-zonas {
             display:flex;
             flex-direction:column;
             gap:18px;
         }
 
-        /* zona-estacionamiento ahora tiene FONDO BLANCO y borde coloreado por zona */
         .zona-estacionamiento {
-            background: white;                    /* <-- fondo blanco como pediste */
+            background: white;                  
             border-radius: 10px;
             padding: 14px;
             box-shadow: 0 4px 8px rgba(0,0,0,0.06);
-            border: 3px solid transparent;        /* borde visible según zona */
+            border: 3px solid transparent;        
             transition: border-color 0.18s ease, box-shadow 0.18s ease;
         }
 
-        /* bordes coloreados por zona (solo el borde, fondo queda blanco) */
         .zona-estacionamiento.zona-general { border-color: #7f8c8d; box-shadow: 0 6px 12px rgba(127,140,141,0.04); }
         .zona-estacionamiento.zona-discapacitados { border-color: #3498db; box-shadow: 0 6px 12px rgba(52,152,219,0.04); }
         .zona-estacionamiento.zona-motos { border-color: #16a085; box-shadow: 0 6px 12px rgba(22,160,133,0.04); }
@@ -137,7 +129,6 @@
 
         .fila-lugares { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 
-        /* cajón (lugar) compacto para densidad de información */
         .lugar {
             width: 58px;
             height: 42px;
@@ -158,7 +149,7 @@
             border:2px solid #d1d5db;
         }
 
-        /* ---------- COLORES POR ESTADO (cajones) ---------- */
+        /* ---------- COLORES POR ESTADO ---------- */
         /* Libre: fondo VERDE sólido / degradado y texto blanco */
         .lugar.libre {
             border-color: #1e9b4a;
@@ -183,7 +174,7 @@
             box-shadow: 0 3px 8px rgba(243,156,18,0.12);
         }
 
-        /* estilo por tipo (sutilezas visuales) */
+        /* estilo por tipo */
         .lugar.discapacitado { outline: 2px dashed rgba(52,152,219,0.06); }
         .lugar.motos { outline: 2px dashed rgba(22,160,133,0.06); }
         .lugar.preferente { outline: 2px dashed rgba(155,89,182,0.06); }
@@ -208,10 +199,8 @@
 
         .contador-zona span { font-weight:800; color:#1a4b8c; }
 
-        /* small tweaks */
         .zona-estacionamiento + .zona-estacionamiento { margin-top: 6px; }
 
-        /* Modal para detalles del lugar */
         .modal-lugar { display:none; position:fixed; inset:0; background: rgba(0,0,0,0.45); justify-content:center; align-items:center; z-index:2000; }
         .modal-lugar-contenido { background:white; width:480px; max-width:95%; border-radius:12px; padding:24px; box-shadow:0 12px 36px rgba(0,0,0,0.25); }
         .modal-lugar-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:15px; border-bottom:2px solid #eaeaea; }
@@ -228,7 +217,6 @@
         .detalle-lugar-valor.estado-ocupado { color:#e74c3c; }
         .detalle-lugar-valor.estado-reservado { color:#f39c12; }
 
-        /* responsive: convertir sidebar abajo en pantallas estrechas */
         @media (max-width: 980px) {
             .dashboard-grid { grid-template-columns: 1fr 320px; gap:12px; }
             .lugar { width:54px; height:38px; font-size:11px; }
@@ -248,7 +236,6 @@
 
 {% block content %}
     <div class="dashboard-grid">
-        <!-- Main (mapa de cajones): columna izquierda -->
         <div class="main-map">
             <div class="contenedor-zonas">
                 {% for zona, filas_lugares in zonas_organizadas.items() %}
@@ -299,11 +286,9 @@
             </div>
         </div>
 
-        <!-- Sidebar (estadísticas + leyenda) -->
         <aside class="sidebar" aria-labelledby="sidebar-title">
             <div id="sidebar-title" style="display:none;">Panel lateral de información</div>
 
-            <!-- Estadísticas rápidas compactas -->
             <div class="estadisticas-rapidas" role="region" aria-label="Estadísticas rápidas">
                 <div class="tarjeta-estadistica ingresos">
                     <div>
@@ -312,8 +297,6 @@
                     </div>
                     <div class="valor">${{ estadisticas.ingresos_hoy|default(0)|round(2) }}</div>
                 </div>
-
-                <!-- tarjeta "Clientes" eliminada por solicitud -->
 
                 <div class="tarjeta-estadistica lugares">
                     <div>
@@ -324,7 +307,6 @@
                 </div>
             </div>
 
-            <!-- Leyenda de estados y zonas -->
             <div class="leyenda-lugares" role="region" aria-label="Leyenda de estados y zonas">
                 <div class="grupo-leyenda">
                     <h4>Estados</h4>
@@ -335,7 +317,6 @@
 
                 <div class="grupo-leyenda" style="margin-top:10px;">
                     <h4>Zonas</h4>
-                    <!-- REORDENADO para coincidir con el mapa: General -> Discapacitados -> Motos -> Preferente -> Camiones -->
                     <div class="item-leyenda"><div class="cuadro-leyenda" style="background:none; border-color:#7f8c8d;"></div> General (G-...)</div>
                     <div class="item-leyenda"><div class="cuadro-leyenda" style="background:none; border-color:#3498db;"></div> Discapacitados (D-...)</div>
                     <div class="item-leyenda"><div class="cuadro-leyenda" style="background:none; border-color:#16a085;"></div> Motos (M-...)</div>
@@ -346,7 +327,6 @@
         </aside>
     </div>
 
-    <!-- Modal para detalles del lugar (NUEVO) -->
     <div class="modal-lugar" id="modalDetallesLugar" aria-hidden="true" role="dialog">
         <div class="modal-lugar-contenido">
             <div class="modal-lugar-header">
@@ -382,7 +362,6 @@
 
 {% block scripts %}
 <script>
-    // Manejo del dropdown (el layout ya implementa toggle global; mantenemos coherencia)
     let dropdownAbierto = false;
     function toggleDropdown() {
         const dropdown = document.getElementById('dropdown-content');
@@ -403,7 +382,7 @@
         }
     });
 
-    // Mostrar info del lugar en un modal (nuevo)
+    // Mostrar info del lugar en un modal 
     function mostrarDetallesLugar(elemento) {
         const modalLugar = document.getElementById('modalDetallesLugar');
         const titulo = document.getElementById('detallesLugarTitulo');
@@ -463,7 +442,7 @@
         modalLugar.setAttribute('aria-hidden', 'true');
     }
 
-    // Inicialización (usa jQuery ya incluido en el layout)
+    // Inicialización
     $(document).ready(function() {
         const dropdownBtn = document.getElementById('dropdown-btn');
         if (dropdownBtn) {

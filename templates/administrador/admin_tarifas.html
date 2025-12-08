@@ -8,7 +8,6 @@
    aquí dejamos los estilos específicos de la página) #}
 {% block head_extra %}
     <style>
-        /* Estilos específicos de admin_tarifas (puedes moverlos a static/css/estilo.css) */
         main.container { flex: 1; max-width: 1150px; margin: 18px auto; background: white; border-radius: 10px; padding: 20px; box-shadow: 0 6px 14px rgba(0,0,0,0.06); }
         .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
         .toolbar h2 { margin:0; color:#004d40; font-size:1.1rem; }
@@ -183,7 +182,7 @@
 {# scripts de la página: mantén la lógica JS que ya tenías #}
 {% block scripts %}
 <script>
-    // Endpoints (siguen usando url_for del servidor)
+    // Endpoints 
     const editarBase = "{{ url_for('admin.editar_tarifa', id=0) }}";      // /admin_tarifas/editar/0
     const eliminarBase = "{{ url_for('admin.eliminar_tarifa', id=0) }}";  // /admin_tarifas/eliminar/0
     const nuevoBase = "{{ url_for('admin.nuevo_tarifa') }}";              // /admin_tarifas/nuevo

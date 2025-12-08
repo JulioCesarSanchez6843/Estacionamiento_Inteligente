@@ -4,39 +4,26 @@
 {% block title %}Registros de Estacionamiento - Plaza Mayor{% endblock %}
 
 {% block head_extra %}
-    <!-- fuentes adicionales usadas por esta página -->
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
 
     <style>
-        /* ==========================
-           Página: Registros (estilos específicos)
-           ========================== */
-        /* Ocultar completamente el mensaje de bienvenida en el header */
         .usuario-info {
             display: none !important;
         }
-        
-        /* Ajustar header para compensar la eliminación del mensaje de bienvenida */
         .usuario-sesion {
             width: auto;
             min-width: 140px;
             margin-left: auto;
         }
-        
-        /* Ajustar espacio del header-left para balancear */
         .header-left {
             display: none;
         }
-        
-        /* Ajustar título principal del header */
         header h1 {
             font-size: 22px;
             text-align: center;
             margin: 0 auto;
         }
-
-        /* Mantengo los selectores tal cual para evitar romper dependencias */
         .container {
             max-width: 98%;
             margin: 20px auto;
@@ -150,15 +137,11 @@
             transition: background 0.3s ease;
         }
         .btn-delete:hover { background: #a93226; }
-
-        /* Responsive tweaks */
         @media (max-width: 768px) {
             .titulo-wrapper { order: 2; width:100%; text-align:center; }
             .export-buttons { order: 1; width:100%; justify-content:center; margin-bottom:10px; }
             .buscador { order: 3; width:100%; justify-content:center; }
             th, td { padding: 8px; font-size:0.85em; }
-            
-            /* Ajustes del header en móvil */
             header h1 { font-size: 18px; }
             .usuario-sesion { width: 100%; justify-content:center; }
         }
@@ -178,7 +161,6 @@
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             {% for category, message in messages %}
-                <!-- Filtro para NO mostrar el mensaje de bienvenida -->
                 {% if not (category == 'success' and message == '¡Bienvenido Administrador!') %}
                     <div class="alert alert-{{ category }}">
                         {{ message }}
@@ -290,7 +272,6 @@
                         {% endif %}
                     </td>
                     <td class="action-buttons">
-                        <!-- Solo botón de eliminar (ojito eliminado) -->
                         <button class="btn-delete" onclick="confirmDelete('{{ registro.id_registro }}', '{{ registro.nombre_cliente|e }}', '{{ registro.numero_lugar|e }}')" title="Eliminar registro">
                             <i class="fas fa-trash"></i>
                         </button>
@@ -312,8 +293,6 @@
 
 {% block scripts %}
 <script>
-    // Compatibilidad: el layout usa ids 'dropdown-btn' / 'dropdown-content'
-    // Algunas plantillas antiguas usan 'dropdownBtn' / 'dropdownContent' -> soportamos ambos
     const dropdownBtn = document.getElementById('dropdownBtn') || document.getElementById('dropdown-btn');
     const dropdownContent = document.getElementById('dropdownContent') || document.getElementById('dropdown-content');
 
@@ -343,13 +322,10 @@
             fila.style.display = '';
         });
     }
-
-    // Dropdown usuario (si el layout ya lo maneja, esto no rompe porque chequeamos existencia)
     if (dropdownBtn && dropdownContent) {
         dropdownBtn.addEventListener('click', function(e) {
             e.stopPropagation();
             dropdownContent.classList.toggle('show');
-            // aria attribute control if exists
             const aria = dropdownContent.getAttribute('aria-hidden');
             if (aria !== null) dropdownContent.setAttribute('aria-hidden', String(!dropdownContent.classList.contains('show')));
         });
@@ -361,16 +337,11 @@
             }
         });
     }
-
-    // Eliminar registro (usa la ruta de tu app)
     function confirmDelete(id, nombre, lugar) {
         if (confirm(`¿Estás seguro de eliminar el registro del cliente "${nombre}" del lugar ${lugar}?\n\nEsta acción liberará el lugar si está activo y no se puede deshacer.`)) {
-            // Reemplazamos el 0 por el id real en la URL generada por Flask
             window.location.href = "{{ url_for('admin.eliminar_registro', id_registro=0) }}".replace('0', id);
         }
     }
-
-    // Ordenar tabla por columnas (rehuso tu implementación original)
     function sortTable(n) {
         var table = document.getElementById("tablaRegistros");
         if (!table) return;

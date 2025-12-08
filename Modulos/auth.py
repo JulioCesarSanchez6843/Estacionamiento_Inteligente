@@ -37,7 +37,7 @@ def inicio():
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        correo = request.form.get('usuario', '').strip()  # Campo se llama 'usuario' pero es correo
+        correo = request.form.get('usuario', '').strip()  
         contrasena = request.form.get('contraseña', '')
 
         if not correo or not contrasena:
@@ -51,8 +51,7 @@ def login():
         try:
             cursor = conexion.cursor()
             
-            # 1) Intentar autenticar como administrador por CORREO ELECTRÓNICO
-            # MODIFICADO: Ahora solo buscamos por correo electrónico, sin campo usuario
+            # 1) Autenticar como administrador por CORREO ELECTRÓNICO
             cursor.execute("""
                 SELECT id_administrador, nombre, password_hash
                 FROM administradores 
@@ -124,7 +123,6 @@ def login():
         finally:
             _safe_close(cursor, conexion)
 
-    # GET
     return render_template('inicio_sesion.html')
 
 
@@ -187,7 +185,7 @@ def registro():
                 flash('Este correo ya está registrado como administrador', 'danger')
                 return render_template('registro.html')
 
-            # Insertar nuevo cliente - USAR pbkdf2:sha256 EXPLÍCITAMENTE
+            # Insertar nuevo cliente - USAR pbkdf2:sha256 
             hashed_password = generate_password_hash(contrasena, method='pbkdf2:sha256', salt_length=16)
             cursor.execute("""
                 INSERT INTO clientes (

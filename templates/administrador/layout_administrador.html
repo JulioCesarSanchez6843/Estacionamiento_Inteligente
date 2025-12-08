@@ -5,8 +5,6 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>{% block title %}Plaza Mayor - Panel Administrativo{% endblock %}</title>
-
-    <!-- Fuentes y CSS global -->
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
@@ -16,7 +14,6 @@
     {% block head_extra %}{% endblock %}
 
     <style>
-      /* Estilos necesarios para que header/footer se vean exactamente como en tu plantilla original */
       :root { 
         --azul-oscuro:#1a4b8c; 
         --azul-borde:#2c6ab1; 
@@ -56,8 +53,6 @@
       }
       .usuario-info { margin-right: 8px; text-align: right; }
       .bienvenida { color: white; margin: 0; font-size: 14px; }
-      
-      /* ESTILOS MEJORADOS PARA EL DROPDOWN */
       .logout-btn, .dropbtn {
           background-color: var(--amarillo) !important;
           border: 1px solid var(--amarillo-osc) !important;
@@ -85,8 +80,6 @@
           transform: translateY(0);
           box-shadow: 0 1px 3px rgba(0,0,0,0.15);
       }
-      
-      /* Flecha del botón con transición */
       .dropbtn::after {
           content: "▼";
           font-size: 12px;
@@ -158,8 +151,6 @@
           background-color: #ffeaea; 
           color: #c0392b;
       }
-      
-      /* Separador visual */
       .dropdown-content a:nth-child(7) {
           border-bottom: 2px solid #e1e8f0;
       }
@@ -167,8 +158,6 @@
       /* footer */
       .footer, footer { margin-top: auto; background-color: var(--azul-oscuro); color: white; border-top: 3px solid var(--azul-borde); padding: 16px 0; text-align: center; }
       .footer-bottom { padding: 8px; color: #eaf3ff; font-size: 0.9rem; }
-
-      /* ajustes responsivos mínimos */
       @media (max-width:720px) {
           header { flex-direction: column; gap:10px; text-align:center; padding:14px; }
           .usuario-sesion { width: 100%; justify-content:center; }
@@ -204,8 +193,6 @@
         </div>
     </div>
 </header>
-
-<!-- Contenedor principal que las páginas llenarán -->
 <main role="main" class="main-container" style="padding:18px; max-width:1150px; margin:18px auto;">
     {% block content %}{% endblock %}
 </main>
@@ -217,12 +204,9 @@
         <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
     </div>
 </footer>
-
-<!-- JS global -->
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 
 <script>
-    // Toggle del dropdown compartido (igual comportamiento que tenías)
     document.addEventListener('click', function(event) {
         const dropdown = document.getElementById('dropdown-content');
         const dropdownBtn = document.getElementById('dropdown-btn');
@@ -234,8 +218,6 @@
             event.stopPropagation();
             dropdown.classList.toggle('show');
             dropdown.setAttribute('aria-hidden', String(!dropdown.classList.contains('show')));
-            
-            // Agregar/remover clase active para la animación de la flecha
             if (dropdown.classList.contains('show')) {
                 dropdownContainer.classList.add('active');
             } else {

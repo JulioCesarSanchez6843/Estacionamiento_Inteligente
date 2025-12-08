@@ -3,8 +3,7 @@ from flask import Blueprint, render_template, request, jsonify, session, redirec
 from database.conexion import obtener_conexion
 import oracledb
 
-# Volvemos al nombre original 'tarifas' pero con la lógica corregida
-tarifas_bp = Blueprint('tarifas', __name__)  # sin prefijo especial
+tarifas_bp = Blueprint('tarifas', __name__) 
 
 @tarifas_bp.route('/tarifas')
 def mostrar_tarifas():
@@ -68,7 +67,6 @@ def mostrar_tarifas():
         cursor.close()
         conexion.close()
 
-        # Asegurar que al menos existan las claves 'auto' y 'moto' con valores por defecto
         if 'auto' not in tarifas_dict:
             tarifas_dict['auto'] = {
                 'primera_hora': 25.00,
@@ -85,16 +83,14 @@ def mostrar_tarifas():
                 'porcentaje_descuento_tienda': 0.20  # 20%
             }
 
-        # Renderiza plantilla pública 'tarifas.html' 
         return render_template(
             'tarifas.html',
-            tarifas=tarifas_dict,  # Ahora es un diccionario, no una lista
+            tarifas=tarifas_dict,  
             estadisticas_vehiculos=estadisticas_vehiculos,
             nombre=session.get('nombre', 'Usuario')
         )
 
     except Exception as e:
-        # log en consola para debugging local
         print(f"[ERROR TARIFAS] {e}")
         try:
             cursor.close()
@@ -102,7 +98,6 @@ def mostrar_tarifas():
         except Exception:
             pass
         
-        # En caso de error, devolver diccionario vacío con valores por defecto
         return render_template('tarifas.html',
                              tarifas={
                                  'auto': {
@@ -151,7 +146,6 @@ def calcular_tarifa():
 
         tarifa_data = cursor.fetchone()
         if not tarifa_data:
-            # Si no hay tarifa en BD, usar valores por defecto
             if tipo_vehiculo == 'auto':
                 primera_hora, horas_siguientes, maximo_diario, descuento_tienda = 25.00, 20.00, 120.00, 0.20
             elif tipo_vehiculo == 'moto':

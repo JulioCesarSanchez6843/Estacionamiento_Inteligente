@@ -7,7 +7,7 @@ def register_blueprints(app):
     from .reservas import reservas_bp
     from .api_simulacion import api_bp
     from .tarifas import tarifas_bp
-    from .usuarios import usuarios_bp   # <-- nuevo
+    from .usuarios import usuarios_bp   
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboards_bp)
@@ -15,4 +15,4 @@ def register_blueprints(app):
     app.register_blueprint(reservas_bp, url_prefix='/reservas')
     app.register_blueprint(api_bp, url_prefix='/api')
     app.register_blueprint(tarifas_bp, url_prefix='/tarifas')
-    app.register_blueprint(usuarios_bp, url_prefix='/usuarios')   # <-- nuevo
+    app.register_blueprint(usuarios_bp, url_prefix='/usuarios')   

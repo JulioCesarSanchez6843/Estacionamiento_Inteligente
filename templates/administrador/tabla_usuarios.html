@@ -4,14 +4,9 @@
 {% block title %}Panel Administrativo - Clientes - Plaza Mayor{% endblock %}
 
 {% block head_extra %}
-    <!-- Fuentes/estilos específicos de esta página -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* =======================
-           Estilos específicos de tabla_clientes (corregidos)
-           ======================= */
-
         body { font-family: 'Poppins', sans-serif; background: #f4f6f8; color: #2c3e50; }
 
         .container {
@@ -81,10 +76,8 @@
         .btn-preferente { background: linear-gradient(90deg,#6a1b9a,#8e24aa); color: white; }
         .btn-discap { background: linear-gradient(90deg,#00bfa5,#00796b); color: white; }
         .btn-toggle { background: #eef4f2; color: #004d40; border: 1px solid #dfeffb; font-weight:600; }
-
-        /* Formas expandibles (sub-menus) */
         .crear-form {
-            display: none; /* oculto por defecto, se muestra al abrir */
+            display: none;
             margin-top: 10px;
             background: #fbfdff;
             border: 1px solid #e6eef3;
@@ -101,8 +94,6 @@
             width:100%; padding:10px; border-radius:8px; border:1px solid #cfdfe9; font-size:0.95rem;
         }
         .crear-form .submit-row { display:flex; gap:12px; justify-content:flex-end; margin-top:6px; }
-
-        /* Mensajes de error en formularios */
         .field-error {
             color: #dc3545;
             font-size: 0.85rem;
@@ -112,8 +103,6 @@
         .field-error.show {
             display: block;
         }
-
-        /* Tabla */
         .table-container { overflow-x: auto; margin-top: 6px; }
         table { width: 100%; border-collapse: collapse; margin-top: 6px; }
         th {
@@ -159,8 +148,6 @@
         }
         .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .alert-danger  { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-
-        /* Modal para mostrar contraseñas */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -437,9 +424,7 @@
                         <div id="disc-telefono-error" class="field-error">Este campo es obligatorio</div>
                     </div>
                     <div class="col">
-                        <!-- Campo oculto para tipo de vehículo (siempre auto para discapacitados) -->
                         <input type="hidden" id="disc-tipo_vehiculo" name="tipo_vehiculo" value="auto" />
-                        <!-- NOTA: Este campo está oculto, ya que para discapacitados siempre es auto -->
                     </div>
                     <div class="col">
                         <label for="disc-contrasena">Contraseña (opcional)</label>
@@ -547,8 +532,6 @@
             </table>
         </div>
     </div>
-
-    <!-- Modal para mostrar contraseñas y mensajes -->
     <div id="passwordModal" class="modal-overlay">
         <div class="modal-content">
             <div class="modal-header">
@@ -576,31 +559,24 @@
 {% block scripts %}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // Evita mostrar mensajes de bienvenida duplicados: ya filtrado por template.
-
-    // Toggle formularios
     const btnPref = document.getElementById('btnPreferente');
     const btnDisc = document.getElementById('btnDiscapacitado');
     const formPref = document.getElementById('formPreferente');
     const formDisc = document.getElementById('formDiscapacitado');
 
     function abrirForm(formEl, btnEl) {
-        // cerrar otros
         [formPref, formDisc].forEach(f => {
             if (f !== formEl) {
                 f.classList.remove('show');
                 f.setAttribute('aria-hidden','true');
-                // Limpiar errores al cerrar
                 limpiarErroresFormulario(f.id);
             }
         });
-        // toggle
         const isShown = formEl.classList.contains('show');
         if (!isShown) {
             formEl.classList.add('show');
             formEl.setAttribute('aria-hidden','false');
             if (btnEl) btnEl.setAttribute('aria-expanded','true');
-            // scroll a la form
             formEl.scrollIntoView({behavior:'smooth', block:'center'});
         } else {
             formEl.classList.remove('show');
@@ -617,12 +593,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (el) { 
             el.classList.remove('show'); 
             el.setAttribute('aria-hidden','true');
-            // Limpiar errores al cerrar
             limpiarErroresFormulario(id);
         }
     };
-
-    // Buscar / filtrar
     const buscador = document.getElementById('buscador');
     const filtroTipo = document.getElementById('filtroTipoCliente');
     const tabla = document.getElementById('tablaClientes');
@@ -652,16 +625,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (buscador) buscador.addEventListener('keyup', realizarBusqueda);
     if (filtroTipo) filtroTipo.addEventListener('change', realizarBusqueda);
-
-    // editar / eliminar helpers
     window.editarCliente = function(id) { window.location.href = "/admin/editar_cliente/" + id; };
     window.eliminarCliente = function(id, nombre) {
         if (confirm('¿Estás seguro de eliminar al cliente \"' + nombre + '\"?\n\nEsta acción no se puede deshacer.')) {
             window.location.href = "/admin/eliminar_cliente/" + id;
         }
     };
-
-    // ordenar tabla (simple)
     function sortTable(n) {
         if (!tabla) return;
         const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.style.display !== 'none');
@@ -680,8 +649,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (tabla) document.querySelectorAll('#tablaClientes th').forEach(function(th, index) {
         if (index < 7) { th.style.cursor = 'pointer'; th.addEventListener('click', function() { sortTable(index); }); }
     });
-
-    // ---------- Funciones para manejo de errores ----------
     function mostrarError(elementoId, mensaje) {
         const errorEl = document.getElementById(elementoId + '-error');
         if (errorEl) {
@@ -698,15 +665,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     
     function limpiarErroresFormulario(formId) {
-        // Limpiar todos los errores del formulario
         const form = document.getElementById(formId);
         if (form) {
             const errores = form.querySelectorAll('.field-error');
             errores.forEach(error => error.classList.remove('show'));
         }
     }
-
-    // ---------- Funciones del modal ----------
     function showModal(title, message, password = null) {
         const modal = document.getElementById('passwordModal');
         const modalTitle = document.getElementById('modalTitle');
@@ -724,8 +688,6 @@ document.addEventListener('DOMContentLoaded', function () {
             passwordDisplay.textContent = password;
             copyButton.style.display = 'flex';
             copySuccess.classList.remove('show');
-            
-            // Configurar botón de copiar
             copyButton.onclick = function() {
                 navigator.clipboard.writeText(password).then(function() {
                     copySuccess.classList.add('show');
@@ -734,7 +696,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     }, 3000);
                 }).catch(function(err) {
                     console.error('Error al copiar: ', err);
-                    // Fallback para navegadores antiguos
                     const textArea = document.createElement('textarea');
                     textArea.value = password;
                     document.body.appendChild(textArea);
@@ -765,19 +726,13 @@ document.addEventListener('DOMContentLoaded', function () {
         modal.style.display = 'none';
         document.body.style.overflow = 'auto';
     }
-    
-    // Hacer que el modal se cierre al hacer clic fuera de él
     document.getElementById('passwordModal').addEventListener('click', function(event) {
         if (event.target === this) {
             closeModal();
         }
     });
-
-    // ---------- Validación de formularios ----------
     function validarFormularioDiscapacitado() {
         let valido = true;
-        
-        // Validar nombre
         const nombre = document.getElementById('disc-nombre').value.trim();
         if (!nombre) {
             mostrarError('disc-nombre', 'Este campo es obligatorio');
@@ -785,8 +740,6 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             limpiarError('disc-nombre');
         }
-        
-        // Validar correo
         const correo = document.getElementById('disc-correo').value.trim();
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!correo) {
@@ -798,8 +751,6 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             limpiarError('disc-correo');
         }
-        
-        // Validar placa
         const placa = document.getElementById('disc-placa').value.trim();
         if (!placa) {
             mostrarError('disc-placa', 'Este campo es obligatorio');
@@ -807,8 +758,6 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             limpiarError('disc-placa');
         }
-        
-        // Validar teléfono
         const telefono = document.getElementById('disc-telefono').value.trim();
         if (!telefono) {
             mostrarError('disc-telefono', 'Este campo es obligatorio');
@@ -822,8 +771,6 @@ document.addEventListener('DOMContentLoaded', function () {
     
     function validarFormularioPreferente() {
         let valido = true;
-        
-        // Validar nombre
         const nombre = document.getElementById('pref-nombre').value.trim();
         if (!nombre) {
             mostrarError('pref-nombre', 'Este campo es obligatorio');
@@ -831,8 +778,6 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             limpiarError('pref-nombre');
         }
-        
-        // Validar correo
         const correo = document.getElementById('pref-correo').value.trim();
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!correo) {
@@ -844,8 +789,6 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             limpiarError('pref-correo');
         }
-        
-        // Validar placa
         const placa = document.getElementById('pref-placa').value.trim();
         if (!placa) {
             mostrarError('pref-placa', 'Este campo es obligatorio');
@@ -853,8 +796,6 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             limpiarError('pref-placa');
         }
-        
-        // Validar teléfono
         const telefono = document.getElementById('pref-telefono').value.trim();
         if (!telefono) {
             mostrarError('pref-telefono', 'Este campo es obligatorio');
@@ -862,8 +803,6 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             limpiarError('pref-telefono');
         }
-        
-        // Validar tipo de vehículo
         const tipoVehiculo = document.getElementById('pref-tipo_vehiculo').value;
         if (!tipoVehiculo) {
             mostrarError('pref-tipo_vehiculo', 'Seleccione un tipo de vehículo');
@@ -874,8 +813,6 @@ document.addEventListener('DOMContentLoaded', function () {
         
         return valido;
     }
-
-    // ---------- Envío AJAX para crear cliente (usa tu endpoint /api/crear_cliente) ----------
     async function enviarCrearCliente(payload) {
         try {
             const resp = await fetch('/admin/api/crear_cliente', {
@@ -892,7 +829,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     window.crearCliente = async function(tipo, formId) {
-        // Validar formulario antes de enviar
         let valido = false;
         if (tipo === 'discapacitado') {
             valido = validarFormularioDiscapacitado();
@@ -904,12 +840,9 @@ document.addEventListener('DOMContentLoaded', function () {
             showModal('Error de Validación', 'Por favor, complete todos los campos obligatorios correctamente.');
             return;
         }
-        
-        // formId puede ser 'form-preferente' o 'form-discapacitado' (IDs en HTML)
         const formEl = document.getElementById(formId) || document.querySelector('#' + formId);
         if (!formEl) return showModal('Error', 'Formulario no encontrado');
         const fd = new FormData(formEl);
-        // preparar payload
         const payload = {
             nombre: (fd.get('nombre') || '').trim(),
             correo: (fd.get('correo') || '').trim().toLowerCase(),
@@ -919,8 +852,6 @@ document.addEventListener('DOMContentLoaded', function () {
             placa: (fd.get('placa') || '').trim() || undefined,
             tipo_vehiculo: (fd.get('tipo_vehiculo') || 'auto') || 'auto'
         };
-
-        // Validaciones adicionales
         if (!payload.nombre || !payload.correo || !payload.telefono || !payload.placa) {
             return showModal('Error de Validación', 'Todos los campos obligatorios deben ser completados.');
         }
@@ -928,23 +859,16 @@ document.addEventListener('DOMContentLoaded', function () {
         if (tipo === 'preferente' && !payload.tipo_vehiculo) {
             return showModal('Error de Validación', 'Debe seleccionar un tipo de vehículo para preferentes.');
         }
-
-        // Para discapacitados, asegurarse que tipo_vehiculo sea 'auto'
         if (tipo === 'discapacitado') {
             payload.tipo_vehiculo = 'auto';
         }
-
-        // feedback visual
         const submitBtn = formEl.querySelector('button[type="button"].btn-crear') || formEl.querySelector('.btn-crear');
         const originalLabel = submitBtn ? submitBtn.innerHTML : null;
         if (submitBtn) submitBtn.disabled = true;
-
-        // enviar a tu endpoint API
         const result = await enviarCrearCliente(payload);
         if (submitBtn) submitBtn.disabled = false;
         
         if (result.status === 201 || (result.body && result.body.success)) {
-            // Mostrar modal con la contraseña temporal si existe
             let message = result.body && result.body.message ? result.body.message : 'Cliente creado correctamente.';
             if (result.body && result.body.contrasena_temporal) {
                 showModal(
@@ -963,8 +887,6 @@ document.addEventListener('DOMContentLoaded', function () {
             showModal('Error', 'Error: ' + errMsg);
         }
     };
-
-    // Hacer que la función closeModal sea global
     window.closeModal = closeModal;
 
 });

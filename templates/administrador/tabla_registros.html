@@ -4,15 +4,10 @@
 {% block title %}Registros de Estacionamiento - Plaza Mayor{% endblock %}
 
 {% block head_extra %}
-    <!-- fuentes adicionales usadas por esta página -->
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
 
     <style>
-        /* ==========================
-           Página: Registros (estilos específicos)
-           ========================== */
-        /* Mantengo los selectores tal cual para evitar romper dependencias */
         .container {
             max-width: 98%;
             margin: 28px auto;
@@ -114,8 +109,6 @@
         .alert { padding:15px; margin:20px 0; border-radius:8px; font-weight:600; text-align:center; }
         .alert-success { background-color:#d4edda; color:#155724; border:1px solid #c3e6cb; }
         .alert-danger { background-color:#f8d7da; color:#721c24; border:1px solid #f5c6cb; }
-
-        /* Responsive tweaks */
         @media (max-width: 768px) {
             .titulo-wrapper { order: 2; width:100%; text-align:center; }
             .export-buttons { order: 1; width:100%; justify-content:center; margin-bottom:10px; }
@@ -239,7 +232,6 @@
                         {% endif %}
                     </td>
                     <td class="action-buttons">
-                        <!-- Solo botón de eliminar (ojito eliminado) -->
                         <button class="btn-delete" onclick="confirmDelete('{{ registro.id_registro }}', '{{ registro.nombre_cliente|e }}', '{{ registro.numero_lugar|e }}')" title="Eliminar registro">
                             <i class="fas fa-trash"></i>
                         </button>
@@ -261,12 +253,8 @@
 
 {% block scripts %}
 <script>
-    // Compatibilidad: el layout usa ids 'dropdown-btn' / 'dropdown-content'
-    // Algunas plantillas antiguas usan 'dropdownBtn' / 'dropdownContent' -> soportamos ambos
     const dropdownBtn = document.getElementById('dropdownBtn') || document.getElementById('dropdown-btn');
     const dropdownContent = document.getElementById('dropdownContent') || document.getElementById('dropdown-content');
-
-    // búsqueda y filtrado
     function normalizar(texto) {
         return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g,'').toLowerCase() : '';
     }
@@ -292,13 +280,10 @@
             fila.style.display = '';
         });
     }
-
-    // Dropdown usuario (si el layout ya lo maneja, esto no rompe porque chequeamos existencia)
     if (dropdownBtn && dropdownContent) {
         dropdownBtn.addEventListener('click', function(e) {
             e.stopPropagation();
             dropdownContent.classList.toggle('show');
-            // aria attribute control if exists
             const aria = dropdownContent.getAttribute('aria-hidden');
             if (aria !== null) dropdownContent.setAttribute('aria-hidden', String(!dropdownContent.classList.contains('show')));
         });
@@ -310,16 +295,11 @@
             }
         });
     }
-
-    // Eliminar registro (usa la ruta de tu app)
     function confirmDelete(id, nombre, lugar) {
         if (confirm(`¿Estás seguro de eliminar el registro del cliente "${nombre}" del lugar ${lugar}?\n\nEsta acción liberará el lugar si está activo y no se puede deshacer.`)) {
-            // Reemplazamos el 0 por el id real en la URL generada por Flask
             window.location.href = "{{ url_for('admin.eliminar_registro', id_registro=0) }}".replace('0', id);
         }
     }
-
-    // Ordenar tabla por columnas (rehuso tu implementación original)
     function sortTable(n) {
         var table = document.getElementById("tablaRegistros");
         if (!table) return;

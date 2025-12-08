@@ -1,4 +1,4 @@
-# app.py - SISTEMA CENTRO COMERCIAL "PLAZA MAYOR"
+# app.py 
 import os
 import threading
 import time
@@ -28,17 +28,14 @@ def create_app():
         favicon_path = os.path.join(app.static_folder, 'favicon.ico')
         if os.path.exists(favicon_path):
             return send_from_directory(app.static_folder, 'favicon.ico')
-        # No tenemos favicon: devolver vacío con código 204 (sin contenido)
         return '', 204
 
-    # Ruta para página no encontrada (manejo robusto si falta el template)
+    # Ruta para página no encontrada 
     @app.errorhandler(404)
     def pagina_no_encontrada(error):
         try:
-            # Intentar renderizar template (si existe)
             return render_template('error_404.html'), 404
         except Exception as e:
-            # Fallback: HTML simple para no romper la app si falta el template
             app.logger.debug(f"error_404 template missing or rendering failed: {e}")
             fallback = (
                 "<!doctype html><html lang='es'><head><meta charset='utf-8'><title>404 - No encontrado</title></head>"
@@ -50,7 +47,6 @@ def create_app():
             )
             return fallback, 404
 
-    # Ruta para error interno (500) con fallback
     @app.errorhandler(500)
     def error_interno(error):
         try:
@@ -84,7 +80,7 @@ if __name__ == '__main__':
 
     app.run(
         debug=True,
-        host='0.0.0.0',  # Accesible desde cualquier IP en la red
+        host='0.0.0.0',  
         port=5000,
-        threaded=True     # Manejar múltiples conexiones
+        threaded=True     
     )

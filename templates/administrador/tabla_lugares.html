@@ -4,14 +4,9 @@
 {% block title %}Panel Administrativo - Cajones - Plaza Mayor{% endblock %}
 
 {% block head %}
-    <!-- Fuentes/estilos específicos de esta página -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* =======================
-           Estilos específicos de tabla_lugares (ajustados para igualar tabla_clientes)
-           ======================= */
-
         .container {
             max-width: 1180px;
             margin: 12px auto;
@@ -62,8 +57,6 @@
             font-weight: 600;
             min-width: 180px;
         }
-
-        /* Tarjetas de estadísticas - Igual que clientes */
         .stats-card {
             background: linear-gradient(135deg, #00bfa5, #00796b);
             color: white;
@@ -75,8 +68,6 @@
         }
         .stats-count { font-size: 1.2rem; font-weight: 800; margin-top: 4px; }
         .stats-label { font-size: 0.85rem; font-weight: 600; }
-
-        /* Tabla */
         .table-container { overflow-x: auto; margin-top: 6px; }
         table { width: 100%; border-collapse: collapse; margin-top: 6px; }
         th {
@@ -100,8 +91,6 @@
         tr:hover { background-color: #f0f7f5; transition: 0.18s ease; }
 
         .action-buttons { display: flex; gap: 8px; justify-content: center; align-items: center; }
-
-        /* Botón para agregar observación (estético) */
         .btn-observacion {
             background: linear-gradient(180deg, #2c6ab1, #1a4b8c);
             color: #fff;
@@ -113,8 +102,6 @@
             font-size: 0.9rem;
         }
         .btn-observacion[disabled] { opacity: 0.6; cursor: not-allowed; }
-
-        /* Badges y estilos específicos de lugares */
         .zona-badge { background: #e0f2f1; color: #00695c; padding: 4px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-block; }
         .tarifa { font-weight: 700; color: #004d40; }
 
@@ -122,8 +109,6 @@
         .estado-ocupado { color: #e74c3c; font-weight: 700; }
         .estado-reservado { color: #f39c12; font-weight: 700; }
         .estado-mant { color: #7f8c8d; font-weight: 700; }
-
-        /* Alertas */
         .alert {
             padding: 12px;
             margin: 6px 0 12px 0;
@@ -133,8 +118,6 @@
         }
         .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .alert-danger  { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-
-        /* Layout para estadísticas - igual que clientes */
         .stats-container {
             display: flex;
             justify-content: space-between;
@@ -150,8 +133,6 @@
             align-items: center;
             flex-wrap: wrap;
         }
-
-        /* Modal flotante pequeño para agregar/editar observación */
         .modal-observacion {
             display: none;
             position: fixed;
@@ -179,8 +160,6 @@
         .modal-observacion .actions button { padding:8px 12px; border-radius:8px; font-weight:700; cursor:pointer; border:none; }
         .modal-observacion .btn-cancel { background:#eef3f8; color:#1a4b8c; }
         .modal-observacion .btn-save { background: linear-gradient(180deg,#2c6ab1,#1a4b8c); color:#fff; }
-
-        /* Responsive */
         @media (max-width: 920px) {
             .container { margin: 8px; padding: 12px; }
             .buscador input { width: 100%; }
@@ -195,7 +174,6 @@
 
 {% block content %}
     <div class="container" role="main" aria-live="polite">
-        <!-- Flashes - Filtramos mensajes de bienvenida como en clientes -->
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
             <div style="margin-bottom: 12px;">
@@ -242,11 +220,8 @@
                 </div>
             </div>
         </div>
-
-        <!-- Estadísticas - Diseño igual a clientes -->
         <div class="stats-container">
             <div class="stats-left">
-                <!-- Tarjetas individuales como en clientes -->
                 <div class="stats-card" style="background: linear-gradient(135deg, #00796b, #004d40);" title="Libres">
                     <div class="stats-label">Libres</div>
                     <div class="stats-count">{{ libres }}</div>
@@ -262,8 +237,6 @@
                     <div class="stats-count">{{ reservados }}</div>
                 </div>
             </div>
-
-            <!-- Total de Cajones - a la derecha como en clientes -->
             <div class="stats-card" title="Total de cajones" style="background: linear-gradient(135deg, #00bfa5, #00796b); min-width: 140px;">
                 <div class="stats-label">Total de Cajones</div>
                 <div class="stats-count">{{ total }}</div>
@@ -359,7 +332,6 @@
 {% block scripts %}
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // Buscar / filtrar
         const buscador = document.getElementById('buscador');
         const filtroTipo = document.getElementById('filtroTipoLugar');
         const tabla = document.getElementById('tablaLugares');
@@ -389,8 +361,6 @@
 
         if (buscador) buscador.addEventListener('keyup', realizarBusqueda);
         if (filtroTipo) filtroTipo.addEventListener('change', realizarBusqueda);
-
-        // Ordenar tabla (simple)
         function sortTable(n) {
             if (!tabla) return;
             const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.style.display !== 'none');
@@ -406,7 +376,7 @@
                     return dir === 'asc' ? x - y : y - x;
                 }
 
-                if (n === 4) { // Columna de tarifa
+                if (n === 4) { 
                     x = parseFloat(x.replace(/[^\d.-]/g, '')) || 0;
                     y = parseFloat(y.replace(/[^\d.-]/g, '')) || 0;
                     return dir === 'asc' ? x - y : y - x;
@@ -427,16 +397,12 @@
                 }
             });
         }
-
-        /***** Manejo del modal de observación *****/
         const modal = document.getElementById('modalObservacion');
         const form = document.getElementById('formObservacion');
         const inputId = document.getElementById('obs_id_lugar');
         const inputNum = document.getElementById('obs_numero');
         const textarea = document.getElementById('obs_text');
         const btnCancel = document.getElementById('obs_cancel');
-
-        // Abrir modal llenando campos desde data-attributes
         function openObservacionModalFromButton(btn) {
             const id = btn.dataset.id || '';
             const numero = btn.dataset.num || '';
@@ -450,38 +416,27 @@
             modal.setAttribute('aria-hidden', 'false');
             textarea.focus();
         }
-
-        // Cerrar modal
         function closeObservacionModal() {
             if (!modal) return;
             modal.style.display = 'none';
             modal.setAttribute('aria-hidden', 'true');
         }
-
-        // Delegación: escuchar clicks en botones .btn-observacion
         document.addEventListener('click', function(e) {
             const btn = e.target.closest('.btn-observacion');
             if (btn) {
                 openObservacionModalFromButton(btn);
             }
         });
-
-        // cancelar
         if (btnCancel) {
             btnCancel.addEventListener('click', function(e) {
                 e.preventDefault();
                 closeObservacionModal();
             });
         }
-
-        // cerrar si clic fuera de caja
         window.addEventListener('click', function(e) {
             if (e.target === modal) closeObservacionModal();
         });
-
-        // Envío del formulario
         form.addEventListener('submit', function(e) {
-            // Validación básica
             const obs = textarea.value.trim();
             if (obs.length > 500) {
                 e.preventDefault();

@@ -218,7 +218,6 @@ def obtener_reserva_activa_cliente(id_cliente):
             pass
 
 
-# ---------------- Routes ----------------
 
 @dashboards_bp.route('/dashboard_admin')
 def dashboard_admin():
@@ -352,7 +351,6 @@ def dashboard_cliente():
     nombre_cliente = session.get('nombre', 'Cliente')
     info_cliente = obtener_info_cliente(id_cliente) or {'tipo_cliente': 'regular', 'placa': 'No registrada', 'tipo_vehiculo': 'Auto'}
 
-    # Construimos un objeto cliente que las plantillas esperan
     cliente = {
         'id_cliente': id_cliente,
         'nombre': nombre_cliente,
@@ -509,7 +507,6 @@ def dashboard_discapacitado():
 
     info_cliente = obtener_info_cliente(id_cliente) or {'tipo_cliente': 'discapacitado', 'placa': 'No registrada', 'tipo_vehiculo': 'Auto'}
 
-    # Construir objeto cliente completo para la plantilla
     cliente = {
         'id_cliente': id_cliente,
         'nombre': nombre_cliente,
@@ -544,7 +541,6 @@ def dashboard_discapacitado():
     if 'Discapacitados' in lugares_por_zona:
         for lugar in lugares_por_zona['Discapacitados']:
             es_mi_reserva = (str(lugar['numero']) == str(lugar_reservado))
-            # Para discapacitados permitimos reservar (allow_reserve=True)
             datos_discapacitados.append(formatear_lugar(lugar, es_mi_reserva, allow_reserve=True))
 
     horario_abierto = verificar_horario_apertura()

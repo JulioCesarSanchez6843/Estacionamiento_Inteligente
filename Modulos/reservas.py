@@ -8,12 +8,10 @@ import time
 
 reservas_bp = Blueprint('reservas', __name__)
 
-# ---------- CONFIGURACIÓN CENTRALIZADA ----------
-# ¡CAMBIAR SOLO AQUÍ EL TIEMPO DE RESERVA POR DEFECTO!
-TIEMPO_RESERVA_DEFAULT = 5  # minutos por defecto (cambiar este valor)
-# -----------------------------------------------
 
-# ---------- HILO DE EXPIRACIÓN AUTOMÁTICA ----------
+TIEMPO_RESERVA_DEFAULT = 5  # minutos por defecto
+
+# EXPIRACIÓN AUTOMÁTICA 
 def expirar_reservas_automaticamente():
     """
     Hilo que expira reservas periódicamente.
@@ -114,7 +112,6 @@ except Exception as e:
     print(f"[ERROR] No se pudo iniciar el hilo de expiración: {e}")
 
 
-# ---------- AUXILIARES ----------
 def obtener_id_cliente_sesion():
     """Obtener id_cliente desde la sesión si aplica."""
     if 'id_cliente' in session:
@@ -139,7 +136,6 @@ def obtener_id_cliente_sesion():
     return None
 
 
-# ---------- RUTAS DE RESERVAS ----------
 @reservas_bp.route('/reservar_lugar', methods=['POST'])
 def reservar_lugar():
     """
@@ -152,7 +148,7 @@ def reservar_lugar():
 
     data = request.get_json(silent=True) or {}
     numero_lugar = data.get('numero_lugar') or (request.json.get('numero_lugar') if request.json else None)
-    minutos_reserva_req = data.get('minutos_reserva', None)  # opcional
+    minutos_reserva_req = data.get('minutos_reserva', None)  
     rol_usuario = session.get('rol')
 
     id_cliente = None
@@ -173,7 +169,6 @@ def reservar_lugar():
 
     cursor = conexion.cursor()
     try:
-        # obtener estado actual
         cursor.execute("""
             SELECT id_lugar, estado, tipo_lugar, tarifa_hora
             FROM lugares_estacionamiento
@@ -186,12 +181,10 @@ def reservar_lugar():
         id_lugar, estado_actual, tipo_lugar, tarifa = lugar_data
         estado_actual = (estado_actual or 'libre').lower()
 
-        # si no está libre, manejar casos
         if estado_actual != 'libre':
             if estado_actual == 'ocupado':
                 return jsonify({'success': False, 'message': 'Este lugar está OCUPADO y no puede ser reservado.'}), 409
             elif estado_actual == 'reservado':
-                # obtener datos de reserva
                 cursor.execute("""
                     SELECT reservado_para, fecha_reserva, minutos_reserva
                     FROM lugares_estacionamiento
@@ -209,7 +202,6 @@ def reservar_lugar():
                         remaining_sec = max(0, int(minutos_reserva_bd * 60 - elapsed))
 
                         if remaining_sec == 0:
-                            # expiró: liberar y continuar para reservar
                             cursor.execute("""
                                 UPDATE lugares_estacionamiento
                                 SET estado = 'libre',
@@ -219,9 +211,8 @@ def reservar_lugar():
                                 WHERE numero_lugar = :nl
                             """, {'nl': numero_lugar, 'tiempo_default': TIEMPO_RESERVA_DEFAULT})
                             conexion.commit()
-                            # vamos a crear la reserva abajo
                         else:
-                            # si es la misma persona, devolver su reserva (sin reiniciar fecha)
+                            # si es la misma persona, devolver su reserva 
                             if reservado_para == identificador_reserva:
                                 return jsonify({
                                     'success': True,
@@ -242,7 +233,7 @@ def reservar_lugar():
             else:
                 return jsonify({'success': False, 'message': f'El lugar no está disponible (estado: {estado_actual}).'}), 409
 
-        # verificación de tipo de vehículo (si aplica)
+        # verificación de tipo de vehículo 
         if rol_usuario != 'invitado' and id_cliente:
             cursor.execute("SELECT tipo_vehiculo FROM clientes WHERE id_cliente = :idc", {'idc': id_cliente})
             td = cursor.fetchone()
@@ -274,7 +265,7 @@ def reservar_lugar():
                     remaining_sec = 0
 
             if str(lugar_existente) == str(numero_lugar):
-                # la misma reserva -> no reiniciar, devolver tiempo restante
+                # la misma reserva = no reiniciar, devolver tiempo restante
                 return jsonify({
                     'success': True,
                     'tiene_reserva_existente': True,
@@ -287,7 +278,7 @@ def reservar_lugar():
             else:
                 return jsonify({'success': False, 'message': f'Ya tienes una reserva activa en el lugar {lugar_existente}. Solo puedes tener una reserva a la vez.', 'lugar_reservado_otro': lugar_existente}), 409
 
-        # crear reserva (minutos configurable para pruebas)
+        # crear reserva 
         minutos_para_guardar = int(minutos_reserva_req) if minutos_reserva_req is not None else TIEMPO_RESERVA_DEFAULT
         if minutos_para_guardar <= 0:
             minutos_para_guardar = 1
@@ -308,7 +299,7 @@ def reservar_lugar():
         })
         conexion.commit()
 
-        # calcular tiempo restante justo después de guardar (aprox)
+        # calcular tiempo restante justo después de guardar 
         tiempo_restante_seg = minutos_para_guardar * 60
 
         print(f"[RESERVA] Lugar {numero_lugar} reservado por {identificador_reserva} ({minutos_para_guardar} min)")
@@ -392,8 +383,8 @@ def verificar_reserva(num_lugar):
             'tipo_lugar': tipo_lugar,
             'tarifa': tarifa,
             'reservado_para': reservado_para,
-            'tiempo_restante': int(tiempo_restante_seg),       # segundos
-            'segundos_restantes': int(tiempo_restante_seg),   # alias
+            'tiempo_restante': int(tiempo_restante_seg),       
+            'segundos_restantes': int(tiempo_restante_seg),   
             'minutos_restantes': int(tiempo_restante_seg // 60)
         })
 

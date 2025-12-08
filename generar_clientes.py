@@ -208,10 +208,9 @@ def main():
         print(f"  - Motos: {contadores['moto']}")
         print(f"  - Camiones de carga: {contadores['camion_carga']}")
         
-        # Mostrar algunos ejemplos de clientes generados
         print("\nEJEMPLOS DE CLIENTES GENERADOS:")
         print("-"*50)
-        for i, cliente in enumerate(clientes_generados[:5]):  # Mostrar primeros 5
+        for i, cliente in enumerate(clientes_generados[:5]):  
             print(f"Cliente {i+1}:")
             print(f"  Nombre: {cliente['nombre']}")
             print(f"  Correo: {cliente['correo_electronico']}")
@@ -230,12 +229,12 @@ def main():
         print(f"\nTotal de clientes en la base de datos después de la inserción: {total_final}")
         
         if errores == 0:
-            print("\n✅ Operación completada exitosamente!")
+            print("\nOperación completada exitosamente!")
         else:
-            print(f"\n⚠️  Operación completada con {errores} error(es).")
+            print(f"\nOperación completada con {errores} error(es).")
             
     except Exception as e:
-        print(f"\n❌ Error durante la ejecución: {e}")
+        print(f"\nError durante la ejecución: {e}")
         conexion.rollback()
     finally:
         conexion.close()
@@ -273,8 +272,4 @@ def generar_clientes_masivos():
         conexion.close()
 
 if __name__ == "__main__":
-    # Ejecutar con interacción del usuario
     main()
-    
-    # O ejecutar automáticamente 100 clientes:
-    # generar_clientes_masivos()
