@@ -553,7 +553,8 @@
         <div class="dropdown" id="user-dropdown">
             <button id="dropdown-btn" class="dropbtn" aria-haspopup="true" aria-expanded="false">Opciones ▾</button>
             <nav id="dropdown-content" class="dropdown-content" role="menu" aria-hidden="true">
-                <a href="#" id="abrir-perfil">Mi perfil</a>
+                <!-- Enlace corregido al perfil preferente -->
+                <a href="{{ url_for('usuarios.perfil_preferentes') }}" id="opt-perfil">Mi perfil</a>
                 <a href="{{ url_for('dashboards.dashboard_preferente') }}">Estacionamiento</a>
                 <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
             </nav>

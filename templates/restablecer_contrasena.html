@@ -5,22 +5,23 @@
     <title>Estacionamiento - Plaza Mayor - Restablecer contraseña</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Iconos / estilos base -->
+    <!-- Fuentes e iconos (mismo que en el login) -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
 
     <style>
-        :root {
+        :root{
             --blue-700: #1a4b8c;
             --blue-600: #2c6ab1;
             --white: #ffffff;
         }
 
-        /* reset mínimo */
+        /* Reseteo mínimo */
         * { box-sizing: border-box; }
         html, body { height: 100%; margin: 0; font-family: 'Roboto', Arial, sans-serif; color: #213241; }
 
-        /* Header extendido (barra azul superior) */
+        /* Barra superior fija (idéntica al login) */
         header.site-header {
             position: fixed;
             top: 0;
@@ -37,12 +38,13 @@
         header.site-header h1 {
             margin: 0;
             color: var(--white);
-            font-size: 20px;
             font-family: 'Montserrat', sans-serif;
+            font-size: 20px;
             font-weight: 700;
+            letter-spacing: 0.2px;
         }
 
-        /* Footer extendido (barra azul inferior) */
+        /* Barra inferior fija (idéntica al login) */
         footer.site-footer {
             position: fixed;
             left: 0;
@@ -58,11 +60,12 @@
             z-index: 1000;
             padding: 12px 20px;
             text-align: center;
+            font-family: 'Roboto', sans-serif;
         }
         footer.site-footer .footer-inner { max-width: 1100px; width: 100%; }
         footer.site-footer p { margin: 4px 0; font-size: 14px; color: rgba(255,255,255,0.95); }
 
-        /* Contenido: dar espacio para header/footer fijos */
+        /* Contenido: separación para header/footer fijos (idéntico al login) */
         main.page {
             min-height: calc(100vh - 72px - 84px);
             padding-top: calc(72px + 28px);
@@ -73,7 +76,7 @@
             background: #f4f6f8;
         }
 
-        /* Card centrada */
+        /* Tarjeta centrada (mantengo tu .login-wrapper) */
         .login-wrapper {
             width: 100%;
             max-width: 520px;
@@ -190,7 +193,7 @@
 </head>
 <body>
 
-    <!-- HEADER extendido arriba -->
+    <!-- HEADER: idéntico al login -->
     <header class="site-header" role="banner">
         <h1>Centro Comercial Plaza Mayor - Sistema de Estacionamiento</h1>
     </header>
@@ -245,12 +248,11 @@
         </div>
     </main>
 
-    <!-- FOOTER extendido abajo -->
+    <!-- FOOTER: idéntico al login (misma clase y contenido) -->
     <footer class="site-footer" role="contentinfo">
         <div class="footer-inner">
-            <p>Patria, Ciencia y Trabajo.</p>
-            <p><a href="https://www.uaemex.mx/avisos/Aviso_Privacidad.pdf" target="_blank" style="color:rgba(255,255,255,0.95); text-decoration:underline;">Aviso de privacidad</a></p>
-            <p style="margin-top:6px;">© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente.</p>
+            <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
+            <p>Desarrollado para el curso de Tecnologías de la Información II — Julio César Sánchez Méndez & Jesús Elian Peralta Chávez</p>
         </div>
     </footer>
 

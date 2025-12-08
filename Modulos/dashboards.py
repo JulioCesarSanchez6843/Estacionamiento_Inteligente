@@ -352,8 +352,9 @@ def dashboard_cliente():
     nombre_cliente = session.get('nombre', 'Cliente')
     info_cliente = obtener_info_cliente(id_cliente) or {'tipo_cliente': 'regular', 'placa': 'No registrada', 'tipo_vehiculo': 'Auto'}
 
-    # Construimos un objeto cliente que las plantillas esperan (nombre, correo_electronico, telefono, placa_vehiculo, tipo_vehiculo, tipo_cliente, fecha_registro)
+    # Construimos un objeto cliente que las plantillas esperan
     cliente = {
+        'id_cliente': id_cliente,
         'nombre': nombre_cliente,
         'correo_electronico': info_cliente.get('correo') or info_cliente.get('correo_electronico', ''),
         'telefono': info_cliente.get('telefono', ''),
@@ -438,14 +439,17 @@ def dashboard_preferente():
     info_cliente = obtener_info_cliente(id_cliente) or {'tipo_cliente': 'preferente', 'placa': 'No registrada', 'tipo_vehiculo': 'Auto'}
     autoriza_camiones = bool(info_cliente.get('autoriza_camiones', False))
 
+    # Construir objeto cliente completo para la plantilla
     cliente = {
+        'id_cliente': id_cliente,
         'nombre': nombre_cliente,
         'correo_electronico': info_cliente.get('correo') or info_cliente.get('correo_electronico', ''),
         'telefono': info_cliente.get('telefono', ''),
         'placa_vehiculo': info_cliente.get('placa') or info_cliente.get('placa_vehiculo', ''),
         'tipo_vehiculo': info_cliente.get('tipo_vehiculo', 'auto'),
         'tipo_cliente': info_cliente.get('tipo_cliente', 'preferente'),
-        'fecha_registro': info_cliente.get('fecha_registro', '')
+        'fecha_registro': info_cliente.get('fecha_registro', ''),
+        'autoriza_camiones': autoriza_camiones
     }
 
     lugares_por_zona = cargar_lugares_por_zona()
@@ -505,7 +509,9 @@ def dashboard_discapacitado():
 
     info_cliente = obtener_info_cliente(id_cliente) or {'tipo_cliente': 'discapacitado', 'placa': 'No registrada', 'tipo_vehiculo': 'Auto'}
 
+    # Construir objeto cliente completo para la plantilla
     cliente = {
+        'id_cliente': id_cliente,
         'nombre': nombre_cliente,
         'correo_electronico': info_cliente.get('correo') or info_cliente.get('correo_electronico', ''),
         'telefono': info_cliente.get('telefono', ''),

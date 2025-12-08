@@ -13,7 +13,6 @@
         .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
         .toolbar h2 { margin:0; color:#004d40; font-size:1.1rem; }
         .btn-agregar{ display:inline-flex; gap:8px; align-items:center; background: linear-gradient(180deg,#f1c40f,#f39c12); color:#1a1a1a; padding:8px 12px; border-radius:8px; text-decoration:none; font-weight:700; border:none; cursor:pointer; box-shadow: 0 6px 14px rgba(243,156,18,0.18); }
-        .btn-refrescar{ display:inline-flex; gap:8px; align-items:center; background: linear-gradient(180deg,#f7d08a,#f1c40f); color:#1a1a1a; padding:8px 12px; border-radius:8px; text-decoration:none; font-weight:700; border:none; cursor:pointer; box-shadow:0 6px 14px rgba(241,196,15,0.12); margin-left:8px;}
         .flash-area { margin:10px 0; }
         .flash { padding:10px; border-radius:8px; margin-bottom:8px; font-weight:600; }
         .flash.success { background:#d4edda; color:#155724; border:1px solid #c3e6cb; }
@@ -57,7 +56,6 @@
         <h2>Listado de Tarifas</h2>
         <div>
             <button class="btn-agregar" id="btnAbrirModal"><i class="fa fa-plus"></i> Nueva tarifa</button>
-            <a class="btn-refrescar" href="{{ url_for('admin.admin_tarifas') }}"><i class="fa fa-refresh"></i> Refrescar</a>
         </div>
     </div>
 
@@ -138,7 +136,6 @@
         </table>
     </div>
 
-    <p class="nota">Nota: Las operaciones crean/actualizan registros en la tabla <code>tarifas</code>. Si tu backend usa claves diferentes, revisa la ruta <code>admin.admin_tarifas</code>.</p>
 </main>
 
 {# Modal para crear/editar tarifa (HTML) #}

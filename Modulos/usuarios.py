@@ -5,7 +5,6 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import oracledb
 from functools import wraps
 from urllib.parse import urlparse
-
 import typing
 
 usuarios_bp = Blueprint('usuarios', __name__, template_folder='../templates/usuarios')
@@ -133,13 +132,54 @@ def perfil():
     if rol == 'discapacitado':
         return render_template('usuarios/perfil_discapacitados.html', cliente=cliente)
     elif rol == 'preferente':
-        # Si tienes una plantilla específica para preferente, úsala, sino usa la general
-        try:
-            return render_template('usuarios/perfil_preferente.html', cliente=cliente)
-        except:
-            return render_template('usuarios/perfil.html', cliente=cliente)
+        # Redirigir a la ruta específica para preferentes
+        return redirect(url_for('usuarios.perfil_preferentes'))
     else:  # regular
         return render_template('usuarios/perfil.html', cliente=cliente)
+
+
+@usuarios_bp.route('/perfil_preferentes', methods=['GET'])
+@require_client_role
+def perfil_preferentes():
+    """Página de perfil específica para clientes preferentes."""
+    # Verificar que el usuario sea preferente
+    if session.get('rol') != 'preferente':
+        flash('Acceso denegado. Solo clientes preferentes pueden acceder.', 'danger')
+        return redirect(url_for('usuarios.perfil'))
+    
+    id_cliente = session.get('id_cliente')
+    if not id_cliente:
+        flash('Sesión inválida. Inicia sesión de nuevo.', 'danger')
+        return redirect(url_for('auth.inicio'))
+
+    cliente = _obtener_cliente_db(id_cliente)
+    if cliente is None:
+        flash('Error al cargar datos del usuario.', 'danger')
+        cliente = {'nombre': 'Usuario', 'tipo_cliente': 'preferente'}
+
+    return render_template('usuarios/perfil_preferentes.html', cliente=cliente)
+
+
+@usuarios_bp.route('/perfil_discapacitados', methods=['GET'])
+@require_client_role
+def perfil_discapacitados():
+    """Página de perfil específica para clientes discapacitados."""
+    # Verificar que el usuario sea discapacitado
+    if session.get('rol') != 'discapacitado':
+        flash('Acceso denegado. Solo clientes discapacitados pueden acceder.', 'danger')
+        return redirect(url_for('usuarios.perfil'))
+    
+    id_cliente = session.get('id_cliente')
+    if not id_cliente:
+        flash('Sesión inválida. Inicia sesión de nuevo.', 'danger')
+        return redirect(url_for('auth.inicio'))
+
+    cliente = _obtener_cliente_db(id_cliente)
+    if cliente is None:
+        flash('Error al cargar datos del usuario.', 'danger')
+        cliente = {'nombre': 'Usuario', 'tipo_cliente': 'discapacitado'}
+
+    return render_template('usuarios/perfil_discapacitados.html', cliente=cliente)
 
 
 @usuarios_bp.route('/perfil/actualizar', methods=['POST'])
@@ -213,13 +253,18 @@ def actualizar_datos():
         except Exception:
             pass
 
-    # REDIRECCIÓN CAMBIADA: Ahora siempre redirige al perfil si no hay next_url
-    # Si hay next_url y es seguro, usa esa redirección
+    # Determinar a dónde redirigir según el rol
     if next_url and _is_safe_redirect(next_url):
         return redirect(next_url)
     
-    # Por defecto, volvemos al perfil (no a los dashboards)
-    return redirect(url_for('usuarios.perfil'))
+    # Redirigir a la página de perfil correspondiente según el rol
+    rol = session.get('rol')
+    if rol == 'preferente':
+        return redirect(url_for('usuarios.perfil_preferentes'))
+    elif rol == 'discapacitado':
+        return redirect(url_for('usuarios.perfil_discapacitados'))
+    else:
+        return redirect(url_for('usuarios.perfil'))
 
 
 @usuarios_bp.route('/perfil/actualizar_ajax', methods=['POST'])
@@ -303,7 +348,7 @@ def cambiar_contrasena():
     actual = request.form.get('actual', '')
     nueva = request.form.get('nueva', '')
     confirmar = request.form.get('confirmar', '')
-    next_url = request.form.get('next')  # CAMBIO: Capturar next_url del formulario
+    next_url = request.form.get('next')  # Capturar next_url del formulario
 
     if not all([actual, nueva, confirmar]):
         flash('Todos los campos son obligatorios para cambiar la contraseña.', 'danger')
@@ -355,12 +400,17 @@ def cambiar_contrasena():
         except Exception:
             pass
 
-    # REDIRECCIÓN CAMBIADA: Ahora usa next_url si está disponible y es seguro
+    # Redirigir a la página de perfil correspondiente según el rol
     if next_url and _is_safe_redirect(next_url):
         return redirect(next_url)
     
-    # Por defecto, volvemos al perfil (no a los dashboards)
-    return redirect(url_for('usuarios.perfil'))
+    rol = session.get('rol')
+    if rol == 'preferente':
+        return redirect(url_for('usuarios.perfil_preferentes'))
+    elif rol == 'discapacitado':
+        return redirect(url_for('usuarios.perfil_discapacitados'))
+    else:
+        return redirect(url_for('usuarios.perfil'))
 
 
 @usuarios_bp.route('/api/mi_datos', methods=['GET'])

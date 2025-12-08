@@ -23,6 +23,9 @@
             --texto-blanco: #ffffff;
             --texto-oscuro: #1a1a1a;
             --gris-fondo: #f4f6f8;
+            --verde: #27ae60;
+            --rojo: #e74c3c;
+            --naranja: #f39c12;
         }
 
         /* Reset y estilos base */
@@ -50,7 +53,6 @@
 
         .header-left { 
             width: 200px; 
-            /* espacio para mantener estructura */
         }
 
         header h1 {
@@ -147,7 +149,7 @@
             flex: 1;
         }
 
-        /* FOOTER - Igual que el layout */
+        /* FOOTER */
         footer.footer {
             margin-top: auto;
             background-color: var(--azul-oscuro);
@@ -238,7 +240,7 @@
         .cuadro-leyenda.ocupado { background: #e74c3c; }
         .cuadro-leyenda.reservado { background: #f39c12; }
         
-        /* Contenedor de zonas */
+        /* Contenedor de zonas - MEJORADO con bordes de colores */
         .contenedor-zonas { 
             display: flex; 
             flex-direction: column; 
@@ -248,17 +250,34 @@
         
         .zona-estacionamiento { 
             background: white; 
-            border-radius: 10px; 
+            border-radius: 10px;
             padding: 14px; 
             box-shadow: 0 4px 12px rgba(0,0,0,0.06); 
-            border: 1px solid #e6eef3; 
+            border: 3px solid transparent;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        
+        .zona-estacionamiento.zona-general { 
+            border-color: #7f8c8d; 
+            box-shadow: 0 6px 12px rgba(127,140,141,0.04); 
+        }
+        
+        .zona-estacionamiento.zona-motos { 
+            border-color: #16a085; 
+            box-shadow: 0 6px 12px rgba(22,160,133,0.04); 
         }
         
         .titulo-zona {
-            font-size: 1.2rem;
+            font-size: 16px;
             color: #1a4b8c;
-            margin-bottom: 10px;
-            font-family: 'Montserrat', sans-serif;
+            margin: 0 0 12px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid transparent;
+            font-weight: 800;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
         }
         
         .contenido-zona { 
@@ -275,69 +294,58 @@
             flex-wrap: wrap; 
         }
         
-        /* Lugares para invitados - SOLO VISUALIZACIÓN */
-        .lugar { 
-            width: 60px; 
-            height: 40px; 
-            margin: 2px; 
-            border-radius: 6px; 
-            font-weight: bold; 
-            cursor: not-allowed; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            font-size: 12px; 
-            color: #2c3e50; 
-            position: relative; 
-            transition: all .18s ease; 
-            background: white; 
-            border: 2px solid #d1d8df; 
-            box-shadow: 0 2px 4px rgba(0,0,0,0.06); 
+        /* LUGARES - MEJORADO como en el admin */
+        .lugar {
+            width: 58px;
+            height: 42px;
+            margin: 2px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: not-allowed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #ffffff;
+            transition: all 0.14s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            position: relative;
+            overflow: hidden;
+            background: white;
+            border: 2px solid #d1d5db;
         }
-        
-        .lugar.libre::before { 
-            content: ''; 
-            position: absolute; 
-            top: 2px; 
-            left: 2px; 
-            right: 2px; 
-            bottom: 2px; 
-            background-color: #27ae60; 
-            border-radius: 4px; 
-            z-index: -1; 
+
+        /* Libre: fondo VERDE sólido / degradado y texto blanco */
+        .lugar.libre {
+            border-color: #1e9b4a;
+            color: #ffffff;
+            background: linear-gradient(180deg,#34d058 0%, #27ae60 100%);
+            box-shadow: 0 3px 8px rgba(39,174,96,0.18);
         }
-        
-        .lugar.ocupado::before { 
-            content: ''; 
-            position: absolute; 
-            top: 2px; 
-            left: 2px; 
-            right: 2px; 
-            bottom: 2px; 
-            background-color: #e74c3c; 
-            border-radius: 4px; 
-            z-index: -1; 
+
+        /* Ocupado: fondo ROJO suave (texto blanco) */
+        .lugar.ocupado {
+            border-color: #b91c1c;
+            color: #ffffff;
+            background: linear-gradient(180deg,#ff6b6b 0%, #e74c3c 100%);
+            box-shadow: 0 3px 8px rgba(231,76,60,0.12);
         }
-        
-        .lugar.reservado::before { 
-            content: ''; 
-            position: absolute; 
-            top: 2px; 
-            left: 2px; 
-            right: 2px; 
-            bottom: 2px; 
-            background-color: #f39c12; 
-            border-radius: 4px; 
-            z-index: -1; 
+
+        /* Reservado: fondo NARANJA suave (texto blanco) */
+        .lugar.reservado {
+            border-color: #b46b08;
+            color: #ffffff;
+            background: linear-gradient(180deg,#ffb86b 0%, #f39c12 100%);
+            box-shadow: 0 3px 8px rgba(243,156,18,0.12);
         }
         
         .lugar:hover { 
-            transform: translateY(-2px); 
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1); 
-            border-color: #95a5a6; 
+            transform: translateY(-4px); 
+            box-shadow: 0 6px 12px rgba(0,0,0,0.12); 
+            z-index: 12;
         }
         
-        /* Modal para mensajes */
+        /* MODAL MEJORADO - Más atractivo */
         .modal {
             display: none;
             position: fixed;
@@ -353,12 +361,99 @@
         
         .modal-content {
             background-color: #fff;
-            padding: 25px;
-            border-radius: 10px;
+            padding: 30px;
+            border-radius: 12px;
             width: 90%;
             max-width: 500px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.2);
             position: relative;
+            border-top: 5px solid var(--amarillo);
+            animation: modalAppear 0.3s ease-out;
+        }
+        
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        .modal-header i {
+            font-size: 28px;
+            color: var(--amarillo);
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            color: #1a4b8c;
+            font-size: 1.4rem;
+        }
+        
+        .modal-body {
+            padding: 15px 0;
+        }
+        
+        .modal-message {
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .modal-message p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .modal-message strong {
+            color: #1a4b8c;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+        
+        .modal-actions .boton-registro {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            font-size: 15px;
+        }
+        
+        .modal-actions .boton-cerrar {
+            flex: 1;
+            background: #95a5a6;
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        
+        .modal-actions .boton-cerrar:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
         }
         
         .close-btn {
@@ -368,22 +463,19 @@
             font-size: 24px;
             cursor: pointer;
             color: #7f8c8d;
+            background: none;
+            border: none;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
         }
         
         .close-btn:hover {
+            background: #f5f5f5;
             color: #e74c3c;
-        }
-        
-        .logout-btn {
-            background-color: var(--amarillo);
-            border: 1px solid var(--amarillo-osc);
-            color: var(--texto-oscuro);
-            padding: 8px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 700;
-            border: none;
         }
         
         /* Responsive */
@@ -408,11 +500,20 @@
             .usuario-sesion { order: 3; }
             main.main-container { padding: 12px; margin: 12px; }
             .lugar { width: 50px; height: 36px; font-size: 11px; }
+            
+            .modal-content {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .modal-actions {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- HEADER COMPLETO (igual que layout pero con solo 2 opciones) -->
+    <!-- HEADER COMPLETO -->
     <header role="banner">
         <div class="header-left" aria-hidden="true"></div>
 
@@ -481,11 +582,11 @@
 
         <div class="contenedor-zonas" aria-live="polite">
             <!-- ZONA GENERAL - Solo visualización -->
-            <div class="zona-estacionamiento" id="zona-general">
-                <h3 class="titulo-zona">Zona General</h3>
-                <p style="text-align:center; color:#7f8c8d; font-size:0.9rem; margin-bottom: 10px;">
-                    <i class="fas fa-eye"></i> Solo visualización - No se permiten reservas para invitados
-                </p>
+            <div class="zona-estacionamiento zona-general" id="zona-general">
+                <h3 class="titulo-zona">
+                    <span>Zona General</span>
+                    <small><i class="fas fa-eye"></i> Solo visualización</small>
+                </h3>
 
                 <div class="contenido-zona" aria-label="Listado de lugares zona general (solo visualización)">
                     {% set per_row = 10 %}
@@ -502,8 +603,7 @@
 Estado: {{ lugar.estado|upper }}
 Tarifa: {{ '$' ~ (lugar.tarifa|float) ~ '/hora' if lugar.tarifa else 'Gratis' }}
 ⚠️ SOLO VISUALIZACIÓN ⚠️
-Solo usuarios registrados pueden reservar lugares.
-Haz clic para ver el mensaje de registro.">
+Solo usuarios registrados pueden reservar lugares.">
                                         {{ lugar.numero }}
                                     </div>
                                 {% endfor %}
@@ -517,11 +617,11 @@ Haz clic para ver el mensaje de registro.">
 
             <!-- ZONA MOTOS - Solo visualización -->
             {% if datos_motos and datos_motos|length > 0 %}
-            <div class="zona-estacionamiento" id="zona-motos">
-                <h3 class="titulo-zona">Zona Motos</h3>
-                <p style="text-align:center; color:#7f8c8d; font-size:0.9rem; margin-bottom: 10px;">
-                    <i class="fas fa-eye"></i> Solo visualización - No se permiten reservas para invitados
-                </p>
+            <div class="zona-estacionamiento zona-motos" id="zona-motos">
+                <h3 class="titulo-zona">
+                    <span>Zona Motos</span>
+                    <small><i class="fas fa-eye"></i> Solo visualización</small>
+                </h3>
 
                 <div class="contenido-zona">
                     {% set per_row_motos = 6 %}
@@ -537,8 +637,7 @@ Haz clic para ver el mensaje de registro.">
 Estado: {{ lugar.estado|upper }}
 Tarifa: {{ '$' ~ (lugar.tarifa|float) ~ '/hora' if lugar.tarifa else 'Gratis' }}
 ⚠️ SOLO VISUALIZACIÓN ⚠️
-Solo usuarios registrados pueden reservar lugares.
-Haz clic para ver el mensaje de registro.">
+Solo usuarios registrados pueden reservar lugares.">
                                     {{ lugar.numero }}
                                 </div>
                             {% endfor %}
@@ -549,24 +648,27 @@ Haz clic para ver el mensaje de registro.">
             {% endif %}
         </div>
 
-        <!-- Modal para mostrar mensaje cuando intenten reservar -->
-        <div id="modalInvitado" class="modal" style="display:none;">
-            <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalInvitadoTitle">
-                <span class="close-btn" aria-label="Cerrar">&times;</span>
-                <h3 id="modalInvitadoTitle">
-                    <i class="fas fa-exclamation-triangle" style="color:#f39c12;"></i> Acceso restringido
-                </h3>
-                <div class="info-modal" style="padding: 15px 0;">
-                    <p><strong>Solo usuarios registrados pueden reservar lugares.</strong></p>
-                    <p>Como invitado, solo puedes ver el estado de los espacios, pero no puedes realizar reservas.</p>
-                    <p>Para disfrutar de todas las funcionalidades del sistema, incluyendo la reserva de espacios, 
-                       necesitas registrarte como cliente.</p>
+        <!-- Modal mejorado para mostrar mensaje cuando intenten reservar -->
+        <div id="modalInvitado" class="modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="modalInvitadoTitle">
+            <div class="modal-content">
+                <button class="close-btn" aria-label="Cerrar">&times;</button>
+                <div class="modal-header">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3 id="modalInvitadoTitle">Acceso restringido</h3>
                 </div>
-                <div style="display: flex; gap: 10px; margin-top: 20px;">
-                    <a href="{{ url_for('auth.registro') }}" class="boton-registro" style="flex:1; text-align:center;">
-                        <i class="fas fa-user-plus"></i> Registrarme ahora
-                    </a>
-                    <button id="btnCerrarModal" class="logout-btn" style="flex:1; background:#95a5a6;">Entendido</button>
+                <div class="modal-body">
+                    <div class="modal-message">
+                        <p><strong>¡Función disponible solo para usuarios registrados!</strong></p>
+                        <p>Como invitado, solo puedes ver el estado de los espacios, pero no puedes realizar reservas.</p>
+                        <p>Para disfrutar de todas las funcionalidades del sistema, incluyendo la reserva de espacios, 
+                           necesitas registrarte como cliente.</p>
+                    </div>
+                    <div class="modal-actions">
+                        <a href="{{ url_for('auth.registro') }}" class="boton-registro">
+                            <i class="fas fa-user-plus"></i> Registrarme ahora
+                        </a>
+                        <button class="boton-cerrar" id="btnCerrarModal">Continuar como invitado</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -620,11 +722,28 @@ Haz clic para ver el mensaje de registro.">
         // Funcionalidad específica para invitados
         $(document).ready(function() {
             const modalInvitado = document.getElementById('modalInvitado');
-            const closeBtns = document.getElementsByClassName('close-btn');
-            const btnCerrarModal = document.getElementById('btnCerrarModal');
+            const closeBtns = document.querySelectorAll('.close-btn, .boton-cerrar');
             
-            function mostrarModalInvitado() {
+            function mostrarModalInvitado(lugarNumero, zonaLugar, estadoLugar) {
                 if (modalInvitado) {
+                    // Actualizar título con información del lugar si está disponible
+                    const tituloModal = document.getElementById('modalInvitadoTitle');
+                    if (tituloModal && lugarNumero) {
+                        tituloModal.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Lugar ${lugarNumero} - ${zonaLugar}`;
+                        
+                        // Actualizar mensaje específico
+                        const modalMessage = document.querySelector('.modal-message');
+                        if (modalMessage) {
+                            modalMessage.innerHTML = `
+                                <p><strong>¡Lugar ${lugarNumero} (${zonaLugar}) está ${estadoLugar}!</strong></p>
+                                <p>Este lugar está marcado como <strong>${estadoLugar}</strong>.</p>
+                                <p>Como invitado, solo puedes ver el estado de los espacios, pero no puedes realizar reservas.</p>
+                                <p><strong>Regístrate ahora</strong> para poder reservar este y otros lugares, 
+                                   y disfrutar de todas las funcionalidades del sistema.</p>
+                            `;
+                        }
+                    }
+                    
                     modalInvitado.style.display = "flex";
                     document.body.style.overflow = 'hidden';
                 }
@@ -638,17 +757,11 @@ Haz clic para ver el mensaje de registro.">
             }
             
             // Configurar botones de cierre
-            for (let btn of closeBtns) {
+            closeBtns.forEach(btn => {
                 btn.onclick = function() {
                     cerrarModalInvitado();
                 };
-            }
-            
-            if (btnCerrarModal) {
-                btnCerrarModal.onclick = function() {
-                    cerrarModalInvitado();
-                };
-            }
+            });
             
             // Cerrar con ESC
             document.addEventListener('keydown', function(e) {
@@ -662,32 +775,15 @@ Haz clic para ver el mensaje de registro.">
             
             // Evento para todos los lugares - mostrar mensaje de registro
             $(document).on('click', '.lugar-invitado', function() {
-                mostrarModalInvitado();
-                
                 const numeroLugar = $(this).data('lugar');
                 const zonaLugar = $(this).data('zona') || 'General';
+                let estadoLugar = 'DESCONOCIDO';
                 
-                const tituloModal = document.getElementById('modalInvitadoTitle');
-                if (tituloModal) {
-                    tituloModal.innerHTML = `
-                        <i class="fas fa-exclamation-triangle" style="color:#f39c12;"></i> 
-                        Lugar ${numeroLugar} - ${zonaLugar}
-                    `;
-                }
+                if ($(this).hasClass('libre')) estadoLugar = 'LIBRE';
+                else if ($(this).hasClass('ocupado')) estadoLugar = 'OCUPADO';
+                else if ($(this).hasClass('reservado')) estadoLugar = 'RESERVADO';
                 
-                const infoModal = document.querySelector('.info-modal');
-                if (infoModal) {
-                    const estado = $(this).hasClass('libre') ? 'LIBRE' : 
-                                  $(this).hasClass('ocupado') ? 'OCUPADO' : 'RESERVADO';
-                    
-                    infoModal.innerHTML = `
-                        <p><strong>¡Lugar ${numeroLugar} (${zonaLugar}) está ${estado}!</strong></p>
-                        <p>Este lugar está marcado como <strong>${estado}</strong>.</p>
-                        <p>Como invitado, solo puedes ver el estado de los espacios, pero no puedes realizar reservas.</p>
-                        <p><strong>Regístrate ahora</strong> para poder reservar este y otros lugares, 
-                           y disfrutar de todas las funcionalidades del sistema.</p>
-                    `;
-                }
+                mostrarModalInvitado(numeroLugar, zonaLugar, estadoLugar);
             });
             
             // Función para actualizar el mapa (solo visualización)
@@ -700,9 +796,13 @@ Haz clic para ver el mensaje de registro.">
                         const el = $(`.lugar-invitado[data-lugar='${l.numero_lugar}']`);
                         if (el.length === 0) return;
                         
+                        // Remover todas las clases de estado
                         el.removeClass('libre reservado ocupado');
+                        
+                        // Agregar la clase de estado correcta
                         el.addClass(l.estado);
                         
+                        // Actualizar tooltip
                         let titulo = `Lugar ${l.numero_lugar} - ${l.tipo_lugar}\n`;
                         titulo += `Estado: ${l.estado.toUpperCase()}\n`;
                         titulo += `Tarifa: ${l.tarifa_hora > 0 ? '$' + l.tarifa_hora + '/hora' : 'Gratis'}\n\n`;
