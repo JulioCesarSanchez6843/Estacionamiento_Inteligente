@@ -304,7 +304,7 @@
             <p class="bienvenida">Bienvenido, <strong>{{ session.nombre or cliente.nombre or 'Usuario' }}</strong>.</p>
         </div>
 
-        <!-- Dropdown (sin iconos) - opciones específicas de discapacitados -->
+        <!-- Dropdown - opciones específicas de discapacitados -->
         <div class="dropdown" id="dropdown-container">
             <button class="dropbtn" id="dropdown-btn" aria-haspopup="true" aria-expanded="false">Opciones</button>
 
@@ -363,7 +363,6 @@ Tarifa: {{ '$' ~ (lugar.tarifa|float) ~ '/hora' if lugar.tarifa else 'Gratis' }}
                     {% endif %}
                 </div>
 
-                <!-- Sidebar que muestra la reserva activa y el contador -->
                 <aside id="reservaSidebar" class="reserva-sidebar hidden" aria-live="polite" role="complementary">
                     <div class="titulo">Tu Reserva</div>
                     <div>Lugar:</div>
@@ -447,12 +446,10 @@ Tarifa: {{ '$' ~ (lugar.tarifa|float) ~ '/hora' if lugar.tarifa else 'Gratis' }}
             if (!container.contains(ev.target)) closeDropdown();
         });
 
-        // cerrar con Escape
         document.addEventListener('keydown', function(ev){
             if (ev.key === 'Escape') closeDropdown();
         });
 
-        // cerrar al clicar una opción (mejora UX)
         dropdown.querySelectorAll('a[role="menuitem"]').forEach(function(a){
             a.addEventListener('click', function(){
                 closeDropdown();
@@ -461,7 +458,6 @@ Tarifa: {{ '$' ~ (lugar.tarifa|float) ~ '/hora' if lugar.tarifa else 'Gratis' }}
     })();
 </script>
 
-<!-- JS: lógica de reservas (mantengo tal como la pediste) -->
 <script>
 /* ====== Variables y elementos DOM ====== */
 var modal = document.getElementById("reservaModal");
@@ -477,15 +473,12 @@ var sidebarNumero = document.getElementById('sidebar-numero');
 var sidebarTiempo = document.getElementById('sidebar-tiempo');
 var sidebarMsg = document.getElementById('sidebar-msg');
 
-/* Info modal elements (para reemplazar alert) */
 var infoModal = document.getElementById('infoModal');
 var infoMessage = document.getElementById('infoMessage');
 var infoOkBtn = document.getElementById('infoOkBtn');
 var infoCloseBtn = document.querySelector('#infoModal .info-close');
 
-/* Helpers UI */
 function showAlert(msg, title) {
-  // reemplaza alert por un modal informativo visual (mantiene fallback a alert por seguridad)
   if (!infoModal || !infoMessage) { alert(msg); return; }
   document.getElementById('infoTitle').textContent = title || 'Información';
   infoMessage.textContent = msg;
@@ -560,7 +553,6 @@ function startCountdown(segundos) {
   startLocalTick();
 }
 
-/* Sincronizar reserva al cargar */
 function verificarReservaUsuario() {
   $.get("{{ url_for('reservas.obtener_reserva_activa') }}")
   .done(function(data) {
@@ -587,7 +579,6 @@ function verificarReservaUsuario() {
   }).fail(function(){ console.error("Error verificando reserva del usuario."); });
 }
 
-/* Polling para sincronizar estado del lugar reservado */
 function startPolling(numLugar) {
   if (pollingInterval) clearInterval(pollingInterval);
   pollingInterval = setInterval(function() {
@@ -624,7 +615,6 @@ function startPolling(numLugar) {
   }, 5000);
 }
 
-/* Actualizar el "mapa" / estatus de cajones */
 function actualizarMapa() {
   $.get("{{ url_for('api.api_estacionamiento') }}")
   .done(function(data) {
@@ -643,7 +633,6 @@ function actualizarMapa() {
   }).fail(function(){ console.error("Error al obtener datos del estacionamiento."); });
 }
 
-/* Manejo de eventos: click en cajones (solo en la zona discapacitados) */
 $(document).ready(function() {
   // inicializaciones
   verificarReservaUsuario();
@@ -728,11 +717,10 @@ $(document).ready(function() {
   var optPerfil = document.getElementById('opt-perfil');
   var optCerrar = document.getElementById('opt-cerrar');
 
-  if (optEst) optEst.addEventListener('click', function(e){ /* el href ya navega; este listener sólo previene doble comportamiento si se quisiera */ });
+  if (optEst) optEst.addEventListener('click', function(e){ /* el href ya navega; este listener sólo previene doble comportamiento*/ });
   if (optPerfil) optPerfil.addEventListener('click', function(e){ /* idem */ });
   if (optCerrar) optCerrar.addEventListener('click', function(e){ /* idem */ });
 
-  // infoModal: cerrar al hacer click fuera o en btn
   if (infoOkBtn) infoOkBtn.onclick = function(){ closeAlert(); };
   if (infoCloseBtn) infoCloseBtn.onclick = function(){ closeAlert(); };
   window.addEventListener('click', function(e) {

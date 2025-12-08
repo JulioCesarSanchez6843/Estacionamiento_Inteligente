@@ -39,7 +39,6 @@
             flex-direction: column;
         }
 
-        /* HEADER - Igual que el layout pero fijo */
         header {
             background-color: var(--azul-oscuro);
             border-bottom: 3px solid var(--azul-borde);
@@ -84,7 +83,6 @@
             font-size: 14px; 
         }
 
-        /* Botón del dropdown */
         .dropbtn {
             background-color: var(--amarillo);
             border: 1px solid var(--amarillo-osc);
@@ -101,7 +99,6 @@
             color: #fff;
         }
 
-        /* Dropdown */
         .dropdown { 
             position: relative; 
             display: inline-block; 
@@ -294,7 +291,6 @@
             flex-wrap: wrap; 
         }
         
-        /* LUGARES - MEJORADO como en el admin */
         .lugar {
             width: 58px;
             height: 42px;
@@ -315,7 +311,6 @@
             border: 2px solid #d1d5db;
         }
 
-        /* Libre: fondo VERDE sólido / degradado y texto blanco */
         .lugar.libre {
             border-color: #1e9b4a;
             color: #ffffff;
@@ -323,7 +318,6 @@
             box-shadow: 0 3px 8px rgba(39,174,96,0.18);
         }
 
-        /* Ocupado: fondo ROJO suave (texto blanco) */
         .lugar.ocupado {
             border-color: #b91c1c;
             color: #ffffff;
@@ -331,7 +325,6 @@
             box-shadow: 0 3px 8px rgba(231,76,60,0.12);
         }
 
-        /* Reservado: fondo NARANJA suave (texto blanco) */
         .lugar.reservado {
             border-color: #b46b08;
             color: #ffffff;
@@ -345,7 +338,6 @@
             z-index: 12;
         }
         
-        /* MODAL MEJORADO - Más atractivo */
         .modal {
             display: none;
             position: fixed;
@@ -648,7 +640,6 @@ Solo usuarios registrados pueden reservar lugares.">
             {% endif %}
         </div>
 
-        <!-- Modal mejorado para mostrar mensaje cuando intenten reservar -->
         <div id="modalInvitado" class="modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="modalInvitadoTitle">
             <div class="modal-content">
                 <button class="close-btn" aria-label="Cerrar">&times;</button>
@@ -685,7 +676,6 @@ Solo usuarios registrados pueden reservar lugares.">
 
     <!-- JavaScript -->
     <script>
-        // Dropdown functionality
         (function(){
             const btn = document.getElementById('dropdown-btn');
             const menu = document.getElementById('dropdown-content');
@@ -713,7 +703,6 @@ Solo usuarios registrados pueden reservar lugares.">
                 if (!btn.contains(e.target) && !menu.contains(e.target)) closeMenu();
             });
 
-            // cerrar con Escape
             document.addEventListener('keydown', function(e){
                 if (e.key === 'Escape') closeMenu();
             });
@@ -763,7 +752,6 @@ Solo usuarios registrados pueden reservar lugares.">
                 };
             });
             
-            // Cerrar con ESC
             document.addEventListener('keydown', function(e) {
                 if (e.key === 'Escape') cerrarModalInvitado();
             });
@@ -786,7 +774,6 @@ Solo usuarios registrados pueden reservar lugares.">
                 mostrarModalInvitado(numeroLugar, zonaLugar, estadoLugar);
             });
             
-            // Función para actualizar el mapa (solo visualización)
             function actualizarMapaInvitado() {
                 $.get("{{ url_for('api.api_estacionamiento') }}")
                 .done(function(data) {
@@ -796,13 +783,10 @@ Solo usuarios registrados pueden reservar lugares.">
                         const el = $(`.lugar-invitado[data-lugar='${l.numero_lugar}']`);
                         if (el.length === 0) return;
                         
-                        // Remover todas las clases de estado
                         el.removeClass('libre reservado ocupado');
                         
-                        // Agregar la clase de estado correcta
                         el.addClass(l.estado);
                         
-                        // Actualizar tooltip
                         let titulo = `Lugar ${l.numero_lugar} - ${l.tipo_lugar}\n`;
                         titulo += `Estado: ${l.estado.toUpperCase()}\n`;
                         titulo += `Tarifa: ${l.tarifa_hora > 0 ? '$' + l.tarifa_hora + '/hora' : 'Gratis'}\n\n`;
@@ -822,7 +806,6 @@ Solo usuarios registrados pueden reservar lugares.">
                 });
             }
             
-            // Actualizar el mapa inicialmente y cada 15 segundos
             actualizarMapaInvitado();
             setInterval(actualizarMapaInvitado, 15000);
         });
