@@ -11,108 +11,155 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     
     <style>
+      /* Colores base / variables */
       :root {
         --primary: #1a4b8c;
         --muted: #6c757d;
         --card-bg: #fff;
         --surface: #f8fafc;
+
+        /* variables del layout_usuarios / dashboard */
+        --azul-oscuro:#1a4b8c;
+        --azul-borde:#2c6ab1;
+        --amarillo:#f1c40f;
+        --amarillo-osc:#f39c12;
+        --texto:#1a1a1a;
+        --azul-claro:#e8f2ff;
+        --azul-hover:#2a7ae2;
+        --sombra:0 4px 12px rgba(0,0,0,0.1);
       }
       
       html, body {
         margin: 0;
         font-family: Roboto, Arial, sans-serif;
-        background: #f3f7fb;
-        color: #123;
+        background: #f4f6f8;
+        color: #2c3e50;
         display: flex;
         flex-direction: column;
         min-height: 100vh;
       }
-      
-      /* Header igual al dashboard_discapacitado.html */
-      header.site {
-        background: var(--primary);
-        color: #fff;
-        padding: 18px 20px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
+
+      /* HEADER: igual al dashboard discapacitados (estilo independiente) */
+      header {
+          background-color: var(--azul-oscuro);
+          border-bottom: 3px solid var(--azul-borde);
+          display: flex;
+          align-items: center;
+          padding: 15px 30px;
       }
-      
-      header .brand {
-        font-weight: 700;
-        font-size: 1.05rem;
+      .header-left { width: 200px; }
+      .logo { display: none; }
+      header h1 {
+          flex: 1;
+          text-align: center;
+          color: white;
+          margin: 0;
+          font-size: 22px;
+          font-family: 'Montserrat', sans-serif;
       }
-      
-      header .userinfo {
-        display: flex;
-        gap: 12px;
-        align-items: center;
+      .usuario-sesion {
+          width: 260px;
+          display: flex;
+          justify-content: flex-end;
+          align-items: center;
+          gap: 10px;
       }
-      
-      /* menu opciones fijo a la derecha en header (botón desplegable) */
-      .menu-opciones {
-        position: relative;
+      .usuario-info { margin-right: 8px; text-align: right; }
+      .bienvenida { color: white; margin: 0; font-size: 14px; }
+
+      /* BOTÓN Y DROPDOWN (sin iconos) - diseño consistente */
+      .dropbtn {
+          background-color: var(--amarillo);
+          border: 1px solid var(--amarillo-osc);
+          color: var(--texto);
+          padding: 10px 18px;
+          border-radius: 8px;
+          cursor: pointer;
+          font-size: 15px;
+          font-weight: 700;
+          transition: all 0.3s ease;
+          box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+          position: relative;
+          min-width: 140px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
       }
-      
-      .btn-menu {
-        background: transparent;
-        border: 1px solid rgba(255,255,255,0.16);
-        color: #fff;
-        padding: 8px 10px;
-        border-radius: 8px;
-        cursor: pointer;
-        font-weight: 700;
-        display: flex;
-        gap: 8px;
-        align-items: center;
+      .dropbtn:hover {
+          background-color: var(--amarillo-osc);
+          color: #fff;
+          transform: translateY(-2px);
+          box-shadow: 0 4px 8px rgba(0,0,0,0.2);
       }
-      
-      .menu-panel {
-        position: absolute;
-        right: 0;
-        top: calc(100% + 10px);
-        background: #fff;
-        color: #1a1a1a;
-        border-radius: 10px;
-        box-shadow: 0 8px 28px rgba(0,0,0,0.14);
-        min-width: 200px;
-        border: 1px solid #e6eef3;
-        display: none;
-        z-index: 90;
+      .dropbtn:active { transform: translateY(0); box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+      .dropbtn::after {
+          content: "▼";
+          font-size: 12px;
+          margin-left: 8px;
+          transition: transform 0.3s ease;
       }
-      
-      .menu-panel.open {
-        display: block;
+
+      .dropdown { position: relative; display: inline-block; }
+      .dropdown.active .dropbtn::after { transform: rotate(180deg); }
+
+      .dropdown-content {
+          display: none;
+          position: absolute;
+          right: 0;
+          background-color: white;
+          min-width: 240px;
+          box-shadow: var(--sombra);
+          z-index: 1000;
+          border-radius: 10px;
+          border: 1px solid #e1e8f0;
+          overflow: hidden;
+          margin-top: 8px;
+          animation: fadeIn 0.18s ease-out;
       }
-      
-      .menu-panel .item {
-        padding: 12px 14px;
-        cursor: pointer;
-        border-bottom: 1px solid #f1f6fb;
-        display: flex;
-        align-items: center;
-        gap: 10px;
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+      .dropdown-content.show { display: block; }
+
+      .dropdown-content a {
+          color: #2c3e50;
+          padding: 14px 18px;
+          text-decoration: none;
+          display: block;
+          border-bottom: 1px solid #f0f4f8;
+          font-size: 15px;
+          font-weight: 500;
+          transition: all 0.2s ease;
+          position: relative;
       }
-      
-      .menu-panel .item:last-child {
-        border-bottom: none;
+      .dropdown-content a:hover {
+          background-color: var(--azul-claro);
+          color: var(--azul-hover);
+          padding-left: 22px;
+          font-weight: 600;
       }
-      
-      .menu-panel .item:hover {
-        background: #f8fbff;
+      .dropdown-content a:hover::before {
+          content: "";
+          position: absolute;
+          left: 0;
+          top: 0;
+          bottom: 0;
+          width: 4px;
+          background-color: var(--azul-hover);
+          border-radius: 0 2px 2px 0;
       }
-      
-      /* Contenido principal */
-      main.container {
-        max-width: 960px;
-        margin: 20px auto;
-        padding: 0 16px 40px;
+      .dropdown-content a:last-child { border-bottom: none; color: #d63031; font-weight: 600; }
+      .dropdown-content a:last-child:hover { background-color: #ffeaea; color: #c0392b; }
+
+      /* MAIN (contenido del perfil) */
+      main {
+        padding: 18px;
+        max-width: 1150px;
+        margin: 18px auto;
+        box-sizing: border-box;
+        width: 100%;
         flex: 1;
       }
-      
-      /* Estilos específicos del perfil */
+
+      /* Estilos del perfil (heredados y adaptados) */
       .wrap { max-width: 960px; margin: 16px auto; }
       .card {
         background: #fff;
@@ -122,27 +169,23 @@
         margin-bottom: 18px;
         border: 1px solid #eef3f7;
       }
-      
       h2.page-title {
         margin: 0 0 14px 0;
         color: #1a4b8c;
         font-size: 1.25rem;
       }
-      
       .info-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 12px;
         align-items: center;
       }
-      
       .info-row {
         padding: 10px 12px;
         border-radius: 8px;
         background: #fbfdff;
         border: 1px solid #f0f6fb;
       }
-      
       .info-label {
         font-weight: 700;
         color: #2c3e50;
@@ -150,19 +193,16 @@
         margin-bottom: 4px;
         display: block;
       }
-      
       .info-value {
         color: #1a1a1a;
         font-size: 1rem;
         word-break: break-word;
       }
-      
       .row-actions {
         display: flex;
         gap: 10px;
         margin-top: 14px;
       }
-      
       .btn-text {
         background: none;
         border: 1px solid transparent;
@@ -171,46 +211,39 @@
         cursor: pointer;
         font-weight: 700;
       }
-      
       .btn-text.primary {
         background: #1a4b8c;
         color: #fff;
         border-color: #1a4b8c;
       }
-      
       .btn-text.secondary {
         background: #f1c40f;
         color: #111;
         border-color: #f1c40f;
       }
-      
       .subform {
         margin-top: 12px;
         display: none;
         border-top: 1px dashed #e6eef3;
         padding-top: 12px;
       }
-      
       .form-row {
         display: flex;
         gap: 12px;
         flex-wrap: wrap;
         margin-bottom: 8px;
       }
-      
       .form-group {
         flex: 1 1 200px;
         display: flex;
         flex-direction: column;
       }
-      
       label {
         font-weight: 700;
         margin-bottom: 6px;
         color: #333;
         font-size: 0.95rem;
       }
-      
       input[type="text"], input[type="password"], select {
         padding: 10px 12px;
         border: 1px solid #d7e3ef;
@@ -218,19 +251,16 @@
         font-size: 14px;
         background: #fbfdff;
       }
-      
       .hint {
         font-size: 0.9rem;
         color: #6c757d;
       }
-      
       .actions-form {
         display: flex;
         gap: 8px;
         margin-top: 10px;
         align-items: center;
       }
-      
       .btn-submit {
         background: #1a4b8c;
         color: #fff;
@@ -240,7 +270,6 @@
         font-weight: 700;
         cursor: pointer;
       }
-      
       .btn-cancel {
         background: #ddd;
         color: #111;
@@ -249,104 +278,76 @@
         border: none;
         cursor: pointer;
       }
-      
       .flash {
         padding: 10px 12px;
         border-radius: 6px;
         margin-bottom: 12px;
       }
-      
       .flash.success {
         background: #e6f7ea;
         color: #1b7a3a;
         border: 1px solid #cde9d1;
       }
-      
       .flash.danger {
         background: #fff1f1;
         color: #9b1b1b;
         border: 1px solid #f2c7c7;
       }
-      
-      /* Footer igual al dashboard_discapacitado.html */
-      footer.site {
-        text-align: center;
-        padding: 18px;
-        color: #666;
-        font-size: 0.9rem;
-        border-top: 1px solid #e9f2fb;
-        background: #fff;
-        margin-top: auto;
+
+      /* Footer: igual al dashboard discapacitados (estilo independiente) */
+      footer {
+          margin-top: auto;
+          background-color: var(--azul-oscuro);
+          color: white;
+          border-top: 3px solid var(--azul-borde);
+          padding: 16px 0;
+          text-align: center;
       }
-      
+      .footer-bottom { padding: 8px; color: #eaf3ff; font-size: 0.9rem; }
+
       @media (max-width: 720px) {
-        .info-grid {
-          grid-template-columns: 1fr;
-        }
-        
-        .form-row {
-          flex-direction: column;
-        }
-        
-        header.site {
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 12px;
-        }
-        
-        header .userinfo {
-          width: 100%;
-          justify-content: space-between;
-        }
+        .info-grid { grid-template-columns: 1fr; }
+        .form-row { flex-direction: column; }
+        header { flex-direction: column; gap:10px; text-align:center; padding:14px; }
+        .usuario-sesion { width: 100%; justify-content:center; }
+        .dropbtn { min-width: 120px; padding: 8px 14px; }
+        .dropdown-content { min-width: 200px; }
       }
-      
+
       @media (max-width: 480px) {
-        .row-actions {
-          flex-direction: column;
-        }
-        
-        .btn-text {
-          width: 100%;
-        }
+        .row-actions { flex-direction: column; }
+        .btn-text { width: 100%; }
       }
     </style>
 </head>
 <body>
-  <!-- Header (igual que en dashboard_discapacitado.html) -->
-  <header class="site" role="banner">
-    <div class="brand">Centro Comercial Plaza Mayor - Área de Usuarios</div>
+  <!-- Header (idéntico al dashboard discapacitados, sin icono extra) -->
+  <header>
+    <div class="header-left"></div>
 
-    <div class="userinfo" aria-hidden="false">
-      <div style="text-align:right;">
-        <div style="font-weight:700;">Bienvenido, {{ cliente.nombre or session.nombre or 'Usuario' }}</div>
-        <div style="font-size:0.85rem; color:var(--muted);">Discapacitado</div>
-      </div>
+    <h1>Centro Comercial Plaza Mayor - Área de Usuarios</h1>
 
-      <div class="menu-opciones" id="menuOpciones">
-        <button id="btnMenu" class="btn-menu" aria-haspopup="true" aria-expanded="false">
-          Opciones <span aria-hidden="true">▾</span>
-        </button>
+    <div class="usuario-sesion" role="navigation" aria-label="Opciones de usuario">
+        <div class="usuario-info">
+            <p class="bienvenida">Bienvenido, <strong>{{ cliente.nombre or session.nombre or 'Usuario' }}</strong>.</p>
+        </div>
 
-        <nav id="panelMenu" class="menu-panel" aria-label="Opciones de usuario" role="menu">
-          <div class="item" role="menuitem" id="opt-estacionamiento">
-            <span style="width: 20px; text-align: center;">🚗</span>
-            <span>Estacionamiento</span>
-          </div>
-          <div class="item" role="menuitem" id="opt-perfil">
-            <span style="width: 20px; text-align: center;">👤</span>
-            <span>Perfil</span>
-          </div>
-          <div class="item" role="menuitem" id="opt-cerrar">
-            <span style="width: 20px; text-align: center;">🚪</span>
-            <span>Cerrar sesión</span>
-          </div>
-        </nav>
-      </div>
+        <!-- Dropdown (sin iconos) - opciones específicas de discapacitados -->
+        <div class="dropdown" id="dropdown-container">
+            <button class="dropbtn" id="dropdown-btn" aria-haspopup="true" aria-expanded="false">Opciones</button>
+
+            <nav class="dropdown-content" id="dropdown-content" role="menu" aria-hidden="true" tabindex="-1">
+                <!-- IDs compatibles con el JS existente -->
+                <a id="opt-estacionamiento" href="{{ url_for('dashboards.dashboard_discapacitado') }}" role="menuitem">Estacionamiento</a>
+                <a id="opt-perfil" href="{{ url_for('usuarios.perfil') }}" role="menuitem">Mi perfil</a>
+                <a id="opt-cerrar" href="{{ url_for('auth.logout') }}" role="menuitem">Cerrar sesión</a>
+            </nav>
+        </div>
     </div>
   </header>
 
   <!-- Main content -->
-  <main class="container" role="main">
+  <main class="main-container" role="main">
     <div class="wrap" role="main" aria-labelledby="titulo-perfil">
       <h2 id="titulo-perfil" class="page-title">Mi información — Zona Discapacitados</h2>
 
@@ -408,10 +409,7 @@
         {# Subformulario: editar datos (oculto por defecto) #}
         <div id="form-editar" class="subform" aria-hidden="true">
           <form method="POST" action="{{ url_for('usuarios.actualizar_datos') }}" novalidate>
-            <!-- Redirigir a la misma página de perfil -->
             <input type="hidden" name="next" value="{{ url_for('usuarios.perfil') }}">
-            
-            <!-- Tipo de vehículo fijo como "auto" en campo oculto -->
             <input type="hidden" name="tipo_vehiculo" value="auto">
             
             <div class="form-row">
@@ -429,9 +427,6 @@
                 <label for="placa">Placa del vehículo</label>
                 <input id="placa" name="placa" type="text" value="{{ cliente.placa_vehiculo or '' }}" placeholder="Ej. ABC123" />
               </div>
-              
-              <!-- NOTA: El campo "Tipo de vehículo" ha sido completamente eliminado del formulario -->
-              <!-- Se envía como "auto" en el campo oculto arriba -->
             </div>
 
             <div class="actions-form">
@@ -445,7 +440,6 @@
         {# Subformulario: cambiar contraseña (oculto por defecto) #}
         <div id="form-pass" class="subform" aria-hidden="true">
           <form method="POST" action="{{ url_for('usuarios.cambiar_contrasena') }}" id="form-cambiar-pass" novalidate>
-            <!-- Redirigir a la misma página de perfil -->
             <input type="hidden" name="next" value="{{ url_for('usuarios.perfil') }}">
             
             <div class="form-row">
@@ -474,71 +468,110 @@
     </div>
   </main>
 
-  <!-- Footer (igual que en dashboard_discapacitado.html) -->
-  <footer class="site" role="contentinfo">
-    © 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.
-    <div style="font-size:0.85rem; color:#888;">
-      Desarrollado para Tecnologías de la Información II — Julio César Sánchez Méndez y Jesús Elian Peralta Chávez
+  <!-- Footer (idéntico al dashboard discapacitados) -->
+  <footer>
+    <div class="footer-bottom">
+        <p>© 2025 Centro Comercial Plaza Mayor - Sistema de Estacionamiento Inteligente. Todos los derechos reservados.</p>
+        <p>Desarrollado para el curso de Tecnologías de la Información II</p>
+        <p>Por: Julio César Sánchez Méndez y Jesús Elian Peralta Chávez</p>
     </div>
   </footer>
 
   <script>
     (function(){
-      // Manejo del menú desplegable (igual que en dashboard_discapacitado.html)
+        /* Dropdown (igual que en dashboard) */
+        const dropdownBtn = document.getElementById('dropdown-btn');
+        const dropdown = document.getElementById('dropdown-content');
+        const container = document.getElementById('dropdown-container');
+
+        if (dropdownBtn && dropdown && container) {
+            function openDropdown(){
+                dropdown.classList.add('show');
+                dropdown.setAttribute('aria-hidden','false');
+                dropdownBtn.setAttribute('aria-expanded','true');
+                container.classList.add('active');
+                try { dropdown.focus(); } catch(e){}
+            }
+            function closeDropdown(){
+                dropdown.classList.remove('show');
+                dropdown.setAttribute('aria-hidden','true');
+                dropdownBtn.setAttribute('aria-expanded','false');
+                container.classList.remove('active');
+            }
+
+            dropdownBtn.addEventListener('click', function(ev){
+                ev.stopPropagation();
+                if (dropdown.classList.contains('show')) closeDropdown();
+                else openDropdown();
+            });
+
+            document.addEventListener('click', function(ev){
+                if (!container.contains(ev.target)) closeDropdown();
+            });
+
+            document.addEventListener('keydown', function(ev){
+                if (ev.key === 'Escape') closeDropdown();
+            });
+
+            dropdown.querySelectorAll('a[role="menuitem"]').forEach(function(a){
+                a.addEventListener('click', function(){ closeDropdown(); });
+            });
+        }
+
+      // Manejo del menú tradicional (compatibilidad con código anterior)
       var btnMenu = document.getElementById('btnMenu');
       var panelMenu = document.getElementById('panelMenu');
       var menuCont = document.getElementById('menuOpciones');
 
-      function toggleMenu() {
-        var isOpen = panelMenu.classList.contains('open');
-        if (isOpen) {
-          panelMenu.classList.remove('open');
-          btnMenu.setAttribute('aria-expanded','false');
-        } else {
-          panelMenu.classList.add('open');
-          btnMenu.setAttribute('aria-expanded','true');
+      if (btnMenu && panelMenu && menuCont) {
+        function toggleMenu() {
+          var isOpen = panelMenu.classList.contains('open');
+          if (isOpen) {
+            panelMenu.classList.remove('open');
+            btnMenu.setAttribute('aria-expanded','false');
+          } else {
+            panelMenu.classList.add('open');
+            btnMenu.setAttribute('aria-expanded','true');
+          }
         }
-      }
-      
-      if (btnMenu) {
+
         btnMenu.addEventListener('click', function(e){
           e.stopPropagation();
           toggleMenu();
         });
-      }
 
-      // cerrar si se hace clic fuera
-      document.addEventListener('click', function(ev){
-        if (!menuCont.contains(ev.target)) {
-          panelMenu.classList.remove('open');
-          if (btnMenu) btnMenu.setAttribute('aria-expanded','false');
+        document.addEventListener('click', function(ev){
+          if (!menuCont.contains(ev.target)) {
+            panelMenu.classList.remove('open');
+            btnMenu.setAttribute('aria-expanded','false');
+          }
+        });
+
+        // acciones del menú si existieran (IDs mantenidos)
+        var optEstacionamiento = document.getElementById('opt-estacionamiento');
+        var optPerfil = document.getElementById('opt-perfil');
+        var optCerrar = document.getElementById('opt-cerrar');
+
+        if (optEstacionamiento) {
+          optEstacionamiento.addEventListener('click', function(){
+            panelMenu.classList.remove('open');
+            window.location.href = "{{ url_for('dashboards.dashboard_discapacitado') }}";
+          });
         }
-      });
 
-      // acciones del menú
-      var optEstacionamiento = document.getElementById('opt-estacionamiento');
-      var optPerfil = document.getElementById('opt-perfil');
-      var optCerrar = document.getElementById('opt-cerrar');
-      
-      if (optEstacionamiento) {
-        optEstacionamiento.addEventListener('click', function(){
-          panelMenu.classList.remove('open');
-          window.location.href = "{{ url_for('dashboards.dashboard_discapacitado') }}";
-        });
-      }
-      
-      if (optPerfil) {
-        optPerfil.addEventListener('click', function(){
-          panelMenu.classList.remove('open');
-          window.location.href = "{{ url_for('usuarios.perfil') }}";
-        });
-      }
-      
-      if (optCerrar) {
-        optCerrar.addEventListener('click', function(){
-          panelMenu.classList.remove('open');
-          window.location.href = "{{ url_for('auth.logout') }}";
-        });
+        if (optPerfil) {
+          optPerfil.addEventListener('click', function(){
+            panelMenu.classList.remove('open');
+            window.location.href = "{{ url_for('usuarios.perfil') }}";
+          });
+        }
+
+        if (optCerrar) {
+          optCerrar.addEventListener('click', function(){
+            panelMenu.classList.remove('open');
+            window.location.href = "{{ url_for('auth.logout') }}";
+          });
+        }
       }
 
       // Manejo de los formularios de edición
@@ -554,30 +587,25 @@
         el.style.display = 'block';
         el.setAttribute('aria-hidden','false');
       }
-      
+
       function hide(el) {
         if (!el) return;
         el.style.display = 'none';
         el.setAttribute('aria-hidden','true');
       }
 
-      // Inicialmente ocultar los formularios
       if (formEditar) hide(formEditar);
       if (formPass) hide(formPass);
 
       if (btnEditar) {
         btnEditar.addEventListener('click', function(){
           const expanded = this.getAttribute('aria-expanded') === 'true';
-          // cerrar pass si está abierto
           if (formPass) hide(formPass);
-          if (btnPass) {
-            btnPass.setAttribute('aria-expanded','false');
-          }
-          
+          if (btnPass) btnPass.setAttribute('aria-expanded','false');
+
           if (!expanded) {
             show(formEditar);
             this.setAttribute('aria-expanded','true');
-            // desplazar suavemente al formulario
             formEditar.scrollIntoView({behavior:'smooth', block:'center'});
           } else {
             hide(formEditar);
@@ -589,16 +617,13 @@
       if (btnPass) {
         btnPass.addEventListener('click', function(){
           const expanded = this.getAttribute('aria-expanded') === 'true';
-          // cerrar editar si está abierto
           if (formEditar) hide(formEditar);
-          if (btnEditar) {
-            btnEditar.setAttribute('aria-expanded','false');
-          }
-          
+          if (btnEditar) btnEditar.setAttribute('aria-expanded','false');
+
           if (!expanded) {
             show(formPass);
             this.setAttribute('aria-expanded','true');
-            if (formPass) formPass.scrollIntoView({behavior:'smooth', block:'center'});
+            formPass.scrollIntoView({behavior:'smooth', block:'center'});
           } else {
             hide(formPass);
             this.setAttribute('aria-expanded','false');

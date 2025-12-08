@@ -160,6 +160,143 @@
         .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .alert-danger  { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
 
+        /* Modal para mostrar contraseñas */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #004d40;
+            font-size: 1.3rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #666;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background-color: #f5f5f5;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .password-display {
+            background: #f8f9fa;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            word-break: break-all;
+            cursor: text;
+            user-select: all;
+        }
+
+        .password-display:hover {
+            background: #f0f7f5;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .btn-copy {
+            background: linear-gradient(90deg, #2196f3, #1976d2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-copy:hover {
+            background: linear-gradient(90deg, #1976d2, #0d47a1);
+        }
+
+        .btn-close-modal {
+            background: #eef4f2;
+            color: #004d40;
+            border: 1px solid #dfeffb;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-close-modal:hover {
+            background: #dfeffb;
+        }
+
+        .copy-success {
+            color: #28a745;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            display: none;
+            text-align: center;
+        }
+
+        .copy-success.show {
+            display: block;
+        }
+
         @media (max-width: 920px) {
             .container { margin: 8px; padding: 12px; }
             .buscador input { width: 100%; }
@@ -167,6 +304,7 @@
             .crear-form .row { flex-direction: column; }
             .crear-form .submit-row { justify-content: stretch; flex-direction: column; }
             th, td { font-size: 0.82em; padding: 8px; }
+            .modal-content { width: 95%; padding: 20px; }
         }
     </style>
 {% endblock %}
@@ -222,17 +360,17 @@
             <form id="form-preferente" autocomplete="off" onsubmit="return false;">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
                     <div style="flex:1; min-width:220px;">
-                        <label for="pref-nombre">Nombre completo <span style="color:red;">*</span></label>
+                        <label for="pref-nombre">Nombre completo</label>
                         <input id="pref-nombre" name="nombre" required placeholder="Ej. Proveedor S.A." />
                         <div id="pref-nombre-error" class="field-error">Este campo es obligatorio</div>
                     </div>
                     <div style="flex:1; min-width:220px;">
-                        <label for="pref-correo">Correo electrónico <span style="color:red;">*</span></label>
+                        <label for="pref-correo">Correo electrónico</label>
                         <input id="pref-correo" name="correo" type="email" required placeholder="proveedor@ejemplo.com" />
                         <div id="pref-correo-error" class="field-error">Ingrese un correo electrónico válido</div>
                     </div>
                     <div style="flex:1; min-width:180px;">
-                        <label for="pref-placa">Placa <span style="color:red;">*</span></label>
+                        <label for="pref-placa">Placa</label>
                         <input id="pref-placa" name="placa" required placeholder="PRO001" />
                         <div id="pref-placa-error" class="field-error">Este campo es obligatorio</div>
                     </div>
@@ -240,12 +378,12 @@
 
                 <div class="row">
                     <div class="col">
-                        <label for="pref-telefono">Teléfono <span style="color:red;">*</span></label>
+                        <label for="pref-telefono">Teléfono</label>
                         <input id="pref-telefono" name="telefono" required placeholder="555-000-0000" />
                         <div id="pref-telefono-error" class="field-error">Este campo es obligatorio</div>
                     </div>
                     <div class="col">
-                        <label for="pref-tipo_vehiculo">Tipo de vehículo <span style="color:red;">*</span></label>
+                        <label for="pref-tipo_vehiculo">Tipo de vehículo</label>
                         <select id="pref-tipo_vehiculo" name="tipo_vehiculo" required>
                             <option value="" disabled selected>Seleccione un tipo</option>
                             <option value="auto">Auto</option>
@@ -261,7 +399,7 @@
                 </div>
 
                 <div class="submit-row">
-                    <div class="small-note"><span style="color:red;">*</span> Campos obligatorios. Al crear un cliente preferente, marca su cuenta como <strong>preferente</strong> y se le puede entregar la contraseña temporal.</div>
+                    <div class="small-note">Todos los campos son obligatorios excepto la contraseña. Al crear un cliente preferente, marca su cuenta como <strong>preferente</strong> y se le puede entregar la contraseña temporal.</div>
                     <div>
                         <button type="button" class="btn-crear btn-preferente" onclick="crearCliente('preferente', 'form-preferente')">
                             <i class="fas fa-check"></i> Crear Preferente
@@ -276,17 +414,17 @@
             <form id="form-discapacitado" autocomplete="off" onsubmit="return false;">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
                     <div style="flex:1; min-width:220px;">
-                        <label for="disc-nombre">Nombre completo <span style="color:red;">*</span></label>
+                        <label for="disc-nombre">Nombre completo</label>
                         <input id="disc-nombre" name="nombre" required placeholder="Ej. Juan Pérez" />
                         <div id="disc-nombre-error" class="field-error">Este campo es obligatorio</div>
                     </div>
                     <div style="flex:1; min-width:220px;">
-                        <label for="disc-correo">Correo electrónico <span style="color:red;">*</span></label>
+                        <label for="disc-correo">Correo electrónico</label>
                         <input id="disc-correo" name="correo" type="email" required placeholder="usuario@ejemplo.com" />
                         <div id="disc-correo-error" class="field-error">Ingrese un correo electrónico válido</div>
                     </div>
                     <div style="flex:1; min-width:180px;">
-                        <label for="disc-placa">Placa <span style="color:red;">*</span></label>
+                        <label for="disc-placa">Placa</label>
                         <input id="disc-placa" name="placa" required placeholder="DIS001" />
                         <div id="disc-placa-error" class="field-error">Este campo es obligatorio</div>
                     </div>
@@ -294,17 +432,14 @@
 
                 <div class="row">
                     <div class="col">
-                        <label for="disc-telefono">Teléfono <span style="color:red;">*</span></label>
+                        <label for="disc-telefono">Teléfono</label>
                         <input id="disc-telefono" name="telefono" required placeholder="555-000-000" />
                         <div id="disc-telefono-error" class="field-error">Este campo es obligatorio</div>
                     </div>
                     <div class="col">
-                        <label for="disc-tipo_vehiculo">Tipo de vehículo</label>
-                        <!-- CAMBIO: Tipo de vehículo fijo como "auto" para discapacitados -->
+                        <!-- Campo oculto para tipo de vehículo (siempre auto para discapacitados) -->
                         <input type="hidden" id="disc-tipo_vehiculo" name="tipo_vehiculo" value="auto" />
-                        <div style="padding:10px 12px; background:#f0f6fb; border-radius:6px; border:1px solid #cfdfe9; color:#333;">
-                            Auto (fijo para discapacitados)
-                        </div>
+                        <!-- NOTA: Este campo está oculto, ya que para discapacitados siempre es auto -->
                     </div>
                     <div class="col">
                         <label for="disc-contrasena">Contraseña (opcional)</label>
@@ -313,7 +448,7 @@
                 </div>
 
                 <div class="submit-row">
-                    <div class="small-note"><span style="color:red;">*</span> Campos obligatorios. Estas cuentas se marcarán como <strong>discapacitado</strong>. Entregar contraseña de forma segura.</div>
+                    <div class="small-note">Todos los campos son obligatorios excepto la contraseña. Estas cuentas se marcarán como <strong>discapacitado</strong>. Entregar contraseña de forma segura.</div>
                     <div>
                         <button type="button" class="btn-crear btn-discap" onclick="crearCliente('discapacitado','form-discapacitado')">
                             <i class="fas fa-check"></i> Crear Discapacitado
@@ -410,6 +545,30 @@
                     {% endfor %}
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- Modal para mostrar contraseñas y mensajes -->
+    <div id="passwordModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Información</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="modalMessage"></div>
+                <div id="passwordContainer" style="display: none;">
+                    <p>Contraseña temporal generada:</p>
+                    <div id="passwordDisplay" class="password-display"></div>
+                    <div id="copySuccess" class="copy-success">¡Contraseña copiada al portapapeles!</div>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button id="copyButton" class="btn-copy" style="display: none;">
+                    <i class="fas fa-copy"></i> Copiar Contraseña
+                </button>
+                <button class="btn-close-modal" onclick="closeModal()">Cerrar</button>
+            </div>
         </div>
     </div>
 {% endblock %}
@@ -547,6 +706,73 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    // ---------- Funciones del modal ----------
+    function showModal(title, message, password = null) {
+        const modal = document.getElementById('passwordModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const passwordContainer = document.getElementById('passwordContainer');
+        const passwordDisplay = document.getElementById('passwordDisplay');
+        const copyButton = document.getElementById('copyButton');
+        const copySuccess = document.getElementById('copySuccess');
+        
+        modalTitle.textContent = title;
+        modalMessage.textContent = message;
+        
+        if (password) {
+            passwordContainer.style.display = 'block';
+            passwordDisplay.textContent = password;
+            copyButton.style.display = 'flex';
+            copySuccess.classList.remove('show');
+            
+            // Configurar botón de copiar
+            copyButton.onclick = function() {
+                navigator.clipboard.writeText(password).then(function() {
+                    copySuccess.classList.add('show');
+                    setTimeout(function() {
+                        copySuccess.classList.remove('show');
+                    }, 3000);
+                }).catch(function(err) {
+                    console.error('Error al copiar: ', err);
+                    // Fallback para navegadores antiguos
+                    const textArea = document.createElement('textarea');
+                    textArea.value = password;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    try {
+                        document.execCommand('copy');
+                        copySuccess.classList.add('show');
+                        setTimeout(function() {
+                            copySuccess.classList.remove('show');
+                        }, 3000);
+                    } catch (err) {
+                        console.error('Fallback error: ', err);
+                    }
+                    document.body.removeChild(textArea);
+                });
+            };
+        } else {
+            passwordContainer.style.display = 'none';
+            copyButton.style.display = 'none';
+        }
+        
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeModal() {
+        const modal = document.getElementById('passwordModal');
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    
+    // Hacer que el modal se cierre al hacer clic fuera de él
+    document.getElementById('passwordModal').addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeModal();
+        }
+    });
+
     // ---------- Validación de formularios ----------
     function validarFormularioDiscapacitado() {
         let valido = true;
@@ -675,13 +901,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         
         if (!valido) {
-            alert('Por favor, complete todos los campos obligatorios correctamente.');
+            showModal('Error de Validación', 'Por favor, complete todos los campos obligatorios correctamente.');
             return;
         }
         
         // formId puede ser 'form-preferente' o 'form-discapacitado' (IDs en HTML)
         const formEl = document.getElementById(formId) || document.querySelector('#' + formId);
-        if (!formEl) return alert('Formulario no encontrado');
+        if (!formEl) return showModal('Error', 'Formulario no encontrado');
         const fd = new FormData(formEl);
         // preparar payload
         const payload = {
@@ -696,11 +922,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Validaciones adicionales
         if (!payload.nombre || !payload.correo || !payload.telefono || !payload.placa) {
-            return alert('Todos los campos obligatorios deben ser completados.');
+            return showModal('Error de Validación', 'Todos los campos obligatorios deben ser completados.');
         }
 
         if (tipo === 'preferente' && !payload.tipo_vehiculo) {
-            return alert('Debe seleccionar un tipo de vehículo para preferentes.');
+            return showModal('Error de Validación', 'Debe seleccionar un tipo de vehículo para preferentes.');
+        }
+
+        // Para discapacitados, asegurarse que tipo_vehiculo sea 'auto'
+        if (tipo === 'discapacitado') {
+            payload.tipo_vehiculo = 'auto';
         }
 
         // feedback visual
@@ -711,22 +942,30 @@ document.addEventListener('DOMContentLoaded', function () {
         // enviar a tu endpoint API
         const result = await enviarCrearCliente(payload);
         if (submitBtn) submitBtn.disabled = false;
+        
         if (result.status === 201 || (result.body && result.body.success)) {
-            // mostrar contraseña temporal si existe
-            let msg = result.body && result.body.message ? result.body.message : 'Cliente creado correctamente.';
+            // Mostrar modal con la contraseña temporal si existe
+            let message = result.body && result.body.message ? result.body.message : 'Cliente creado correctamente.';
             if (result.body && result.body.contrasena_temporal) {
-                msg += '\n\nContraseña temporal: ' + result.body.contrasena_temporal + '\n\nSe recargará la página para mostrar la nueva fila.';
-                alert(msg);
+                showModal(
+                    'Cliente Creado Exitosamente',
+                    message + '\n\nGuarde esta contraseña temporal para entregarla al cliente de forma segura.',
+                    result.body.contrasena_temporal
+                );
             } else {
-                alert(msg + '\n\nSe recargará la página para mostrar la nueva fila.');
+                showModal('Cliente Creado Exitosamente', message + '\n\nSe recargará la página en 3 segundos para mostrar la nueva fila.');
+                setTimeout(() => {
+                    location.reload();
+                }, 3000);
             }
-            // recargar para ver tabla actualizada
-            location.reload();
         } else {
             const errMsg = result.body && result.body.message ? result.body.message : 'Error al crear cliente';
-            alert('Error: ' + errMsg);
+            showModal('Error', 'Error: ' + errMsg);
         }
     };
+
+    // Hacer que la función closeModal sea global
+    window.closeModal = closeModal;
 
 });
 </script>

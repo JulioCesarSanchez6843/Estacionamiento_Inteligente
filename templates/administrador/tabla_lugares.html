@@ -1,10 +1,9 @@
-{# templates/tabla_lugares.html #}
+{# templates/administrador/tabla_lugares.html - VERSIÓN CORREGIDA #}
 {% extends 'administrador/layout_administrador.html' %}
 
 {% block title %}Panel Administrativo - Cajones - Plaza Mayor{% endblock %}
 
-{# estilos y recursos específicos de esta página #}
-{% block head_extra %}
+{% block head %}
     <!-- Fuentes/estilos específicos de esta página -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 
@@ -12,8 +11,6 @@
         /* =======================
            Estilos específicos de tabla_lugares (ajustados para igualar tabla_clientes)
            ======================= */
-
-        body { font-family: 'Poppins', sans-serif; background: #f4f6f8; color: #2c3e50; }
 
         .container {
             max-width: 1180px;
@@ -102,8 +99,20 @@
         tr:nth-child(even) { background-color: #fafafa; }
         tr:hover { background-color: #f0f7f5; transition: 0.18s ease; }
 
-        .action-buttons { display: flex; gap: 10px; justify-content: center; align-items: center; }
-        .btn-delete { color: #f44336; cursor: pointer; font-size: 1.05em; border: none; background: none; }
+        .action-buttons { display: flex; gap: 8px; justify-content: center; align-items: center; }
+
+        /* Botón para agregar observación (estético) */
+        .btn-observacion {
+            background: linear-gradient(180deg, #2c6ab1, #1a4b8c);
+            color: #fff;
+            border: none;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .btn-observacion[disabled] { opacity: 0.6; cursor: not-allowed; }
 
         /* Badges y estilos específicos de lugares */
         .zona-badge { background: #e0f2f1; color: #00695c; padding: 4px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-block; }
@@ -142,6 +151,35 @@
             flex-wrap: wrap;
         }
 
+        /* Modal flotante pequeño para agregar/editar observación */
+        .modal-observacion {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+        .modal-observacion .box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 18px;
+            width: 520px;
+            max-width: 95%;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.25);
+        }
+        .modal-observacion .box h3 { margin:0 0 8px 0; color:#1a4b8c; }
+        .modal-observacion label { display:block; margin:8px 0 6px; font-weight:700; color:#333; }
+        .modal-observacion textarea {
+            width:100%; min-height:100px; padding:10px; border-radius:8px; border:1px solid #e6eef3; resize:vertical;
+            font-size:0.95rem; font-family:inherit;
+        }
+        .modal-observacion .actions { margin-top:12px; display:flex; justify-content:flex-end; gap:8px; }
+        .modal-observacion .actions button { padding:8px 12px; border-radius:8px; font-weight:700; cursor:pointer; border:none; }
+        .modal-observacion .btn-cancel { background:#eef3f8; color:#1a4b8c; }
+        .modal-observacion .btn-save { background: linear-gradient(180deg,#2c6ab1,#1a4b8c); color:#fff; }
+
         /* Responsive */
         @media (max-width: 920px) {
             .container { margin: 8px; padding: 12px; }
@@ -155,7 +193,6 @@
     </style>
 {% endblock %}
 
-{# contenido principal #}
 {% block content %}
     <div class="container" role="main" aria-live="polite">
         <!-- Flashes - Filtramos mensajes de bienvenida como en clientes -->
@@ -177,7 +214,13 @@
         {% set libres = 0 %}
         {% set reservados = 0 %}
         {% for l in lugares %}
-            {% if l.estado == 'ocupado' %}{% set ocupados = ocupados + 1 %}{% elif l.estado == 'libre' %}{% set libres = libres + 1 %}{% elif l.estado == 'reservado' %}{% set reservados = reservados + 1 %}{% endif %}
+            {% if l.estado == 'ocupado' %}
+                {% set ocupados = ocupados + 1 %}
+            {% elif l.estado == 'libre' %}
+                {% set libres = libres + 1 %}
+            {% elif l.estado == 'reservado' %}
+                {% set reservados = reservados + 1 %}
+            {% endif %}
         {% endfor %}
 
         <div class="titulo-barra">
@@ -208,12 +251,12 @@
                     <div class="stats-label">Libres</div>
                     <div class="stats-count">{{ libres }}</div>
                 </div>
-                
+
                 <div class="stats-card" style="background: linear-gradient(135deg, #f39c12, #e67e22);" title="Ocupados">
                     <div class="stats-label">Ocupados</div>
                     <div class="stats-count">{{ ocupados }}</div>
                 </div>
-                
+
                 <div class="stats-card" style="background: linear-gradient(135deg, #00acc1, #00838f);" title="Reservados">
                     <div class="stats-label">Reservados</div>
                     <div class="stats-count">{{ reservados }}</div>
@@ -249,7 +292,7 @@
                         <td><strong>{{ lugar.numero_lugar }}</strong></td>
                         <td><span class="zona-badge">{{ lugar.zona }}</span></td>
                         <td>{{ lugar.tipo_lugar }}</td>
-                        <td class="tarifa">{{ lugar.tarifa_hora }}</td>
+                        <td class="tarifa">${{ "%.2f"|format(lugar.tarifa_hora|float) }}</td>
                         <td>{{ lugar.reservado_para if lugar.reservado_para and lugar.reservado_para != 'No aplica' else '—' }}</td>
                         <td>
                             {% if lugar.estado == 'libre' %}
@@ -262,13 +305,16 @@
                                 <span class="estado-mant">{{ lugar.estado }}</span>
                             {% endif %}
                         </td>
-                        <td>{{ lugar.observaciones or '—' }}</td>
+                        <td class="observaciones-cell">{{ lugar.observaciones or '—' }}</td>
                         <td class="action-buttons">
-                            {% if has_eliminar %}
-                                <button class="btn-delete" title="Eliminar" onclick="confirmDeleteLugar('{{ lugar.id_lugar }}','{{ lugar.numero_lugar|e }}')"><i class="fas fa-trash"></i></button>
-                            {% else %}
-                                <button class="btn-delete" title="Eliminar (no disponible)" style="opacity: 0.5; pointer-events: none;"><i class="fas fa-trash"></i></button>
-                            {% endif %}
+                            <button type="button"
+                                    class="btn-observacion"
+                                    data-id="{{ lugar.id_lugar }}"
+                                    data-num="{{ lugar.numero_lugar }}"
+                                    data-obs="{{ lugar.observaciones or '' }}"
+                                    title="Agregar / editar observación">
+                                Observación
+                            </button>
                         </td>
                     </tr>
                     {% else %}
@@ -283,9 +329,33 @@
             </table>
         </div>
     </div>
+
+    {# Modal flotante para agregar / editar observación #}
+    <div class="modal-observacion" id="modalObservacion" aria-hidden="true" role="dialog">
+        <div class="box" role="document" aria-labelledby="modalObservacionTitulo">
+            <h3 id="modalObservacionTitulo">Agregar / Editar Observación</h3>
+
+            <form id="formObservacion" method="post" action="{{ url_for('admin.guardar_observacion') }}">
+                <input type="hidden" name="id_lugar" id="obs_id_lugar" value="">
+                <div>
+                    <label for="obs_numero">Lugar</label>
+                    <input type="text" id="obs_numero" name="numero_lugar" readonly style="padding:8px;border-radius:8px;border:1px solid #e6eef3;width:100%;background:#f7fafc;">
+                </div>
+
+                <div style="margin-top:10px;">
+                    <label for="obs_text">Observación</label>
+                    <textarea id="obs_text" name="observacion" placeholder="Escribe la observación aquí..."></textarea>
+                </div>
+
+                <div class="actions">
+                    <button type="button" class="btn-cancel" id="obs_cancel">Cancelar</button>
+                    <button type="submit" class="btn-save">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
 {% endblock %}
 
-{# scripts específicos de la página #}
 {% block scripts %}
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -320,20 +390,6 @@
         if (buscador) buscador.addEventListener('keyup', realizarBusqueda);
         if (filtroTipo) filtroTipo.addEventListener('change', realizarBusqueda);
 
-        // Función de eliminación
-        window.confirmDeleteLugar = function(id, numero) {
-            const eliminarBase = "{{ eliminar_base or '' }}";
-            
-            if (!eliminarBase) { 
-                alert('La acción de eliminar no está disponible (ruta no registrada).'); 
-                return; 
-            }
-            
-            if (confirm('¿Eliminar cajón ' + numero + ' (ID ' + id + ')? Esta acción es irreversible.')) {
-                window.location.href = eliminarBase.replace('0', id);
-            }
-        };
-
         // Ordenar tabla (simple)
         function sortTable(n) {
             if (!tabla) return;
@@ -343,19 +399,19 @@
             rows.sort(function(a, b) {
                 let x = (a.cells[n] ? a.cells[n].textContent.trim().toLowerCase() : '');
                 let y = (b.cells[n] ? b.cells[n].textContent.trim().toLowerCase() : '');
-                
-                if (n === 0) { 
-                    x = parseInt(x) || 0; 
-                    y = parseInt(y) || 0; 
-                    return dir === 'asc' ? x - y : y - x; 
+
+                if (n === 0) {
+                    x = parseInt(x) || 0;
+                    y = parseInt(y) || 0;
+                    return dir === 'asc' ? x - y : y - x;
                 }
-                
+
                 if (n === 4) { // Columna de tarifa
                     x = parseFloat(x.replace(/[^\d.-]/g, '')) || 0;
                     y = parseFloat(y.replace(/[^\d.-]/g, '')) || 0;
                     return dir === 'asc' ? x - y : y - x;
                 }
-                
+
                 return dir === 'asc' ? x.localeCompare(y) : y.localeCompare(x);
             });
 
@@ -365,12 +421,74 @@
 
         if (tabla) {
             document.querySelectorAll('#tablaLugares th').forEach(function(th, index) {
-                if (index < 8) { 
-                    th.style.cursor = 'pointer'; 
-                    th.addEventListener('click', function() { sortTable(index); }); 
+                if (index < 8) {
+                    th.style.cursor = 'pointer';
+                    th.addEventListener('click', function() { sortTable(index); });
                 }
             });
         }
+
+        /***** Manejo del modal de observación *****/
+        const modal = document.getElementById('modalObservacion');
+        const form = document.getElementById('formObservacion');
+        const inputId = document.getElementById('obs_id_lugar');
+        const inputNum = document.getElementById('obs_numero');
+        const textarea = document.getElementById('obs_text');
+        const btnCancel = document.getElementById('obs_cancel');
+
+        // Abrir modal llenando campos desde data-attributes
+        function openObservacionModalFromButton(btn) {
+            const id = btn.dataset.id || '';
+            const numero = btn.dataset.num || '';
+            const obs = btn.dataset.obs || '';
+
+            if (!modal || !form) return;
+            inputId.value = id;
+            inputNum.value = numero;
+            textarea.value = obs;
+            modal.style.display = 'flex';
+            modal.setAttribute('aria-hidden', 'false');
+            textarea.focus();
+        }
+
+        // Cerrar modal
+        function closeObservacionModal() {
+            if (!modal) return;
+            modal.style.display = 'none';
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        // Delegación: escuchar clicks en botones .btn-observacion
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.btn-observacion');
+            if (btn) {
+                openObservacionModalFromButton(btn);
+            }
+        });
+
+        // cancelar
+        if (btnCancel) {
+            btnCancel.addEventListener('click', function(e) {
+                e.preventDefault();
+                closeObservacionModal();
+            });
+        }
+
+        // cerrar si clic fuera de caja
+        window.addEventListener('click', function(e) {
+            if (e.target === modal) closeObservacionModal();
+        });
+
+        // Envío del formulario
+        form.addEventListener('submit', function(e) {
+            // Validación básica
+            const obs = textarea.value.trim();
+            if (obs.length > 500) {
+                e.preventDefault();
+                alert('La observación no puede exceder 500 caracteres');
+                return;
+            }
+        });
     });
 </script>
 {% endblock %}

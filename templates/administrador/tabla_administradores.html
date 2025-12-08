@@ -540,9 +540,7 @@ document.addEventListener('DOMContentLoaded', function () {
         adminIdAEliminar = id;
         adminNombreAEliminar = nombre;
         
-        const mensaje = estado === 'S' || estado === 'Sí' 
-            ? `¿Estás seguro de eliminar al administrador <strong>"${nombre}"</strong>?<br><br>Esta acción cambiará su estado a inactivo y no podrá acceder al sistema.`
-            : `¿Estás seguro de eliminar permanentemente al administrador <strong>"${nombre}"</strong>?<br><br>Esta acción es irreversible y eliminará todos los registros asociados.`;
+        const mensaje = `¿Estás seguro de eliminar permanentemente al administrador <strong>"${nombre}"</strong>?<br><br>Esta acción eliminará todos los registros asociados y no podrá deshacerse.`;
         
         document.getElementById('modalMessage').innerHTML = mensaje;
         document.getElementById('modalEliminarAdmin').style.display = 'block';
@@ -564,7 +562,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (modalConfirmBtn) {
         modalConfirmBtn.addEventListener('click', function() {
             if (adminIdAEliminar) {
-                // CORRECCIÓN: Eliminar administradores inactivos también
+                // CORRECCIÓN: Ahora elimina tanto administradores activos como inactivos
                 window.location.href = "/admin/eliminar_administrador/" + adminIdAEliminar;
             }
         });

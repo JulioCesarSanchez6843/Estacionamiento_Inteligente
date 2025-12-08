@@ -649,10 +649,10 @@ def actualizar_administrador(id):
     
     # Validación - TODOS los campos obligatorios
     if not all([nombre, correo, telefono]):
-        flash('Todos los campos son obligatorios', 'danger')
+        flash('Nombre, correo y teléfono son obligatorios', 'danger')
         return redirect(url_for('admin.editar_administrador', id=id))
     
-    # Validación de correo electrónico
+    # Validación de correo electrónico - CORREGIDO EL PATRÓN
     import re
     email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
     if not re.match(email_pattern, correo):
@@ -735,25 +735,26 @@ def eliminar_administrador(id):
             return redirect(url_for('admin.tabla_administradores'))
         
         try:
-            # Obtener información del administrador
-            cursor.execute("SELECT nombre FROM administradores WHERE id_administrador = :id", {'id': id})
+            # Obtener información del administrador (incluyendo su estado activo)
+            cursor.execute("SELECT nombre, activo FROM administradores WHERE id_administrador = :id", {'id': id})
             admin = cursor.fetchone()
             
             if not admin:
                 flash('Administrador no encontrado', 'danger')
                 return redirect(url_for('admin.tabla_administradores'))
             
-            nombre_admin = admin[0]
+            nombre_admin, activo = admin
             
-            # Verificar que no sea el único administrador activo
-            cursor.execute("SELECT COUNT(*) FROM administradores WHERE activo = 'S'")
-            admins_activos = cursor.fetchone()[0]
+            # **CORRECCIÓN: Solo verificar el único administrador activo si el que se elimina está activo**
+            if activo == 'S':
+                cursor.execute("SELECT COUNT(*) FROM administradores WHERE activo = 'S'")
+                admins_activos = cursor.fetchone()[0]
+                
+                if admins_activos <= 1:
+                    flash('No se puede eliminar el único administrador activo', 'danger')
+                    return redirect(url_for('admin.tabla_administradores'))
             
-            if admins_activos <= 1:
-                flash('No se puede eliminar el único administrador activo', 'danger')
-                return redirect(url_for('admin.tabla_administradores'))
-            
-            # Eliminar el administrador
+            # Eliminar el administrador (tanto activo como inactivo si pasa las validaciones)
             cursor.execute("DELETE FROM administradores WHERE id_administrador = :id", {'id': id})
             conexion.commit()
             
@@ -813,7 +814,7 @@ def toggle_administrador(id):
             return jsonify({'success': False, 'message': str(e)}), 500
 
 # ---------------------------
-# Lugares
+# Lugares - CON RUTA PARA OBSERVACIONES AGREGADA
 # ---------------------------
 @admin_bp.route('/tabla_lugares')
 @admin_required
@@ -841,7 +842,7 @@ def tabla_lugares():
                     'zona': lugar[2],
                     'estado': lugar[3],
                     'tipo_lugar': lugar[4],
-                    'tarifa_hora': f"${lugar[5]:,.2f}" if lugar[5] is not None else 'Gratis',
+                    'tarifa_hora': float(lugar[5]) if lugar[5] is not None else 0.0,
                     'reservado_para': lugar[6] or 'No aplica',
                     'observaciones': lugar[7] or ''
                 })
@@ -964,6 +965,51 @@ def eliminar_lugar(id):
             conexion.rollback()
             log_exc("Error eliminando lugar", e)
             flash(f'Error al eliminar lugar: {e}', 'danger')
+    return redirect(url_for('admin.tabla_lugares'))
+
+# NUEVA RUTA PARA GUARDAR OBSERVACIONES
+@admin_bp.route('/guardar_observacion', methods=['POST'])
+@admin_required
+def guardar_observacion():
+    """Actualizar observaciones de un lugar"""
+    try:
+        id_lugar = request.form.get('id_lugar')
+        observacion = request.form.get('observacion', '').strip()
+        
+        if not id_lugar:
+            flash('ID de lugar no proporcionado', 'danger')
+            return redirect(url_for('admin.tabla_lugares'))
+        
+        with db_ctx() as (conexion, cursor):
+            if conexion is None:
+                flash('Error de conexión a la base de datos', 'danger')
+                return redirect(url_for('admin.tabla_lugares'))
+            
+            # Buscar el lugar
+            cursor.execute("""
+                SELECT numero_lugar FROM lugares_estacionamiento WHERE id_lugar = :id
+            """, {'id': id_lugar})
+            lugar = cursor.fetchone()
+            
+            if not lugar:
+                flash('Lugar no encontrado', 'danger')
+                return redirect(url_for('admin.tabla_lugares'))
+            
+            # Actualizar observación
+            cursor.execute("""
+                UPDATE lugares_estacionamiento 
+                SET observaciones = :obs 
+                WHERE id_lugar = :id
+            """, {'obs': observacion, 'id': id_lugar})
+            
+            conexion.commit()
+            
+            flash(f'Observación actualizada para el lugar {lugar[0]}', 'success')
+            
+    except Exception as e:
+        log_exc("Error al guardar observación", e)
+        flash(f'Error al guardar observación: {str(e)}', 'danger')
+        
     return redirect(url_for('admin.tabla_lugares'))
 
 # ---------------------------
