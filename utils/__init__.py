@@ -2,7 +2,9 @@
 from .config import Config, SIMULATION_STATE
 from .helpers import *
 from .email_utils import *
-from .simulation import *
+
+# Elimina o comenta esta línea:
+# from .simulation import *
 
 __all__ = [
     'Config', 
@@ -16,7 +18,6 @@ __all__ = [
     'obtener_estadisticas_rapidas',
     'enviar_correo_cliente',
     'enviar_correo_invitado',
-    'get_serializer',
-    'cargar_estacionamiento_centro_comercial',
-    'simular_estacionamiento_centro_comercial'
+    'get_serializer'
+
 ]

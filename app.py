@@ -69,32 +69,9 @@ def create_app():
 
     return app
 
-def iniciar_tareas_fondo():
-    """Iniciar tareas en segundo plano (simulación, limpieza, etc.)"""
-    if Config.SIMULATION_ENABLED:
-        from utils.simulation import simular_estacionamiento_centro_comercial
-
-        def tarea_simulacion():
-            while True:
-                try:
-                    simular_estacionamiento_centro_comercial()
-                except Exception as e:
-                    print(f"Error en tarea de simulación: {e}")
-                time.sleep(300)  # Ejecutar cada 5 minutos
-
-        # Iniciar hilo de simulación
-        hilo_simulacion = threading.Thread(target=tarea_simulacion, daemon=True)
-        hilo_simulacion.start()
-        print("[SISTEMA] Tarea de simulación en segundo plano INICIADA")
-
-    # También puedes agregar otras tareas aquí
-    # como limpieza de sesiones expiradas, backups, etc.
-
 app = create_app()
 
 if __name__ == '__main__':
-    # Iniciar tareas en segundo plano
-    iniciar_tareas_fondo()
 
     # Iniciar aplicación
     print("=" * 60)
